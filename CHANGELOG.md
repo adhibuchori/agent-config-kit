@@ -10,6 +10,11 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-11-29
+
+A fix for a freshly set-up iOS app, whose quality gate failed until its first spec copy. No plugin
+ships in this release; the iOS caller template moves to this release in the next one.
+
 ### Reusable workflows and actions
 
 #### Fixed
