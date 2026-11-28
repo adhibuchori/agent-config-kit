@@ -10,6 +10,18 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-11-29
+
+The iOS caller template follows the 1.6.1 workflow release.
+
+### agent-ios-swiftui 1.2.1
+
+#### Fixed
+
+- The quality-gate caller pins the reusable workflow at v1.6.1 (it pinned v1.4.0), so a newly set-up
+  app's gate no longer fails its API Client Drift check before the first spec copy, and the static
+  job runs `terms.mjs` as `gates.list` already does. `/agent-ios-swiftui:sync` brings the new pin.
+
 ## [1.6.1] - 2026-11-29
 
 A fix for a freshly set-up iOS app, whose quality gate failed until its first spec copy. No plugin
