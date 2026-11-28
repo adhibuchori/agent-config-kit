@@ -652,6 +652,7 @@ EOF
   ios_repo
   mkdir -p Packages/AppCore/Sources/APIClient
   printf 'generate: [types, client]\n' >Packages/AppCore/Sources/APIClient/openapi-generator-config.yaml
+  printf '{"openapi":"3.1.0"}\n' >Packages/AppCore/Sources/APIClient/openapi.json
   printf 'struct Client {}\n' >Packages/AppCore/Sources/APIClient/Client.swift
   toy_commit "$REPO" client
   QG_STACK=ios-swiftui QG_PHASE=build QG_COVERAGE_THRESHOLD=0 gate
@@ -663,6 +664,22 @@ EOF
   QG_STACK=ios-swiftui QG_PHASE=build QG_COVERAGE_THRESHOLD=0 gate
   [ "$status" -eq 1 ]
   [[ "$output" == *"the committed API client differs from what openapi.json generates"* ]] || false
+}
+
+@test "gate: the iOS client drift check passes with nothing to compare before the first spec copy" {
+  ios_repo
+  mkdir -p Packages/AppCore/Sources/APIClient
+  printf 'generate: [types, client]\n' >Packages/AppCore/Sources/APIClient/openapi-generator-config.yaml
+  toy_commit "$REPO" "config, no spec yet"
+  stub swift <<'EOF'
+echo "No OpenAPI document found in the target named 'APIClient'" >&2
+exit 1
+EOF
+  QG_STACK=ios-swiftui QG_PHASE=build QG_COVERAGE_THRESHOLD=0 gate
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"No spec copy in Packages/AppCore/Sources/APIClient yet"* ]] || false
+  [[ "$output" == *"Full gate passed."* ]] || false
+  run ! grep -q 'generate-code-from-openapi' "$STUB_LOG"
 }
 
 @test "gate: the iOS all phase runs the static checks, then the build" {

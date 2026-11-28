@@ -218,6 +218,12 @@ ios_client_drift() {
     echo "No $src/openapi-generator-config.yaml; this app generates no API client"
     return
   fi
+  # Setup installs the generator config before the first spec copy exists. With no spec there is no
+  # client to drift from, as with no config, so this is not a check that could not run.
+  if [ ! -f "$src/openapi.json" ] && [ ! -f "$src/openapi.yaml" ] && [ ! -f "$src/openapi.yml" ]; then
+    echo "No spec copy in $src yet; this app has no generated client to compare (bash scripts/ios/api-client.sh adds it)"
+    return
+  fi
   if ! swift package --package-path "$pkg" --force-resolved-versions \
     --allow-writing-to-package-directory generate-code-from-openapi --target APIClient; then
     qg_fail "the API client generator failed"

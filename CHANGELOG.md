@@ -10,6 +10,15 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
 
 ## [Unreleased]
 
+### Reusable workflows and actions
+
+#### Fixed
+
+- The iOS quality gate's API Client Drift check passes with nothing to compare until the first spec
+  copy lands. Setup installs `openapi-generator-config.yaml` before any `openapi.json` exists, and the
+  check ran the generator anyway, so every app failed its gate between setup and its API client
+  ticket with "No OpenAPI document found in the target named 'APIClient'".
+
 ## [1.6.0] - 2026-11-07
 
 Lessons from running the kit's rules in a multi-repo setup: db-guard read only the first SQL field of
