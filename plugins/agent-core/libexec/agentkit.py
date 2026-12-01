@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
 """The engine behind agent-setup and agent-sync (agent-config-kit, the agent-core plugin).
 
-    agent-setup questions --templates DIR --stack ID [--project DIR] [--json]
+    agent-setup questions --templates DIR --stack ID [--project DIR] [--answer ID=VALUE]... [--json]
     agent-setup plan      --templates DIR --stack ID [--project DIR] [--answer ID=VALUE]... [--json]
     agent-setup apply     --templates DIR --stack ID [--project DIR] [--answer ID=VALUE]... --digest sha256:HEX
     agent-sync  check     --templates DIR --stack ID [--project DIR] [--json]
-    agent-sync  plan      --templates DIR --stack ID [--project DIR] [--json]
-    agent-sync  apply     --templates DIR --stack ID [--project DIR] --digest sha256:HEX
+    agent-sync  plan      --templates DIR --stack ID [--project DIR] [--answer ID=VALUE]... [--json]
+    agent-sync  apply     --templates DIR --stack ID [--project DIR] [--answer ID=VALUE]... --digest sha256:HEX
     agent-sync  own       --templates DIR --stack ID [--project DIR] [--undo] PATH...
 
 --templates is a plugin's templates/ folder and --stack picks templates/<stack>/, which holds
 _kit/setup.json. agent-core's own templates/common is found from this file's location and planned
 first while the project's lock has no agent-core entry.
+
+Answers: AGENT_KIT_ANSWERS="ID=VALUE ..." gives a first setup's plan and apply their default
+answers, for an unattended run; a flag wins over it. `questions --answer` leaves out the questions those answers already settle (every choice
+would install the same thing). A question two plugins share (the profile) is asked once, and a
+plugin set up later starts from the answer the lock holds. `agent-sync plan --answer` changes an
+answer after setup, for example profile=full: the draft lists what that adds; a file the new
+answers leave out stays where it is and is dropped from the lock.
 
 What it writes: template files, created only where nothing exists (O_CREAT|O_EXCL), unchanged;
 four managed merges into files that may exist (.claude/settings.json additively, one block in
@@ -47,7 +54,7 @@ LOCK_NOTE = ("Written by agent-setup (agent-config-kit). Do not edit: agent-sync
              "and while it exists the kit's hooks run in this project.")
 SETTINGS_KEYS = {"$schema", "permissions", "sandbox", "env", "extraKnownMarketplaces", "enabledPlugins"}
 SETUP_KEYS = {"stack", "conflictsWith", "questions", "seed", "snippets", "gitignore", "packageScripts"}
-QUESTION_KEYS = {"id", "ask", "why", "choices", "recommended", "detect", "install", "settings"}
+QUESTION_KEYS = {"id", "ask", "why", "choices", "recommended", "detect", "install", "settings", "scripts", "snippets", "legacy", "fragment"}
 GI_START = "# >>> agent-config-kit (managed by /agent-core:setup and sync; edit outside this block)"
 GI_END = "# <<< agent-config-kit"
 MD_START = "<!-- >>> agent-config-kit: managed by /agent-core:setup and sync; edit outside this block -->"
@@ -55,6 +62,8 @@ MD_END = "<!-- <<< agent-config-kit -->"
 MD_HEADING = "## Agent config kit"
 MD_SECTION = re.compile(r"<!-- agent-config-kit/([a-z0-9][a-z0-9-]*) -->")
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+# A file directly under _kit/ that a question's `fragment` may name.
+NAME_FILE = re.compile(r"^[a-z0-9][a-z0-9.-]{0,63}\.md$")
 # Kinds a draft prints, in this order; within a kind, by path.
 ORDER = ["create", "replace", "mode", "same", "seed", "keep", "modified", "drop", "merge", "conflict", "block",
          "alias", "by-hand", "note", "warn", "lock"]
@@ -322,16 +331,26 @@ class Layer:
                 raise Usage(f"{where}: question {qid} needs two or more distinct choices")
             if q.get("recommended") not in choices:
                 raise Usage(f"{where}: question {qid} recommends a value outside its choices")
+            if "legacy" in q and q["legacy"] not in choices:
+                raise Usage(f"{where}: question {qid} has a legacy value outside its choices")
+            fragments = q.get("fragment", {})
+            if (not isinstance(fragments, dict) or not set(fragments) <= set(choices)
+                    or not all(isinstance(f, str) and NAME_FILE.match(f) for f in fragments.values())):
+                raise Usage(f"{where}: question {qid} fragment maps a choice to a file name under _kit/")
+            for name in fragments.values():
+                if not os.path.isfile(os.path.join(self.dir, "_kit", name)):
+                    raise Usage(f"{where}: question {qid} fragment {name} is missing")
             for key in ("ask", "why", "detect"):
                 if not isinstance(q.get(key, ""), str) or (key != "detect" and not q.get(key)):
                     raise Usage(f"{where}: question {qid} needs a text {key}")
-            for key in ("install", "settings"):
+            for key in ("install", "settings", "scripts", "snippets"):
                 gate = q.get(key, {})
                 if not isinstance(gate, dict) or not set(gate) <= set(choices):
                     raise Usage(f"{where}: question {qid} {key} is keyed by something other than its choices")
-            for globs in q.get("install", {}).values():
-                if not isinstance(globs, list) or not all(isinstance(g, str) and g for g in globs):
-                    raise Usage(f"{where}: question {qid} install lists must hold globs")
+            for key in ("install", "scripts", "snippets"):
+                for globs in q.get(key, {}).values():
+                    if not isinstance(globs, list) or not all(isinstance(g, str) and g for g in globs):
+                        raise Usage(f"{where}: question {qid} {key} lists must hold globs")
             for gates in q.get("settings", {}).values():
                 if not isinstance(gates, dict) or not all(p.startswith("/") and (v is True or isinstance(v, list))
                                                           for p, v in gates.items()):
@@ -400,24 +419,47 @@ class Layer:
         return data
 
     # What one set of answers installs.
-    def answers(self, given, strict=True):
+    def answers(self, given, strict=True, inherited=None):
+        """One value per question. A first setup (strict) takes what was given, then what a plugin
+        already set up here answered to the same question id, then the recommended value. A sync
+        (not strict) reads the lock: a question the lock has no answer for was added after that
+        setup ran, so it takes the question's `legacy` value, which describes what setup used to
+        install, and the recommended one only where the question names none."""
         out = {}
         for q in self.cfg["questions"]:
             value = given.get(q["id"])
             if value is None or value not in q["choices"]:
                 if value is not None and strict:
                     raise Usage(f"--answer {q['id']}={value}: choose one of {', '.join(q['choices'])}")
-                value = q["recommended"]
+                value = q["recommended"] if strict else q.get("legacy", q["recommended"])
+                if strict and (inherited or {}).get(q["id"]) in q["choices"]:
+                    value = inherited[q["id"]]
             out[q["id"]] = value
         return out
 
-    def installs(self, dest, answers):
+    def fragment_for(self, answers):
+        """The CLAUDE.md lines these answers install: _kit/claude-md.md, or the _kit file a
+        question's `fragment` names for the chosen value (the first such question wins)."""
         for q in self.cfg["questions"]:
-            gate = q.get("install", {})
+            name = q.get("fragment", {}).get(answers.get(q["id"]))
+            if name is not None:
+                return self._read_kit(name)
+        return self.fragment
+
+    def passes(self, key, name, answers):
+        """Whether these answers let one thing through a question's gate. A gate lists globs per
+        choice: a name some choice lists is installed only for the choices that list it, and a name
+        no gate lists always is. `install` gates template files, `scripts` the package.json script
+        names, `snippets` the files a by-hand snippet is for."""
+        for q in self.cfg["questions"]:
+            gate = q.get(key, {})
             gated = [g for globs in gate.values() for g in globs]
-            if gated and matches(gated, dest) and not matches(gate.get(answers[q["id"]], []), dest):
+            if gated and matches(gated, name) and not matches(gate.get(answers[q["id"]], []), name):
                 return False
         return True
+
+    def installs(self, dest, answers):
+        return self.passes("install", dest, answers)
 
     def expected(self, answers):
         return {d: t for d, t in self.files.items() if self.installs(d, answers)}
@@ -588,6 +630,16 @@ class Engine:
 
     # ── planning ──
 
+    def locked_answers(self, layers):
+        """What the plugins already set up here answered, by question id: a plugin set up later
+        starts from them, so one repo keeps one answer to a question two plugins share."""
+        out = {}
+        for other in self.layers():
+            prior = self.locked(other.name)
+            if prior and other not in layers:
+                out.update(other.answers(prior.get("answers") or {}, strict=False))
+        return out
+
     def plan(self, layers, given, fresh):
         """The draft for these layers: what exists, what would be written, and what drifted."""
         draft = Draft()
@@ -597,12 +649,14 @@ class Engine:
         lock["lockVersion"] = 1
         lock.setdefault("blocks", {})
         answers = {}
+        inherited = self.locked_answers(layers) if fresh else {}
         for layer in layers:
             prior = self.locked(layer.name) or {}
             if fresh:
-                answers[layer.name] = layer.answers(given)
+                answers[layer.name] = layer.answers(given, inherited=inherited)
             else:
-                answers[layer.name] = layer.answers(prior.get("answers") or {}, strict=False)
+                # A sync keeps the answers the lock holds; --answer changes one of them.
+                answers[layer.name] = layer.answers(dict(prior.get("answers") or {}, **given), strict=False)
         entries = {}
         for layer in layers:
             prior = copy.deepcopy(self.locked(layer.name) or {})
@@ -611,10 +665,12 @@ class Engine:
             entries[layer.name] = self._files(draft, layer, prior, answers[layer.name], fresh)
         self._settings(draft, layers, answers, entries, fresh)
         self._gitignore(draft, layers, lock, entries, fresh)
-        self._claude_md(draft, layers, lock, entries, fresh)
-        self._aliases(draft, layers, entries, fresh)
+        self._claude_md(draft, layers, lock, entries, answers, fresh)
+        self._aliases(draft, layers, entries, answers, fresh)
         for layer in layers:
             for target in sorted(layer.cfg["snippets"]):
+                if not layer.passes("snippets", target, answers[layer.name]):
+                    continue
                 snippet = os.path.join(layer.dir, "_kit", layer.cfg["snippets"][target])
                 with open(snippet, "rb") as fh:
                     part = sha(fh.read())
@@ -632,8 +688,9 @@ class Engine:
             # In the plugin's own order: a later setup rebuilds the block from these lines, and
             # must write them exactly as this plugin's setup.json does.
             entry["gitignore"] = list(dict.fromkeys(layer.cfg["gitignore"]))
-            if layer.fragment.strip():
-                entry["claudeMd"] = sha(layer.fragment)
+            fragment = layer.fragment_for(answers[layer.name])
+            if fragment.strip():
+                entry["claudeMd"] = sha(fragment)
             else:
                 entry.pop("claudeMd", None)
             lock["plugins"][layer.name] = entry
@@ -652,7 +709,7 @@ class Engine:
         expected = layer.expected(answers)
         # A starter (CLAUDE.md.starter aside, which the CLAUDE.md block uses) installs once, then is the project's.
         for dest, t in layer.starters.items():
-            if dest != "CLAUDE.md":
+            if dest != "CLAUDE.md" and layer.installs(dest, answers):
                 expected[dest] = t
         # A caller still pinned to the release placeholder is held back: installed, it would fail every
         # pull request. It is neither written nor recorded, so a later release that pins a real commit
@@ -670,8 +727,13 @@ class Engine:
                 draft.find("owned", dest, "yours (agent-sync own); not compared")
                 continue
             if t is None:
-                draft.find("removed-upstream", dest, f"{layer.name} {layer.version} no longer ships it")
-                draft.act("drop", dest, "no longer shipped: left in place, dropped from the lock", cur.sha)
+                if dest in layer.files or dest in layer.starters:
+                    draft.find("removed-upstream", dest, f"{layer.name} {layer.version} ships it, but not for the "
+                                                         "answers this project now has")
+                    draft.act("drop", dest, "not part of these answers: left in place, dropped from the lock", cur.sha)
+                else:
+                    draft.find("removed-upstream", dest, f"{layer.name} {layer.version} no longer ships it")
+                    draft.act("drop", dest, "no longer shipped: left in place, dropped from the lock", cur.sha)
                 files.pop(dest, None)
                 continue
             seed = layer.is_seed(dest) or dest in layer.starters
@@ -977,13 +1039,13 @@ class Engine:
             out[name] = "\n".join(buf).strip("\n")
         return out
 
-    def _claude_md(self, draft, layers, lock, entries, fresh):
-        by_name = {layer.name: layer for layer in layers}
+    def _claude_md(self, draft, layers, lock, entries, answers, fresh):
+        by_name = {layer.name: layer.fragment_for(answers[layer.name]) for layer in layers}
         order = self._installed(layers, lock)
         if not fresh:
             for layer in layers:
                 prior = self.locked(layer.name) or {}
-                now = sha(layer.fragment) if layer.fragment.strip() else None
+                now = sha(by_name[layer.name]) if by_name[layer.name].strip() else None
                 if now != prior.get("claudeMd"):
                     draft.find("block-stale", "CLAUDE.md", f"{layer.name} {layer.version} changed its CLAUDE.md lines")
 
@@ -991,14 +1053,15 @@ class Engine:
             old = self._sections(current) if current else {}
             parts = []
             for name in order:
-                text = by_name[name].fragment.strip("\n") if name in by_name else old.get(name, "")
+                text = by_name[name].strip("\n") if name in by_name else old.get(name, "")
                 if text.strip():
                     parts.append(f"<!-- agent-config-kit/{name} -->\n{text}\n")
             if not parts:
                 return None
             return MD_START + "\n" + MD_HEADING + "\n\n" + "\n".join(parts) + MD_END + "\n"
 
-        starter_layer = next((layer for layer in reversed(layers) if "CLAUDE.md" in layer.starters), None)
+        starter_layer = next((layer for layer in reversed(layers) if "CLAUDE.md" in layer.starters
+                              and layer.installs("CLAUDE.md", answers[layer.name])), None)
         starter = None
         if starter_layer and not os.path.lexists(os.path.join(self.project, "CLAUDE.md")):
             starter = starter_layer.starters["CLAUDE.md"].data.decode("utf-8")
@@ -1015,11 +1078,12 @@ class Engine:
 
     # ── package.json scripts ──
 
-    def _aliases(self, draft, layers, entries, fresh):
+    def _aliases(self, draft, layers, entries, answers, fresh):
         wanted = []
         for layer in layers:
             for name, value in layer.cfg["packageScripts"].items():
-                wanted.append((layer, name, value))
+                if layer.passes("scripts", name, answers[layer.name]):
+                    wanted.append((layer, name, value))
         if not wanted:
             return
         cur = State(self.project, "package.json")
@@ -1329,10 +1393,75 @@ def setup_layers(engine):
     return layers, ""
 
 
-def parse_answers(values, layers):
+def shared_questions(layers):
+    """The questions these layers ask, one per id, in order. Two plugins may ask the same id (the
+    profile): it is asked once and its answer goes to both, so they must offer the same choices."""
+    known = {}
+    for layer in layers:
+        for q in layer.cfg["questions"]:
+            first = known.setdefault(q["id"], dict(q, plugin=layer.name))
+            if first["choices"] != q["choices"] or first["recommended"] != q["recommended"]:
+                raise Usage(f"question {q['id']}: {first['plugin']} and {layer.name} offer different choices or "
+                            "recommend different values")
+    return known
+
+
+def gate_passes(question, key, name, choice):
+    """One question's verdict on one name for one choice (see Layer.passes)."""
+    gate = question.get(key, {})
+    gated = [g for globs in gate.values() for g in globs]
+    return not (gated and matches(gated, name) and not matches(gate.get(choice, []), name))
+
+
+def settings_passes(question, leaf, choice):
+    """One question's verdict on one settings leaf for one choice (see Layer.settings_entries)."""
+    pointer, kind, value = leaf
+    naming = [c for c, gates in question.get("settings", {}).items()
+              if any(gate_hit(pointer, kind, value, gp, gv) for gp, gv in gates.items())]
+    return not naming or choice in naming
+
+
+def moot(question, layers, given):
+    """Whether the answers already given settle a question: for every file, package script, snippet
+    and settings entry it decides, some given answer already leaves that thing out, whatever the
+    questions not yet answered turn out to be. Such a question is not worth asking."""
+    for layer in layers:
+        q = next((x for x in layer.cfg["questions"] if x["id"] == question["id"]), None)
+        if q is None:
+            continue
+        if len({q.get("fragment", {}).get(c) for c in q["choices"]}) > 1:
+            return False
+        if not any(q.get(key) for key in ("install", "settings", "scripts", "snippets")):
+            return False  # it gates nothing: its answer is recorded for the project's own use
+        others = [x for x in layer.cfg["questions"] if x["id"] != q["id"] and x["id"] in given]
+        names = {"install": list(layer.files) + list(layer.starters), "scripts": list(layer.cfg["packageScripts"]),
+                 "snippets": list(layer.cfg["snippets"])}
+        for key, items in names.items():
+            for name in items:
+                if (len({gate_passes(q, key, name, c) for c in q["choices"]}) > 1
+                        and all(gate_passes(x, key, name, given[x["id"]]) for x in others)):
+                    return False
+        for leaf in (leaves(layer.settings) if layer.settings is not None else []):
+            if (len({settings_passes(q, leaf, c) for c in q["choices"]}) > 1
+                    and all(settings_passes(x, leaf, given[x["id"]]) for x in others)):
+                return False
+    return True
+
+
+def parse_answers(values, layers, defaults=False):
+    """The --answer flags as {id: value}. With `defaults` (a first setup's plan and apply), the
+    environment variable AGENT_KIT_ANSWERS adds answers the flags do not name, as ID=VALUE words:
+    an unattended run or a team sets its usual answers once. An id this setup does not ask is
+    skipped there, since one value serves every plugin's setup."""
     given = {}
-    known = {q["id"]: q for layer in layers for q in layer.cfg["questions"]}
-    for item in values or []:
+    known = shared_questions(layers)
+    values = list(values or [])
+    if defaults:
+        named = {item.split("=", 1)[0] for item in values}
+        for item in os.environ.get("AGENT_KIT_ANSWERS", "").split():
+            if item.split("=", 1)[0] in known and item.split("=", 1)[0] not in named:
+                values.append(item)
+    for item in values:
         if "=" not in item:
             raise Usage(f"--answer {item}: write it as ID=VALUE")
         qid, value = item.split("=", 1)
@@ -1354,7 +1483,16 @@ def cmd_questions(engine, args):
         else:
             print(message)
         return 0
-    questions = [dict(q, plugin=layer.name) for layer in layers for q in layer.cfg["questions"]]
+    given = parse_answers(args.answer, layers)
+    inherited = engine.locked_answers(layers)
+    questions = []
+    for q in shared_questions(layers).values():
+        if q["id"] in given or moot(q, layers, given):
+            continue
+        if inherited.get(q["id"]) in q["choices"]:
+            # A plugin already set up here answered it: the same answer is the one to suggest.
+            q = dict(q, recommended=inherited[q["id"]])
+        questions.append(q)
     if args.json:
         print(json.dumps({"plugin": engine.target.name, "stack": engine.target.stack,
                           "questions": [{k: q.get(k, "") for k in ("plugin", "id", "ask", "why", "choices",
@@ -1379,7 +1517,7 @@ def cmd_setup_plan(engine, args, apply=False):
     if message:
         print(message)
         return 0
-    given = parse_answers(args.answer, layers)
+    given = parse_answers(args.answer, layers, defaults=True)
     draft = engine.plan(layers, given, fresh=True)
     plugins = [(layer.name, layer.version) for layer in reversed(layers)]
     return finish(engine, draft, plugins, "agent-setup", args, apply)
@@ -1395,7 +1533,7 @@ def cmd_sync_plan(engine, args, apply=False):
         return 0
     for name in missing:
         print(f"{name} is not set up here: run /{name}:setup", file=sys.stderr)
-    draft = engine.plan(layers, {}, fresh=False)
+    draft = engine.plan(layers, parse_answers(args.answer, layers), fresh=False)
     plugins = [(layer.name, layer.version) for layer in reversed(layers)]
     return finish(engine, draft, plugins, "agent-sync", args, apply)
 
@@ -1509,7 +1647,9 @@ def main(argv):
     parser.add_argument("--templates", required=True, help="the plugin's templates/ folder")
     parser.add_argument("--stack", required=True, help="the stack id: templates/<stack>/")
     parser.add_argument("--project", help="the project root (default: the git top level, else this folder)")
-    if tool == "setup" and sub in ("plan", "apply"):
+    if sub in ("questions", "plan", "apply"):
+        # setup: the answers to plan with (questions leaves out what they already settle).
+        # sync: an answer to change, such as profile=full, shown in the draft before it is written.
         parser.add_argument("--answer", action="append", default=[], metavar="ID=VALUE")
     if sub in ("questions", "plan", "check"):
         parser.add_argument("--json", action="store_true")

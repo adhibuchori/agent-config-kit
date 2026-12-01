@@ -35,7 +35,7 @@ if s["conflictsWith"] != ["agent-ai-fastapi", "agent-be-go", "agent-be-hono", "a
                           "agent-fe-nextjs", "agent-fe-nextjs-static", "agent-ios-swiftui"]:
     bad.append(f"conflictsWith {s['conflictsWith']}")
 ids = [q["id"] for q in s["questions"]]
-if ids != ["migrations", "ci-gate", "deepseek-review", "pr-templates", "analytics", "serena-workspace",
+if ids != ["profile", "migrations", "ci-gate", "deepseek-review", "pr-templates", "analytics", "serena-workspace",
            "payload-encryption"]:
     bad.append(f"questions {ids}")
 for q in s["questions"]:

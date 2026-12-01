@@ -5,6 +5,10 @@
 
 bats_require_minimum_version 1.5.0
 
+# The suite's fixtures are built on everything a plugin installs, so a setup that names no
+# profile takes full here; a test of the lite profile passes --answer profile=lite.
+export AGENT_KIT_ANSWERS="${AGENT_KIT_ANSWERS:-profile=full}"
+
 REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
 TEMPLATES="$REPO_ROOT/plugins/agent-fe-nextjs-static/templates/fe-nextjs-static"
 CHECKS="$TEMPLATES/scripts/check"

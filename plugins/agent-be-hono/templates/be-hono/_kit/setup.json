@@ -3,6 +3,21 @@
   "conflictsWith": ["agent-ai-fastapi", "agent-be-axum", "agent-be-go", "agent-docs-nextra", "agent-fe-nextjs", "agent-fe-nextjs-static", "agent-ios-swiftui"],
   "questions": [
     {
+      "id": "profile",
+      "ask": "How much of the kit should this repo get: lite or full?",
+      "why": "The same question agent-core asks, for this plugin's files. lite installs no files of this plugin and one short CLAUDE.md section, so the plugin's guard runs and nothing else loads. full adds its rules, traps, check scripts, lint and test config, CI callers and starters. Move up later with /agent-be-hono:sync --answer profile=full.",
+      "choices": ["lite", "full"],
+      "recommended": "lite",
+      "legacy": "full",
+      "detect": "a repo that already has its own CLAUDE.md, rules and CI usually wants lite; a new repo that should follow the kit's workflow wants full",
+      "install": {
+        "lite": [],
+        "full": ["**"]
+      },
+      "scripts": {"full": ["*"]},
+      "fragment": {"lite": "claude-md.lite.md"}
+    },
+    {
       "id": "ci-gate",
       "ask": "Run agent-config-kit's backend quality gate on every pull request (.github/workflows/quality-gate.yml)?",
       "why": "Installs a small caller of the kit's be-hono-quality-gate workflow, pinned to one commit: format, lint, types, tests with coverage, migration drift, index coverage, runtime hardening and secret scans, with a read-only token and no secrets. It needs GitHub Actions; an existing quality-gate.yml is kept either way.",

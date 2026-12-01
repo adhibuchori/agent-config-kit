@@ -19,7 +19,7 @@ import json, sys
 d = json.loads(sys.argv[1])
 assert d["plugin"] == "agent-be-axum" and d["stack"] == "be-axum", d
 ids = [(q["plugin"], q["id"]) for q in d["questions"]]
-assert ids[0] == ("agent-core", "language"), ids
+assert ids[:2] == [("agent-core", "profile"), ("agent-core", "language")], ids
 assert [i for p, i in ids if p == "agent-be-axum"] == ["migrations", "ci-gate", "deepseek-review", "pr-templates",
                                                       "analytics", "serena-workspace", "payload-encryption"], ids
 assert all(q["recommended"] in q["choices"] and q["why"] for q in d["questions"])

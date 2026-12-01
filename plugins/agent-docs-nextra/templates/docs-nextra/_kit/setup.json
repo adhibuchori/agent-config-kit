@@ -3,6 +3,21 @@
   "conflictsWith": ["agent-ai-fastapi", "agent-be-axum", "agent-be-go", "agent-be-hono", "agent-fe-nextjs", "agent-fe-nextjs-static", "agent-ios-swiftui"],
   "questions": [
     {
+      "id": "profile",
+      "ask": "How much of the kit should this repo get: lite or full?",
+      "why": "The same question agent-core asks, for this plugin's files. lite installs only the guard config (.claude/agent-config.json) and one short CLAUDE.md section, so the plugin's guard runs and nothing else loads. full adds its rules, traps, check scripts, lint and test config, CI callers and starters. Move up later with /agent-docs-nextra:sync --answer profile=full.",
+      "choices": ["lite", "full"],
+      "recommended": "lite",
+      "legacy": "full",
+      "detect": "a repo that already has its own CLAUDE.md, rules and CI usually wants lite; a new repo that should follow the kit's workflow wants full",
+      "install": {
+        "lite": [".claude/agent-config.json"],
+        "full": ["**"]
+      },
+      "scripts": {"full": ["*"]},
+      "fragment": {"lite": "claude-md.lite.md"}
+    },
+    {
       "id": "generated-pages",
       "ask": "Do generators write pages into this site: an API reference under content/technical and a changelog at content/changelog.mdx?",
       "why": "Yes writes .claude/agent-config.json with those two paths as generatedPaths, so the generated-guard hook refuses hand edits to them. If your generators write elsewhere, answer no and list your paths there yourself; until a path is listed, the guard protects nothing on a docs site.",

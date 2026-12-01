@@ -7,6 +7,10 @@
 
 bats_require_minimum_version 1.5.0
 
+# The suite's fixtures are built on everything a plugin installs, so a setup that names no
+# profile takes full here; a test of the lite profile passes --answer profile=lite.
+export AGENT_KIT_ANSWERS="${AGENT_KIT_ANSWERS:-profile=full}"
+
 KIT_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd -P)"
 PLUGIN="$KIT_ROOT/plugins/agent-be-go"
 TPL="$PLUGIN/templates/be-go"

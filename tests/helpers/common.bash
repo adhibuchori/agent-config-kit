@@ -6,6 +6,10 @@
 # suite proves bash 3.2 there). No test needs the network; every fixture lives in a bats temp dir.
 bats_require_minimum_version 1.5.0
 
+# The suite's fixtures are built on everything a plugin installs, so a setup that names no
+# profile takes full here; a test of the lite profile passes --answer profile=lite.
+export AGENT_KIT_ANSWERS="${AGENT_KIT_ANSWERS:-profile=full}"
+
 KIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 CORE="$KIT_ROOT/plugins/agent-core"
 # agent-core's version, as setup and sync print it.

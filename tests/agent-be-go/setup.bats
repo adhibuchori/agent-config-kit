@@ -19,7 +19,7 @@ import json, sys
 d = json.loads(sys.argv[1])
 assert d["plugin"] == "agent-be-go" and d["stack"] == "be-go", d
 ids = [(q["plugin"], q["id"]) for q in d["questions"]]
-assert ids[0] == ("agent-core", "language"), ids
+assert ids[:2] == [("agent-core", "profile"), ("agent-core", "language")], ids
 assert [i for p, i in ids if p == "agent-be-go"] == ["migrations", "ci-gate", "deepseek-review", "pr-templates",
                                                      "analytics", "serena-workspace", "payload-encryption"], ids
 assert all(q["recommended"] in q["choices"] and q["why"] for q in d["questions"])
@@ -102,7 +102,7 @@ lock = json.load(open(root + "/.claude/agent-config-kit.lock"))
 me = lock["plugins"]["agent-be-go"]
 assert me["stack"] == "be-go", me
 assert me["kept"] == ["go.mod"], me["kept"]
-assert me["answers"] == {"migrations": "yes", "ci-gate": "yes", "deepseek-review": "no", "pr-templates": "yes",
+assert me["answers"] == {"profile": "full", "migrations": "yes", "ci-gate": "yes", "deepseek-review": "no", "pr-templates": "yes",
                          "analytics": "no", "serena-workspace": "no", "payload-encryption": "no"}, me["answers"]
 assert not any("payload-server-key" in r for r in s["permissions"]["deny"]), s["permissions"]["deny"]
 assert "internal/httpapi/router.go" in me["seeded"] and "AGENTS.md" in me["seeded"], me["seeded"]

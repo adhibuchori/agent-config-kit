@@ -19,7 +19,7 @@ import json, sys
 d = json.loads(sys.argv[1])
 assert d["plugin"] == "agent-core" and d["stack"] == "common", d
 ids = [q["id"] for q in d["questions"]]
-assert ids == ["language", "sandbox", "mcp", "team-plugins"], ids
+assert ids == ["profile", "language", "sandbox", "mcp", "team-plugins"], ids
 for q in d["questions"]:
     assert {"id", "ask", "why", "choices", "recommended", "detect"} <= set(q), q
     assert q["recommended"] in q["choices"], q
@@ -87,7 +87,7 @@ PY
   [ "$(json_q "$lock" 'd["kit"]')" = agent-config-kit ]
   [ "$(json_q "$lock" 'd["lockVersion"]')" = 1 ]
   [ "$(json_q "$lock" 'd["plugins"]["agent-core"]["version"]')" = "$(json_q "$CORE/.claude-plugin/plugin.json" 'd["version"]')" ]
-  [ "$(json_q "$lock" 'd["plugins"]["agent-core"]["answers"]')" = '{"language": "typescript", "mcp": "yes", "sandbox": "yes", "team-plugins": "yes"}' ]
+  [ "$(json_q "$lock" 'd["plugins"]["agent-core"]["answers"]')" = '{"language": "typescript", "mcp": "yes", "profile": "full", "sandbox": "yes", "team-plugins": "yes"}' ]
   [ "$(json_q "$lock" 'd["plugins"]["agent-core"]["files"]["scripts/ops/unlock.sh"]')" = "$(sha_of "$COMMON/scripts/ops/unlock.sh")" ]
   [ "$(json_q "$lock" 'sorted(d["plugins"]["agent-core"]["seeded"])')" = '[".claude/rules/common/working-agreements.md", ".gitleaks.toml", ".mcp.json", ".skillspector-baseline.yaml", "scripts/check/terms.config.json"]' ]
   run ! grep -q "$BATS_TEST_TMPDIR" "$lock"

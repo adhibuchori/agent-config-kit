@@ -3,6 +3,22 @@
   "conflictsWith": ["agent-ai-fastapi", "agent-be-axum", "agent-be-go", "agent-be-hono", "agent-docs-nextra", "agent-fe-nextjs-static", "agent-ios-swiftui"],
   "questions": [
     {
+      "id": "profile",
+      "ask": "How much of the kit should this repo get: lite or full?",
+      "why": "The same question agent-core asks, for this plugin's files. lite installs no files of this plugin and one short CLAUDE.md section, so the plugin's guard runs and nothing else loads. full adds its rules, traps, check scripts, lint and test config, CI callers and starters. Move up later with /agent-fe-nextjs:sync --answer profile=full.",
+      "choices": ["lite", "full"],
+      "recommended": "lite",
+      "legacy": "full",
+      "detect": "a repo that already has its own CLAUDE.md, rules and CI usually wants lite; a new repo that should follow the kit's workflow wants full",
+      "install": {
+        "lite": [],
+        "full": ["**"]
+      },
+      "scripts": {"full": ["*"]},
+      "snippets": {"full": ["**"]},
+      "fragment": {"lite": "claude-md.lite.md"}
+    },
+    {
       "id": "i18n",
       "ask": "Does this app ship more than one language through next-intl?",
       "why": "Yes installs the translation checks (key parity between catalogues, casing) and .claude/agent-config.json with localePairs, so post-edit tells the agent when one catalogue changed and its partner did not. A single-language app does not need them; check:i18n then prints a skip line and passes.",

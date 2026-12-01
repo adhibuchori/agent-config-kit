@@ -3,6 +3,19 @@
   "conflictsWith": [],
   "questions": [
     {
+      "id": "profile",
+      "ask": "How much of the kit should this repo get: lite or full?",
+      "why": "lite installs the guards' side only: the permissions, the .env and unlock helpers, the pull-request readiness check and a short CLAUDE.md block. Nothing else is loaded into a session, so it adds the least context, and a guard costs no tokens until it refuses a command. full adds the rules, the check scripts and gates, the CI callers and the CLAUDE.md, AGENTS.md and SSOT.md starters: the whole workflow, with more context in every session. Move up later with /agent-core:sync --answer profile=full.",
+      "choices": ["lite", "full"],
+      "recommended": "lite",
+      "legacy": "full",
+      "detect": "a repo that already has its own CLAUDE.md, rules and CI usually wants lite; a new repo that should follow the kit's workflow wants full",
+      "install": {
+        "lite": [".claude/agent-config.example.json", "docs/unlock.md", "scripts/env/*", "scripts/ops/unlock.sh", "scripts/ops/pr-ready.sh"],
+        "full": ["**"]
+      }
+    },
+    {
       "id": "language",
       "ask": "Which languages does this repo's code use?",
       "why": "Installs the type and dead-code rules for those languages (they load only while Claude edits such files), and for TypeScript the double-assertion check. both means TypeScript and Python; go, rust and swift each stand alone.",
