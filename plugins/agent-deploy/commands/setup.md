@@ -64,6 +64,11 @@ Run:
 agent-setup questions --templates "${CLAUDE_PLUGIN_ROOT}/templates" --stack deploy --json
 ```
 
+When the list starts with the **profile** question (lite or full), ask it alone, before any other.
+Then run the same command again with `--answer profile=<their answer>` added: it lists only the
+questions that answer leaves open (for lite, a short list). Ask those, and pass
+`--answer profile=<their answer>` to the plan and to the apply as well.
+
 The list starts with agent-core's questions when this repo has no agent-core setup yet. For each
 question the arguments did not answer:
 

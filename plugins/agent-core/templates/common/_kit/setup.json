@@ -34,7 +34,7 @@
     {
       "id": "sandbox",
       "ask": "Turn on Claude Code's Bash sandbox for this repo?",
-      "why": "The operating system then stops every command Claude runs from reading real .env files or writing an unlock token, whatever the command line says; the hooks alone only read command text. Linux and WSL2 need bubblewrap and socat; where the sandbox cannot start, Claude Code warns and runs without it.",
+      "why": "The operating system then stops every command Claude runs from reading real .env files or writing an unlock token, whatever the command line says; the hooks alone only read command text. Linux and WSL2 need bubblewrap and socat; where the sandbox cannot start, Claude Code warns and runs without it. Two costs to know: Claude Code adds its own sandbox instructions to every session (about 4,700 tokens, measured on Claude Code 2.1.332), and a command that binds a local port or downloads something, such as a Next.js build, is stopped until you approve it or run it yourself with `!`.",
       "choices": ["yes", "no"],
       "recommended": "yes",
       "detect": ".claude/settings.json already has a sandbox key: yours is kept either way",

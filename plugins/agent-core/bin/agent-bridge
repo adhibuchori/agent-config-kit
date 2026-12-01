@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# agent-bridge: runs the kit's hooks for a coding agent other than Claude Code (agent-core). A
+# repo's hook configuration for Codex, Cursor, Gemini CLI or Antigravity calls it through the shim
+# scripts/agent/bridge.sh, from a git clone of this repository:
+#   agent-bridge <agent> pre-tool|post-tool        the agent's hook payload on stdin
+#   agent-bridge install <agent> [--project DIR] [--write]
+# Run with no arguments for the full usage. Needs bash 3.2+ and python3 3.8+ (standard library only).
+# Exit codes: 0 answered, 2 refused (for the agents that read a refusal from the exit code), 64 usage.
+set -u
+# Resolve this file's real location through any symlinks (readlink -f is not portable).
+src="${BASH_SOURCE[0]}"
+# ${src%/*} stands in for dirname, so a PATH without coreutils still reaches the python3 check.
+case "$src" in */*) ;; *) src="./$src" ;; esac
+while [ -L "$src" ]; do
+  dir="$(cd -P "${src%/*}" && pwd)" || exit 2
+  src="$(readlink "$src")"
+  case "$src" in /*) ;; *) src="$dir/$src" ;; esac
+done
+root="$(cd -P "${src%/*}/.." && pwd)" || exit 2
+if ! command -v python3 >/dev/null 2>&1; then
+  # The shim refuses a pre-tool call in the agent's own form before it gets here; this line is for
+  # a direct run.
+  echo "agent-bridge: python3 (3.8 or newer) is required and was not found on PATH" >&2
+  exit 2
+fi
+exec python3 -I "$root/libexec/agentbridge.py" "$@"

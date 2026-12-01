@@ -48,6 +48,11 @@ Read what setup would touch, and note what you find:
 agent-setup questions --templates "${CLAUDE_PLUGIN_ROOT}/templates" --stack common --json
 ```
 
+When the list starts with the **profile** question (lite or full), ask it alone, before any other.
+Then run the same command again with `--answer profile=<their answer>` added: it lists only the
+questions that answer leaves open (for lite, a short list). Ask those, and pass
+`--answer profile=<their answer>` to the plan and to the apply as well.
+
 For each question, in order: ask it alone, give the choices, and give the **recommended** answer
 with one line of why, adjusted by what Step 1 found and citing the evidence (for example "you have
 `pyproject.toml` and no `package.json`, so python"). Accept "ok" for the recommended answer. Wait

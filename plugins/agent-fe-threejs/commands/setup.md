@@ -67,6 +67,11 @@ Read what setup would touch, and note what you find, with the file as evidence:
 agent-setup questions --templates "${CLAUDE_PLUGIN_ROOT}/templates" --stack fe-threejs --json
 ```
 
+When the list starts with the **profile** question (lite or full), ask it alone, before any other.
+Then run the same command again with `--answer profile=<their answer>` added: it lists only the
+questions that answer leaves open (for lite, a short list). Ask those, and pass
+`--answer profile=<their answer>` to the plan and to the apply as well.
+
 This plugin asks nothing of its own; the list holds agent-core's questions when this repo has no
 agent-core setup yet, and is empty otherwise. For each question the arguments did not answer: ask it
 on its own with its choices, give the **recommended** answer and one line of why (adjusted by what
