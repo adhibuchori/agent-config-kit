@@ -321,7 +321,7 @@ full. Angkanya hasil pengukuran: [Biaya dan beban tambahan](#biaya-dan-beban-tam
 asli, dipersingkat dengan `…`):
 
 ```text
-agent-setup plan · agent-fe-nextjs 1.2.2 + agent-core 1.1.1 · project .
+agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.5.0 · project .
   create   .claude/rules/web/security.md
   …
   create   .claude/settings.json                   +$schema, +16 permissions.allow, +7 permissions.ask, +14 permissions.deny, +sandbox.enabled, …
@@ -330,7 +330,7 @@ agent-setup plan · agent-fe-nextjs 1.2.2 + agent-core 1.1.1 · project .
   alias    package.json                            scripts.unlock = "bash scripts/ops/unlock.sh"
   by-hand  tsconfig.json                           add what …/_kit/snippets/tsconfig.scripts.jsonc holds; the engine does not merge this format
   lock     .claude/agent-config-kit.lock           written last; turns the hooks on
-digest sha256:664a6b9d…
+digest sha256:88d0be39…
 ```
 
 Setelah **go**, `/agent-fe-nextjs:sync --check` diakhiri dengan `result: in sync (0 findings; exit 0)`.
@@ -608,14 +608,14 @@ aturan dengan mengedit filenya (file itu milik Anda; sync melaporkannya sebagai 
 `agent-sync own` mempertahankannya).
 
 <details>
-<summary><strong>Ke-51 file aturan, per plugin</strong></summary>
+<summary><strong>Ke-80 file aturan, per plugin</strong></summary>
 
 | File aturan | Isinya | Dimuat saat Claude menyentuh | Mengapa berguna |
 | --- | --- | --- | --- |
 | `common/working-agreements.md` (core) | Cara kerja: satu baris per kesepakatan | setiap sesi (di bawah 5 KB) | Koreksi cukup dilakukan sekali |
 | `common/folder-shape.md` (core) | Bentuk folder, diperiksa `folder-shape.mjs` | `src/`, `tests/`, `scripts/`, … | Tidak ada folder tempat buang semua |
-| `typescript/types.md`, `python/types.md` (core) | Tanpa `any` / `Any` | `*.ts`, `*.py` | Tipe tetap bermakna |
-| `typescript/dead-code.md`, `python/dead-code.md` (core) | Kode mati, diperiksa knip / vulture | kode dan konfigurasi | Kode tak terpakai tidak menumpuk |
+| `typescript/types.md`, `python/types.md`, `go/types.md`, `rust/types.md`, `swift/types.md` (core) | Tanpa `any` / `Any`, assertion tanpa cek, cast, atau tipe yang dipaksa | `*.ts`, `*.py`, `*.go`, `*.rs`, `*.swift` | Tipe tetap bermakna |
+| `typescript/dead-code.md`, `python/dead-code.md`, `go/dead-code.md`, `rust/dead-code.md`, `swift/dead-code.md` (core) | Kode mati, diperiksa knip, vulture, golangci-lint, rustc, atau Periphery | kode dan konfigurasi | Kode tak terpakai tidak menumpuk |
 | `web/security.md` (fe-nextjs) | Keamanan frontend | halaman, klien API, lib keamanan | XSS dan URL tak aman tertangkap lebih awal |
 | `web/separation-of-concerns.md` (fe-nextjs) | Logika keluar dari komponen (S1–S11) | komponen, hook, lib | Komponen tetap presentasional |
 | `web/data-fetching.md` (fe-nextjs) | Tanpa waterfall request | hook, komponen, layout | Layar lebih cepat |
@@ -644,6 +644,19 @@ aturan dengan mengedit filenya (file itu milik Anda; sync melaporkannya sebagai 
 | `common/payload-contract.md` (fe-nextjs, be-hono, ai-fastapi, opsional) | Body tersegel, registri endpoint, kunci, penolakan | transport, registri, middleware, `payload.config.json` | Plaintext dan drift tertangkap saat kode ditulis |
 | `docs-site/content.md` (docs-nextra) | Konvensi konten dokumentasi | konten, komponen, generator | Halaman yang konsisten |
 | `web/3d.md` (fe-threejs) | Gating scene, fallback, reduced motion, pembersihan GPU, anggaran | shader, file 3D dan scene | 3D yang tidak menenggelamkan halaman |
+| `web/state-views.md` (fe-nextjs, opsional) | Layar kosong dan gagal menampilkan blok yang dirancang | komponen, halaman, hook | Tidak ada layar buntu |
+| `backend/go-service.md` (be-go) | Tata letak dan lapisan, kontrak lebih dulu, server dan middleware, aturan rumah Go | `cmd/`, `internal/`, `api/`, `go.mod` | Satu cara menyusun layanan dan menambah route |
+| `backend/testing.md`, `go/coverage.md` (be-go) | Satu tingkat tes terhadap PostgreSQL sungguhan; 100% statement di setiap file tulisan tangan | `*_test.go`, skrip cakupan | Tes membuktikan apa yang benar-benar dilakukan database |
+| `backend/go-payload.md` (be-go, opsional) | Kontrak payload di Go: tersegel kecuali dikecualikan, hanya di transport, kunci, sakelar, vektor | `internal/payload/`, middleware payload, `payload.config.json` | Plaintext dan drift tertangkap saat kode ditulis |
+| `backend/rust-service.md` (be-axum) | Tata letak, runtime, kualitas kode | `src/**/*.rs`, file Cargo, clippy, rustfmt, dan toolchain | Satu cara menulis route, service, dan repo |
+| `backend/testing.md`, `rust/coverage.md` (be-axum) | Tes lewat seam yang dipakai pemanggil; 100% baris dan fungsi per file | `tests/`, `*_tests.rs` | Router, layer, dan database diuji bersama |
+| `backend/payload.md` (be-axum, opsional) | Kontrak payload di Rust: tata letak, route dan kebijakan, kunci dan sakelar, penolakan dan tes | `src/payload/`, route payload, `payload.config.json` | Plaintext dan drift tertangkap saat kode ditulis |
+| `backend/postgres.md` (be-go, be-axum) | Role dan timeout, pool, migrasi, indeks, query, tipe | `db/`, `migrations/`, `*.sql`, store | Satu cara mengubah skema dan meng-query-nya |
+| `ios/swiftui.md` (ios-swiftui) | Composition root, view yang merender modelnya, pengaturan build, privacy manifest | `App/`, `Config/*.xcconfig`, proyek Xcode | View tetap tipis dan build tetap ketat |
+| `ios/packages.md` (ios-swiftui) | Target dan import paket logika, klien API, token, pin, log | `Packages/` | Logika diuji dengan `swift test` tanpa simulator |
+| `ios/strings.md`, `common/error-codes.md` (ios-swiftui) | Teks dari String Catalog, angka dan tanggal menurut locale, kode error di sisi aplikasi | `*.xcstrings`, layar, fitur, klien API | Tidak ada layar yang menampilkan key, dan setiap kode error punya pesan |
+| `ios/testing.md`, `swift/coverage.md` (ios-swiftui) | Swift Testing di dalam paket, UI test dan audit aksesibilitas, cakupan per file | `Tests/`, `UITests/`, `Packages/` | Logika dibuktikan di dalam paket; UI test memeriksa apa yang dilihat orang |
+| `ios/payload.md` (ios-swiftui, opsional) | Separuh kontrak payload milik aplikasi: komponennya, pemasangan, kunci dan sakelar, error, vektor | klien API, `payload.config.json` | Plaintext dan drift tertangkap saat kode ditulis |
 
 </details>
 
@@ -692,6 +705,21 @@ Pemeriksa adalah skrip yang dipasang setup di `scripts/check/`. Gate pre-commit
 | `skeleton-pairs.ts` (fe-nextjs, opsional) | Skeleton yang di-render layar diukur di harness, atau dicatat beserta alasannya | `bun run check:skeleton-pairs` | Skeleton diukur, bukan ditebak |
 | `3d-budget.mjs` (fe-threejs) | Anggaran model, segitiga, dan tekstur untuk glTF/GLB | `node scripts/check/3d-budget.mjs` | Aset 3D yang tetap termuat di ponsel |
 | `verify-deploy.sh`, `trigger-deploy.sh` (deploy) | Smoke test dari luar; pemicu webhook yang menganggap 3xx sebagai kegagalan | lewat perintah deploy | Deploy dibuktikan, bukan diasumsikan |
+| `scripts/check/terms.mjs` (core) | Kata yang diputuskan repo untuk tidak dipakai tentang dirinya | di `gates.list` | Nama yang sudah pensiun atau klaim tanpa dasar tidak ikut rilis |
+| `ci-env.sh`, `coverage.sh`, `coverage-per-file.mjs`, `coverage-policy.mjs`, `coverage-exempt.txt` (be-go, be-axum, ios-swiftui) | Setiap tes hanya dengan variabel CI, lalu setiap file 100% dalam metrik yang dilaporkan toolchain-nya; gate yang dilemahkan ditolak | di `gates.list`: `bash scripts/check/ci-env.sh bash scripts/check/coverage.sh` | Tes yang hanya lolos di mesinmu gagal sebelum CI |
+| `payload-registry.mjs`, `generate/payload-registry.mjs`, `payload-vectors.json` (be-go, be-axum, ios-swiftui) | Separuh statis kontrak payload untuk Go, Rust, dan Swift: registri yang dibangkitkan dari dokumen OpenAPI dan `payload.config.json`, lalu diperiksa | `node scripts/check/payload-registry.mjs` | Lolos sebagai belum diadopsi sampai `payload.config.json` ada, lalu memegang setiap route pada kebijakannya |
+| `lint.sh`, `tools.env` (be-go) | golangci-lint atas seluruh modul dengan `.golangci.yml`, pada versi yang di-pin `tools.env` | `bash scripts/check/lint.sh` | Satu versi linter di setiap laptop dan di CI |
+| `generated.sh` (be-go) | Membangkitkan ulang server, spec yang diekspor, dan kode query di salinan sementara lalu gagal pada perbedaan apa pun; menolak `SELECT *` | `bash scripts/check/generated.sh`, `--write` untuk membangkitkan ulang | Kode hasil generator selalu cocok dengan spec dan SQL-nya |
+| `endpoints.sh` (be-go) | Tanpa literal path `/api/` di Go tulisan tangan | `bash scripts/check/endpoints.sh` | Setiap route berasal dari spec |
+| `pooler.sh` (be-go, be-axum, opsional) | Pool milik layanan di balik PgBouncer dalam mode transaksi | Input `pgbouncer-tests` di quality gate; tidak ada di `gates.list` | Yang hanya rusak di balik pooler, seperti prepared statement dan pengaturan sesi, gagal di CI |
+| `rustfmt.sh` (be-axum) | `cargo fmt --check` atas seluruh crate, hanya membaca | `bash scripts/check/rustfmt.sh` | Format sudah beres sebelum review |
+| `cargo-policy.sh` (be-axum) | Warning ditolak, sqlx offline, toolchain yang di-pin, lockfile yang dilacak, `--locked` di setiap panggilan cargo, overflow check di release | `bash scripts/check/cargo-policy.sh` | Setiap panggilan cargo membangun crate yang sama dengan cara yang sama |
+| `rust-source.mjs` (be-axum) | Yang tidak diperiksa compiler dan clippy: panjang file dan handler, satu rumah untuk route, batas lapisan | `node scripts/check/rust-source.mjs` | Aturan tata letak bertahan tanpa reviewer |
+| `xcode-settings.sh`, `privacy-manifest.sh` (ios-swiftui) | Pengaturan build ada di `Config/*.xcconfig`; privacy manifest menyebut alasan untuk setiap required-reason API yang dipakai kode | `bash scripts/check/xcode-settings.sh`, `bash scripts/check/privacy-manifest.sh` | Pengaturan proyek dan privacy manifest tidak bisa bergeser tanpa ketahuan |
+| `package-graph.sh`, `package-graph.json` (ios-swiftui) | Paket logika menjaga lapisan yang dijelaskan aturan, dan hanya plugin build-tool yang diizinkan | `bash scripts/check/package-graph.sh` | Logika tetap bisa diuji tanpa simulator |
+| `i18n-catalog.mjs`, `i18n-catalog.json`, `error-codes.sh` (ios-swiftui) | Setiap key String Catalog punya setiap locale; kode error aplikasi selaras dengan spec backend | `node scripts/check/i18n-catalog.mjs`, `bash scripts/check/error-codes.sh` | Tidak ada layar yang menampilkan key, dan tidak ada kode error yang tak terpetakan |
+| `lint-suppressions.sh` (ios-swiftui) | Setiap penonaktifan lint menyebut alasannya; yang tidak bisa dibuktikan usang ditolak | `bash scripts/check/lint-suppressions.sh` | Peringatan yang dibungkam tetap punya alasannya |
+| `scripts/ios/api-client.sh`, `scripts/ios/app.sh` (ios-swiftui) | Membangkitkan ulang klien API dari salinan spec backend; membangun dan menguji aplikasi di simulator, tanpa pernah menandatangani | `bash scripts/ios/api-client.sh --check`, `bash scripts/ios/app.sh` | Drift klien terlihat lewat exit code, dan build tidak pernah butuh identitas penandatanganan |
 
 </details>
 

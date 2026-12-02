@@ -313,11 +313,11 @@ own conventions or you want only the guards, and move up after a draft with
 `/<plugin>:sync --answer profile=full`. A repo set up before this question existed counts as full.
 The figures are measured: [Cost and overhead](#cost-and-overhead).
 
-**What you will see.** Setup's draft for a small Next.js app starts like this (real output,
-shortened with `…`):
+**What you will see.** With `profile=full`, setup's draft for a small Next.js app starts like this
+(real output, shortened with `…`):
 
 ```text
-agent-setup plan · agent-fe-nextjs 1.2.2 + agent-core 1.1.1 · project .
+agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.5.0 · project .
   create   .claude/rules/web/security.md
   …
   create   .claude/settings.json                   +$schema, +16 permissions.allow, +7 permissions.ask, +14 permissions.deny, +sandbox.enabled, …
@@ -326,7 +326,7 @@ agent-setup plan · agent-fe-nextjs 1.2.2 + agent-core 1.1.1 · project .
   alias    package.json                            scripts.unlock = "bash scripts/ops/unlock.sh"
   by-hand  tsconfig.json                           add what …/_kit/snippets/tsconfig.scripts.jsonc holds; the engine does not merge this format
   lock     .claude/agent-config-kit.lock           written last; turns the hooks on
-digest sha256:664a6b9d…
+digest sha256:88d0be39…
 ```
 
 After **go**, `/agent-fe-nextjs:sync --check` ends with `result: in sync (0 findings; exit 0)`.
@@ -599,14 +599,14 @@ Claude reads or edits a matching file, so they cost nothing the rest of the time
 editing the file (it is yours; sync reports the edit as `modified`, and `agent-sync own` keeps it).
 
 <details>
-<summary><strong>All 51 rule files, by plugin</strong></summary>
+<summary><strong>All 80 rule files, by plugin</strong></summary>
 
 | Rule file | What it covers | Loads when Claude touches | Why it helps |
 | --- | --- | --- | --- |
 | `common/working-agreements.md` (core) | How work is done: one line per agreement | every session (under 5 KB) | Corrections are made once |
 | `common/folder-shape.md` (core) | Folder shape, checked by `folder-shape.mjs` | `src/`, `tests/`, `scripts/`, … | No dumping-ground folders |
-| `typescript/types.md`, `python/types.md` (core) | No `any` / `Any` | `*.ts`, `*.py` | Types stay meaningful |
-| `typescript/dead-code.md`, `python/dead-code.md` (core) | Dead code, checked by knip / vulture | code and config | Unused code does not pile up |
+| `typescript/types.md`, `python/types.md`, `go/types.md`, `rust/types.md`, `swift/types.md` (core) | No `any` / `Any`, unchecked assertions, casts or forced types | `*.ts`, `*.py`, `*.go`, `*.rs`, `*.swift` | Types stay meaningful |
+| `typescript/dead-code.md`, `python/dead-code.md`, `go/dead-code.md`, `rust/dead-code.md`, `swift/dead-code.md` (core) | Dead code, checked by knip, vulture, golangci-lint, rustc or Periphery | code and config | Unused code does not pile up |
 | `web/security.md` (fe-nextjs) | Frontend security | pages, API client, security lib | XSS and unsafe URLs are caught early |
 | `web/separation-of-concerns.md` (fe-nextjs) | Logic out of components (S1–S11) | components, hooks, lib | Components stay presentational |
 | `web/data-fetching.md` (fe-nextjs) | No request waterfalls | hooks, components, layouts | Faster screens |
@@ -635,6 +635,19 @@ editing the file (it is yours; sync reports the edit as `modified`, and `agent-s
 | `common/payload-contract.md` (fe-nextjs, be-hono, ai-fastapi, optional) | Sealed bodies, the endpoint registry, keys, refusals | transport, registry, middleware, `payload.config.json` | Plaintext and drift are caught while the code is written |
 | `docs-site/content.md` (docs-nextra) | Docs content conventions | content, components, generators | Consistent pages |
 | `web/3d.md` (fe-threejs) | Scene gating, fallback, reduced motion, disposal, budgets | shaders, 3D and scene files | 3D that does not sink the page |
+| `web/state-views.md` (fe-nextjs, optional) | Empty and failed screens show a designed block | components, pages, hooks | No dead-end screens |
+| `backend/go-service.md` (be-go) | Layout and layers, contract first, server and middleware, Go house rules | `cmd/`, `internal/`, `api/`, `go.mod` | One way to lay out a service and add a route |
+| `backend/testing.md`, `go/coverage.md` (be-go) | One test tier against a real PostgreSQL; 100% of statements in every hand-written file | `*_test.go`, coverage scripts | Tests prove what the database really does |
+| `backend/go-payload.md` (be-go, optional) | The payload contract in Go: sealed unless exempted, at the transport only, keys, the switch, vectors | `internal/payload/`, the payload middleware, `payload.config.json` | Plaintext and drift are caught while the code is written |
+| `backend/rust-service.md` (be-axum) | Layout, runtime, code quality | `src/**/*.rs`, Cargo, clippy, rustfmt and toolchain files | One way to write a route, a service and a repo |
+| `backend/testing.md`, `rust/coverage.md` (be-axum) | Tests through the caller's seam; 100% of lines and functions per file | `tests/`, `*_tests.rs` | The router, the layers and the database are tested together |
+| `backend/payload.md` (be-axum, optional) | The payload contract in Rust: layout, routes and policies, keys and the switch, refusals and tests | `src/payload/`, the payload routes, `payload.config.json` | Plaintext and drift are caught while the code is written |
+| `backend/postgres.md` (be-go, be-axum) | Roles and timeouts, the pool, migrations, indexes, queries, types | `db/`, `migrations/`, `*.sql`, the stores | One way to change the schema and query it |
+| `ios/swiftui.md` (ios-swiftui) | The composition root, views that render their model, build settings, the privacy manifest | `App/`, `Config/*.xcconfig`, the Xcode project | Views stay thin and the build stays strict |
+| `ios/packages.md` (ios-swiftui) | The logic package's targets and imports, the API client, tokens, pins, logs | `Packages/` | Logic is tested by `swift test` without a simulator |
+| `ios/strings.md`, `common/error-codes.md` (ios-swiftui) | Text from String Catalogs, numbers and dates by locale, error codes on the app side | `*.xcstrings`, screens, features, the API client | No screen shows a key, and every error code has a message |
+| `ios/testing.md`, `swift/coverage.md` (ios-swiftui) | Swift Testing in the package, UI tests and the accessibility audit, coverage per file | `Tests/`, `UITests/`, `Packages/` | Logic is proven in the package; UI tests check what people see |
+| `ios/payload.md` (ios-swiftui, optional) | The app's half of the payload contract: the pieces, wiring, keys and the switch, errors, vectors | the API client, `payload.config.json` | Plaintext and drift are caught while the code is written |
 
 </details>
 
@@ -683,6 +696,21 @@ Checks are scripts setup installs under `scripts/check/`. The pre-commit gate
 | `skeleton-pairs.ts` (fe-nextjs, optional) | A skeleton a screen renders is measured in the harness, or listed with a reason | `bun run check:skeleton-pairs` | Skeletons are measured, not guessed |
 | `3d-budget.mjs` (fe-threejs) | Model, triangle and texture budgets for glTF/GLB | `node scripts/check/3d-budget.mjs` | 3D assets that load on a phone |
 | `verify-deploy.sh`, `trigger-deploy.sh` (deploy) | Outside smoke test; webhook trigger that treats 3xx as failure | via the deploy commands | A deploy is proven, not assumed |
+| `scripts/check/terms.mjs` (core) | The words the repo has decided not to use about itself | in `gates.list` | A retired name or an unbacked claim never ships |
+| `ci-env.sh`, `coverage.sh`, `coverage-per-file.mjs`, `coverage-policy.mjs`, `coverage-exempt.txt` (be-go, be-axum, ios-swiftui) | Every test with only CI's variables, then each file at 100% in the metrics its toolchain reports; a weakened gate is refused | in `gates.list`: `bash scripts/check/ci-env.sh bash scripts/check/coverage.sh` | A test that only passes on your machine fails before CI |
+| `payload-registry.mjs`, `generate/payload-registry.mjs`, `payload-vectors.json` (be-go, be-axum, ios-swiftui) | The static half of the payload contract for Go, Rust and Swift: the registry generated from the OpenAPI document and `payload.config.json`, checked | `node scripts/check/payload-registry.mjs` | Passes as not adopted until `payload.config.json` exists, then holds every route to its policy |
+| `lint.sh`, `tools.env` (be-go) | golangci-lint over the whole module with `.golangci.yml`, at the version `tools.env` pins | `bash scripts/check/lint.sh` | One linter version on every laptop and in CI |
+| `generated.sh` (be-go) | Regenerates the server, the exported spec and the query code in a scratch copy and fails on any difference; refuses `SELECT *` | `bash scripts/check/generated.sh`, `--write` to regenerate | Generated code always matches its spec and its SQL |
+| `endpoints.sh` (be-go) | No `/api/` path literal in hand-written Go | `bash scripts/check/endpoints.sh` | Every route comes from the spec |
+| `pooler.sh` (be-go, be-axum, optional) | The service's own pool behind PgBouncer in transaction mode | The quality gate's `pgbouncer-tests` input; not in `gates.list` | What breaks only behind a pooler, like prepared statements and session settings, fails in CI |
+| `rustfmt.sh` (be-axum) | `cargo fmt --check` over the whole crate, read-only | `bash scripts/check/rustfmt.sh` | Formatting is settled before review |
+| `cargo-policy.sh` (be-axum) | Warnings deny, offline sqlx, a pinned toolchain, a tracked lockfile, `--locked` on every cargo call, overflow checks in release | `bash scripts/check/cargo-policy.sh` | Every cargo call builds the same crate the same way |
+| `rust-source.mjs` (be-axum) | What the compiler and clippy do not check: file and handler length, one home for routes, layer boundaries | `node scripts/check/rust-source.mjs` | The layout rules hold without a reviewer |
+| `xcode-settings.sh`, `privacy-manifest.sh` (ios-swiftui) | Build settings live in `Config/*.xcconfig`; the privacy manifest names a reason for every required-reason API the code uses | `bash scripts/check/xcode-settings.sh`, `bash scripts/check/privacy-manifest.sh` | Project settings and the privacy manifest cannot drift unseen |
+| `package-graph.sh`, `package-graph.json` (ios-swiftui) | The logic packages keep the layers the rules describe, and only the allowed build-tool plugins | `bash scripts/check/package-graph.sh` | Logic stays testable without a simulator |
+| `i18n-catalog.mjs`, `i18n-catalog.json`, `error-codes.sh` (ios-swiftui) | Every String Catalog key has every locale; the app's error codes agree with the backend's spec | `node scripts/check/i18n-catalog.mjs`, `bash scripts/check/error-codes.sh` | No screen shows a key, and no error code goes unmapped |
+| `lint-suppressions.sh` (ios-swiftui) | Every lint suppression says why; the ones nothing can prove stale are refused | `bash scripts/check/lint-suppressions.sh` | A silenced warning keeps its reason |
+| `scripts/ios/api-client.sh`, `scripts/ios/app.sh` (ios-swiftui) | Regenerates the API client from the backend's spec copy; builds and tests the app on a simulator, never signing | `bash scripts/ios/api-client.sh --check`, `bash scripts/ios/app.sh` | Client drift shows up with an exit code, and a build never needs a signing identity |
 
 </details>
 
