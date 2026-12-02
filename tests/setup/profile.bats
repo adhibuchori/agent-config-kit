@@ -40,11 +40,11 @@ setup() {
 @test "questions asks the profile first, and an answer leaves out what it settles" {
   stack_args "$NEXT" fe-nextjs "$P"
   run -0 --separate-stderr setup_cli questions "${ARGS[@]}" --json
-  [ "$(python3 -c 'import json, sys; q = json.loads(sys.argv[1])["questions"]; print(q[0]["id"], q[0]["recommended"], sum(1 for x in q if x["id"] == "profile"), len(q))' "$output")" = "profile lite 1 13" ]
+  [ "$(python3 -c 'import json, sys; q = json.loads(sys.argv[1])["questions"]; print(q[0]["id"], q[0]["recommended"], sum(1 for x in q if x["id"] == "profile"), len(q))' "$output")" = "profile lite 1 14" ]
   run -0 --separate-stderr setup_cli questions "${ARGS[@]}" --answer profile=lite --json
   [ "$(python3 -c 'import json, sys; print(" ".join(q["id"] for q in json.loads(sys.argv[1])["questions"]))' "$output")" = "sandbox team-plugins" ]
   run -0 --separate-stderr setup_cli questions "${ARGS[@]}" --answer profile=full --json
-  [ "$(python3 -c 'import json, sys; q = json.loads(sys.argv[1])["questions"]; print(len(q), "profile" in [x["id"] for x in q])' "$output")" = "12 False" ]
+  [ "$(python3 -c 'import json, sys; q = json.loads(sys.argv[1])["questions"]; print(len(q), "profile" in [x["id"] for x in q])' "$output")" = "13 False" ]
 }
 
 @test "full installs what setup always installed, and the two profiles differ only by the profile's own gate" {

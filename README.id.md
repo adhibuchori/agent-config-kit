@@ -1311,7 +1311,7 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 </details>
 
 <details>
-<summary><strong>agent-fe-nextjs</strong>: 142 berkas</summary>
+<summary><strong>agent-fe-nextjs</strong>: 146 berkas</summary>
 
 | Berkas | Kapan setup memasangnya | Isinya (judul berkasnya) |
 | --- | --- | --- |
@@ -1372,6 +1372,7 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 | `.claude/rules/web/security.md` | jika `profile=full`; sync menjaganya tetap terbaru | Frontend Security |
 | `.claude/rules/web/separation-of-concerns.md` | jika `profile=full`; sync menjaganya tetap terbaru | SOC — Separation of Concerns |
 | `.claude/rules/web/skeletons.md` | jika `profile=full`, `skeletons=yes`; sync menjaganya tetap terbaru | SKEL — Loading Skeleton Standard |
+| `.claude/rules/web/state-views.md` | jika `profile=full`, `state-views=yes`; sync menjaganya tetap terbaru | STATE — Empty and Error State Standard |
 | `.claude/rules/web/testing.md` | jika `profile=full`; sync menjaganya tetap terbaru | Frontend Testing |
 | `.claude/rules/web/ui-conventions.md` | jika `profile=full`; sync menjaganya tetap terbaru | UI — Conventions |
 | `.claude/serena-errors.md` | jika `profile=full`; sekali; lalu milik Anda | Serena Error Log |
@@ -1426,6 +1427,8 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 | `scripts/lib/stylesheets.ts` | jika `profile=full`, `responsive=yes`; sync menjaganya tetap terbaru | Loading the stylesheets `scripts/check/responsive.ts` validates. |
 | `scripts/measure/waterfall.ts` | jika `profile=full`; sync menjaganya tetap terbaru | `bun run measure:waterfall --path '/en/projects/42'`: one fresh load of a URL, with every API request and image it made, when each started and when it ended. |
 | `scripts/next/env.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Environment file bootstrap and preflight. |
+| `src/components/ui/state-art.tsx` | jika `profile=full`, `state-views=yes`; sekali; lalu milik Anda | Tiga gambar garis awal untuk blok state: belum ada data, tanpa hasil, permintaan gagal |
+| `src/components/ui/state-view.tsx` | jika `profile=full`, `state-views=yes`; sekali; lalu milik Anda | Blok yang ditampilkan halaman kosong, tanpa hasil, atau gagal: gambar, judul, langkah berikutnya, dan jalan keluar |
 | `src/lib/api/endpoints/endpoints.generated.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Generated from `openapi.json` by `scripts/generate/endpoints.ts`. |
 | `src/lib/api/endpoints/endpoints.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Every route this app calls, and what happens to its payload (.claude/PAYLOAD-CONTRACT.md). |
 | `src/lib/payload/aes-gcm.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM through WebCrypto. |
@@ -1439,6 +1442,7 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 | `src/lib/payload/key-ring.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared keys for server-to-server hops, which never reach a browser. |
 | `src/lib/payload/mode.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The switch: whether this service enforces the payload contract. |
 | `src/lib/payload/policy.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The endpoint registry's types, and the one place that decides what a policy seals. |
+| `src/testing/components/ui/state-view.test.tsx` | jika `profile=full`, `state-views=yes`; sekali; lalu milik Anda | Unit tests for the state block: how each kind is announced, and what it draws and leaves out. |
 | `src/testing/lib/api/endpoints/endpoints.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the endpoint registry: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
 | `src/testing/lib/payload/aes-gcm.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the AES-256-GCM layer: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
 | `src/testing/lib/payload/base64url.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for base64url and UTF-8 helpers: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |

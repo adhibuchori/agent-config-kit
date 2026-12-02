@@ -50,6 +50,15 @@ The lite profile and the bridge for four more agents.
 
 #### Added
 
+- **The empty and error state standard**, a new `state-views` question (recommended yes). It
+  installs the rule `web/state-views.md` and seeds `src/components/ui/state-view.tsx` with three
+  line drawings and a test: a list or a screen that comes back empty, matches nothing or fails
+  shows a picture, a title, what to do next and a way out, never one grey sentence. In the kit's
+  own test the same prompt ended both screens in a sentence without it
+  ([docs/measured.md](docs/measured.md)).
+- `web/ui-conventions.md` tells the agent to start new UI through a design skill the repo has
+  installed (impeccable, frontend-design or another). Measured: with impeccable installed and no
+  such line, neither of two sessions invoked it; with the line, the session did.
 - The profile question, shared with agent-core. In lite this plugin installs no files of its own and a short
   `CLAUDE.md` section that names its guard; its rules, traps, check scripts, package scripts, CI callers and
   starters come with full. `/agent-fe-nextjs:sync --answer profile=full` adds them after a draft.

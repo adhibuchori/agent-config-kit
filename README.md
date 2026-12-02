@@ -1301,7 +1301,7 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 </details>
 
 <details>
-<summary><strong>agent-fe-nextjs</strong>: 142 files</summary>
+<summary><strong>agent-fe-nextjs</strong>: 146 files</summary>
 
 | File | When setup installs it | What it is |
 | --- | --- | --- |
@@ -1362,6 +1362,7 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 | `.claude/rules/web/security.md` | with `profile=full`; sync keeps it current | Frontend Security |
 | `.claude/rules/web/separation-of-concerns.md` | with `profile=full`; sync keeps it current | SOC — Separation of Concerns |
 | `.claude/rules/web/skeletons.md` | with `profile=full`, `skeletons=yes`; sync keeps it current | SKEL — Loading Skeleton Standard |
+| `.claude/rules/web/state-views.md` | with `profile=full`, `state-views=yes`; sync keeps it current | STATE — Empty and Error State Standard |
 | `.claude/rules/web/testing.md` | with `profile=full`; sync keeps it current | Frontend Testing |
 | `.claude/rules/web/ui-conventions.md` | with `profile=full`; sync keeps it current | UI — Conventions |
 | `.claude/serena-errors.md` | with `profile=full`; once; then yours | Serena Error Log |
@@ -1416,6 +1417,8 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 | `scripts/lib/stylesheets.ts` | with `profile=full`, `responsive=yes`; sync keeps it current | Loading the stylesheets `scripts/check/responsive.ts` validates. |
 | `scripts/measure/waterfall.ts` | with `profile=full`; sync keeps it current | `bun run measure:waterfall --path '/en/projects/42'`: one fresh load of a URL, with every API request and image it made, when each started and when it ended. |
 | `scripts/next/env.ts` | with `profile=full`; sync keeps it current | Environment file bootstrap and preflight. |
+| `src/components/ui/state-art.tsx` | with `profile=full`, `state-views=yes`; once; then yours | The three line drawings a state block starts from: nothing yet, no match, a failed request |
+| `src/components/ui/state-view.tsx` | with `profile=full`, `state-views=yes`; once; then yours | The block an empty, no-match or failed screen shows: a picture, a title, what to do next and a way out |
 | `src/lib/api/endpoints/endpoints.generated.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Generated from `openapi.json` by `scripts/generate/endpoints.ts`. |
 | `src/lib/api/endpoints/endpoints.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Every route this app calls, and what happens to its payload (.claude/PAYLOAD-CONTRACT.md). |
 | `src/lib/payload/aes-gcm.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM through WebCrypto. |
@@ -1429,6 +1432,7 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 | `src/lib/payload/key-ring.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Pre-shared keys for server-to-server hops, which never reach a browser. |
 | `src/lib/payload/mode.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The switch: whether this service enforces the payload contract. |
 | `src/lib/payload/policy.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The endpoint registry's types, and the one place that decides what a policy seals. |
+| `src/testing/components/ui/state-view.test.tsx` | with `profile=full`, `state-views=yes`; once; then yours | Unit tests for the state block: how each kind is announced, and what it draws and leaves out. |
 | `src/testing/lib/api/endpoints/endpoints.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the endpoint registry: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
 | `src/testing/lib/payload/aes-gcm.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the AES-256-GCM layer: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
 | `src/testing/lib/payload/base64url.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for base64url and UTF-8 helpers: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |

@@ -42,10 +42,20 @@ density) goes in a section of its own at the end of this file.
 
 - A native `<dialog>` modal keeps its children mounted while closed. Any field or toggle inside a step lives in state that the modal's close handler resets.
 - An empty or error state component is for a region inside a page, never a flow's final full-page screen.
+  Where the repo adopted it, `web/state-views.md` is the standard for both.
 - A value that must flip per theme uses a shared token (`--surface-subtle`), never a token that only happens to be right in light mode.
 - Waiting is a spinner, not "Loading X…" copy; the string stays as the spinner's `label`/`aria-label` in its live region.
 - A toast is one actionable line; the title carries the what. Keep a toast rather than stacking a second dialog.
 - Nothing moves under `prefers-reduced-motion`, and nothing animates on load.
+
+## Design skills
+
+- Where a design skill is installed in this repo (`skills-lock.json` or `.claude/skills/` names
+  `impeccable`, `frontend-design` or another), new UI and any redesign start through it: invoke the
+  skill before writing the first component, and follow `PRODUCT.md` and `DESIGN.md` where they
+  exist. A skill that is installed and never invoked changes nothing.
+- The skill decides the look. The rules in this folder still decide the structure: where a file
+  goes, what a component may contain, and how an empty or failed screen is built.
 
 ## Copy
 
