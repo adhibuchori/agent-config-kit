@@ -1,7 +1,7 @@
 # What the kit costs and what it changes, measured
 
-The numbers on this page come from real Claude Code sessions run on 1 December 2026 with Claude
-Code 2.1.332. Each figure is one run unless it says otherwise, so a difference between two rows can
+The numbers on this page come from real Claude Code sessions run on 1 and 2 December 2026 with
+Claude Code 2.1.332. Each figure is one run unless it says otherwise, so a difference between two rows can
 be run-to-run noise: read them as the size of an effect, not as a benchmark.
 
 ## Context a setup adds to every session
@@ -77,10 +77,64 @@ the convention the rules ask for, and it is what the extra turns and tokens went
 
 - full costs about three times the tokens of no kit on a task like this. It buys the repo's own
   conventions applied without being asked, not a better-looking page.
-- lite cost no more than no kit here. Its session was also shorter because the sandbox stopped it
-  from running the build (see below), so "no more" is the safe reading, not "cheaper".
+- lite cost no more than no kit here, with a session cut short by the sandbox (see below). On the
+  second task it cost more. With one run each, neither says what lite costs: its fixed part is the
+  630 tokens above, and the rest is how long the agent works.
 - What neither table shows is what the guards are for: the command that is refused. That is tested
   one probe at a time (`scripts/check/hook-probes.tsv`), not sampled from a session.
+
+## A harder task: a live payments console
+
+A second app and prompt, on 2 December 2026: a console at `/console` with four KPIs and their
+sparklines, a 24-hour volume chart, a breakdown by method, a live feed over server-sent events, a
+table with search, filters, sorting and paging, and a detail panel with a refund action. The API
+is given; it can be switched to slow, empty, failing and a dropped stream, so every state can be
+photographed. The kit arms ran with the sandbox off.
+
+| Arm | Turns | Seconds | Cost (USD) | Tokens processed | New files | Longest file |
+| --- | --- | --- | --- | --- | --- | --- |
+| No kit | 18 | 176 | 0.52 | 562,226 | 6 | 625 lines |
+| Kit, lite | 49 | 323 | 0.98 | 1,784,451 | 18 | 233 lines |
+| Kit, full, with impeccable | 142 | 743 | 2.88 | 10,213,659 | 55 | 135 lines |
+| Kit, full, with impeccable and a filled `DESIGN.md` | 191 | 911 | 3.54 | 13,841,307 | 50 | 153 lines |
+
+- **With data on screen the three look alike.** All have the KPIs, both charts, the feed and the
+  table, and none overflows sideways on a phone.
+- **With no data, or a failed request, they differ.** Without the kit an empty panel is one
+  sentence and a failed one is a pink box with "Couldn't load this". With full, every panel shows
+  the state block the new `state-views` module asks for: a picture, a title, what to do next and a
+  way out.
+- **axe-core** found nothing in any view of the full arm. The no-kit arm has two moderate findings
+  in every view (the page has no main landmark), and lite has one serious `color-contrast` finding
+  in the filled view.
+- **The price is steep.** The full session processed eighteen times the tokens of the no-kit one.
+  It read the rules, worked through the design skill and wrote nine times the files.
+- **A filled `DESIGN.md` decides the look.** The last arm added a `PRODUCT.md` and a `DESIGN.md`
+  asking for a dark canvas, frosted glass panels and an icon on every panel. The session invoked
+  impeccable and built exactly that, where the other full arm chose a plain light look. On a
+  desktop viewport axe-core found one moderate `heading-order` finding in three views. On a phone
+  the filled view has two serious findings, `color-contrast` on two nodes and
+  `label-content-name-mismatch` on ten: the glass look cost contrast, and the kit did not catch it.
+
+## Design skills
+
+The kit installs no design skill. Its `design-docs` question only adds the `PRODUCT.md` and
+`DESIGN.md` templates that impeccable reads; the skill is added by reference.
+
+| Session (Team Members page, Sonnet) | Skill invoked | Tokens processed |
+| --- | --- | --- |
+| No kit, impeccable 4.13.0 installed | no | 254,587 |
+| No kit, impeccable installed, prompt asks for it by name | yes | 368,470 |
+| No kit, Anthropic's frontend-design installed | yes, by itself | 405,664 |
+| Kit full, impeccable installed | no | 2,022,349 |
+| Kit full, impeccable installed, `web/ui-conventions.md` names installed design skills | yes | 4,657,117 |
+
+- **An installed skill is not a used skill.** impeccable sat unused in two sessions. It was used
+  when the prompt named it, and when the kit's UI rule told the agent to start UI work through an
+  installed design skill. That line is now in `web/ui-conventions.md`.
+- frontend-design was picked up without help. It gave the page a look of its own and one serious
+  `color-contrast` finding.
+- Going through a design skill costs tokens: about twice the same kit session without it.
 
 ## Friction this test found
 
