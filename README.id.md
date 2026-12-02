@@ -43,6 +43,7 @@ Anda, sehingga agen bekerja seperti tim Anda bekerja: rencana, review, commit, b
 - [Apa yang diblokir, dan cara mematikannya](#apa-yang-diblokir-dan-cara-mematikannya)
 - [Membuka kunci .env dan database produksi](#membuka-kunci-env-dan-database-produksi)
 - [Penyiapan untuk tim](#penyiapan-untuk-tim)
+- [Agent lain](#agent-lain)
 - [Cocok dipakai bersama: RTK dan Ponytail](#cocok-dipakai-bersama-rtk-dan-ponytail)
 - [CI/CD sekilas](#cicd-sekilas)
 - [CI: workflow yang dapat dipakai ulang](#ci-workflow-yang-dapat-dipakai-ulang)
@@ -301,6 +302,20 @@ flowchart TD
 `claude plugin update <plugin>@agent-config-kit`, mulai ulang Claude Code, dan jalankan
 `/<plugin>:sync` di setiap repo.
 <!-- install:end -->
+
+### Lite atau full
+
+Pertanyaan pertama setup adalah **profil**.
+
+| Profil | Yang dipasang setup | Teks repo yang ditambahkan ke setiap sesi |
+| --- | --- | --- |
+| **lite** (disarankan) | Izin, helper `.env` dan unlock, pemeriksaan kesiapan pull request, dan satu blok `CLAUDE.md` yang pendek. Guard berjalan; tidak ada lagi yang dimuat. | sekitar 630 token |
+| **full** | Semua yang ada di halaman ini: aturan, jebakan, skrip pemeriksaan dan gate, konfigurasi lint, pemanggil CI, serta starter `CLAUDE.md`, `AGENTS.md`, dan `SSOT.md`. | sekitar 5.270 token, dan bertambah saat aturan dimuat |
+
+Guard tidak memakan token sampai ia menolak sebuah perintah. Mulailah dengan lite kalau repo sudah
+punya konvensi sendiri atau Anda hanya menginginkan guard, lalu naikkan setelah melihat draf dengan
+`/<plugin>:sync --answer profile=full`. Repo yang di-setup sebelum pertanyaan ini ada dihitung sebagai
+full. Angkanya hasil pengukuran: [Biaya dan beban tambahan](#biaya-dan-beban-tambahan).
 
 **Yang akan Anda lihat.** Draf setup untuk aplikasi Next.js kecil diawali seperti ini (keluaran
 asli, dipersingkat dengan `…`):
@@ -737,49 +752,49 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 
 | Berkas | Kapan setup memasangnya | Isinya (judul berkasnya) |
 | --- | --- | --- |
-| `.claude/CI-RUNNERS.example.md` | selalu; sync menjaganya tetap terbaru | CI Runners — Two Pools Behind Repository Variables |
-| `.claude/DATABASE.example.md` | selalu; sync menjaganya tetap terbaru | Postgres — MCP Access for Debugging |
-| `.claude/OPERATIONS.example.md` | selalu; sync menjaganya tetap terbaru | Operations — Hooks, GitHub and CI, Reviews, MCP, Deploys, Access |
-| `.claude/agent-config.example.json` | selalu; sync menjaganya tetap terbaru | Setiap pengaturan hook beserta default-nya; salin key yang Anda ubah ke agent-config.json |
-| `.claude/mcp/cloudflare.example.json` | selalu; sync menjaganya tetap terbaru | Server MCP Cloudflare sesuai kebutuhan, dimuat untuk satu sesi dengan --mcp-config |
-| `.claude/mcp/deploy-platform.example.json` | selalu; sync menjaganya tetap terbaru | Server MCP platform deploy sesuai kebutuhan, untuk diisi dan di-pin |
-| `.claude/mcp/vps-provider.example.json` | selalu; sync menjaganya tetap terbaru | Server MCP penyedia VPS sesuai kebutuhan, untuk diisi dan di-pin |
-| `.claude/rules/common/folder-shape.md` | selalu; sync menjaganya tetap terbaru | SHAPE — Folder Shape |
-| `.claude/rules/common/working-agreements.md` | sekali; lalu milik Anda | Working Agreements |
-| `.claude/rules/go/dead-code.md` | jika `language=go`; sync menjaganya tetap terbaru | Dead code (Go) |
-| `.claude/rules/go/types.md` | jika `language=go`; sync menjaganya tetap terbaru | Checked types (Go) |
-| `.claude/rules/python/dead-code.md` | jika `language=python` / `language=both`; sync menjaganya tetap terbaru | Dead code (Python) |
-| `.claude/rules/python/types.md` | jika `language=python` / `language=both`; sync menjaganya tetap terbaru | No `Any` (Python) |
-| `.claude/rules/rust/dead-code.md` | jika `language=rust`; sync menjaganya tetap terbaru | Dead code (Rust) |
-| `.claude/rules/rust/types.md` | jika `language=rust`; sync menjaganya tetap terbaru | No casts, no `unsafe` (Rust) |
-| `.claude/rules/swift/dead-code.md` | jika `language=swift`; sync menjaganya tetap terbaru | Dead code (Swift) |
-| `.claude/rules/swift/types.md` | jika `language=swift`; sync menjaganya tetap terbaru | No forced types (Swift) |
-| `.claude/rules/typescript/dead-code.md` | jika `language=typescript` / `language=both`; sync menjaganya tetap terbaru | Dead code (TypeScript) |
-| `.claude/rules/typescript/types.md` | jika `language=typescript` / `language=both`; sync menjaganya tetap terbaru | No `any` (TypeScript) |
+| `.claude/CI-RUNNERS.example.md` | jika `profile=full`; sync menjaganya tetap terbaru | CI Runners — Two Pools Behind Repository Variables |
+| `.claude/DATABASE.example.md` | jika `profile=full`; sync menjaganya tetap terbaru | Postgres — MCP Access for Debugging |
+| `.claude/OPERATIONS.example.md` | jika `profile=full`; sync menjaganya tetap terbaru | Operations — Hooks, GitHub and CI, Reviews, MCP, Deploys, Access |
+| `.claude/agent-config.example.json` | jika `profile=lite` / `profile=full`; sync menjaganya tetap terbaru | Setiap pengaturan hook beserta default-nya; salin key yang Anda ubah ke agent-config.json |
+| `.claude/mcp/cloudflare.example.json` | jika `profile=full`; sync menjaganya tetap terbaru | Server MCP Cloudflare sesuai kebutuhan, dimuat untuk satu sesi dengan --mcp-config |
+| `.claude/mcp/deploy-platform.example.json` | jika `profile=full`; sync menjaganya tetap terbaru | Server MCP platform deploy sesuai kebutuhan, untuk diisi dan di-pin |
+| `.claude/mcp/vps-provider.example.json` | jika `profile=full`; sync menjaganya tetap terbaru | Server MCP penyedia VPS sesuai kebutuhan, untuk diisi dan di-pin |
+| `.claude/rules/common/folder-shape.md` | jika `profile=full`; sync menjaganya tetap terbaru | SHAPE — Folder Shape |
+| `.claude/rules/common/working-agreements.md` | jika `profile=full`; sekali; lalu milik Anda | Working Agreements |
+| `.claude/rules/go/dead-code.md` | jika `profile=full`, `language=go`; sync menjaganya tetap terbaru | Dead code (Go) |
+| `.claude/rules/go/types.md` | jika `profile=full`, `language=go`; sync menjaganya tetap terbaru | Checked types (Go) |
+| `.claude/rules/python/dead-code.md` | jika `profile=full`, `language=python` / `language=both`; sync menjaganya tetap terbaru | Dead code (Python) |
+| `.claude/rules/python/types.md` | jika `profile=full`, `language=python` / `language=both`; sync menjaganya tetap terbaru | No `Any` (Python) |
+| `.claude/rules/rust/dead-code.md` | jika `profile=full`, `language=rust`; sync menjaganya tetap terbaru | Dead code (Rust) |
+| `.claude/rules/rust/types.md` | jika `profile=full`, `language=rust`; sync menjaganya tetap terbaru | No casts, no `unsafe` (Rust) |
+| `.claude/rules/swift/dead-code.md` | jika `profile=full`, `language=swift`; sync menjaganya tetap terbaru | Dead code (Swift) |
+| `.claude/rules/swift/types.md` | jika `profile=full`, `language=swift`; sync menjaganya tetap terbaru | No forced types (Swift) |
+| `.claude/rules/typescript/dead-code.md` | jika `profile=full`, `language=typescript` / `language=both`; sync menjaganya tetap terbaru | Dead code (TypeScript) |
+| `.claude/rules/typescript/types.md` | jika `profile=full`, `language=typescript` / `language=both`; sync menjaganya tetap terbaru | No `any` (TypeScript) |
 | `.claude/settings.json` | digabung ke milik Anda (hanya menambah; nilai Anda yang menang) | Izin (allow, ask, deny) dan, dari agent-core, sandbox Bash |
-| `.github/workflows/codeql.yml` | selalu; sync menjaganya tetap terbaru | CodeQL: code scanning on pull requests, advanced setup. |
-| `.github/workflows/dependency-review.yml` | selalu; sync menjaganya tetap terbaru | Dependency Review: fails a pull request that adds or bumps a dependency with a known vulnerability of high or critical severity. |
-| `.github/workflows/workflows-lint.yml` | selalu; sync menjaganya tetap terbaru | Workflows Lint: static checks for GitHub Actions files. |
-| `.gitleaks.toml` | sekali; lalu milik Anda | Gitleaks configuration, installed once by /agent-core:setup and yours from then on. |
-| `.mcp.json` | jika `mcp=yes`; sekali; lalu milik Anda | Server MCP proyek, masing-masing di-pin: Serena, GitHub, Context7, database baca-saja |
-| `.skillspector-baseline.yaml` | sekali; lalu milik Anda | SkillSpector triage record for scripts/check/skills.sh. |
-| `docs/unlock.md` | selalu; sync menjaganya tetap terbaru | Unlocking secrets and database writes |
-| `scripts/check/ai-config.sh` | selalu; sync menjaganya tetap terbaru | The AI-config checks that pre-commit and the CI quality gate share, so a docs-only commit meets them before CI does. |
-| `scripts/check/double-assertion.sh` | jika `language=typescript` / `language=both`; sync menjaganya tetap terbaru | Refuses a TypeScript double assertion through `unknown` (`x as unknown as T`), which switches off the compiler's overlap check. |
-| `scripts/check/folder-shape.mjs` | selalu; sync menjaganya tetap terbaru | SHAPE — folder shape. |
-| `scripts/check/gates.sh` | selalu; sync menjaganya tetap terbaru | Runs this repo's gates from scripts/check/gates.list: one log per gate, a table at the end, and the tail of every failure. |
-| `scripts/check/hook-probes.sh` | selalu; sync menjaganya tetap terbaru | Proves the Claude Code hooks block what they must and let through what they must: every probe is fed to its hook the way Claude Code does it, JSON on stdin, and judged by exit code and output. |
-| `scripts/check/hook-probes.tsv` | selalu; sync menjaganya tetap terbaru | Probes for .claude/hooks/safety-check.sh, run by scripts/check/hook-probes.sh. |
-| `scripts/check/secrets.sh` | selalu; sync menjaganya tetap terbaru | Scans the staged changes for secrets before they become a commit: `gitleaks git --staged` (what `gitleaks protect --staged` was) with this repo's .gitleaks.toml. |
-| `scripts/check/skills.sh` | selalu; sync menjaganya tetap terbaru | Scans skills, slash commands, subagents and hooks with NVIDIA SkillSpector, pinned to one commit. |
-| `scripts/check/terms.config.json` | sekali; lalu milik Anda | Kata yang ditolak repo ini beserta alasannya, dan frasa persis yang diizinkan |
-| `scripts/check/terms.mjs` | selalu; sync menjaganya tetap terbaru | Terms guard: the words a project has decided not to use about itself. |
-| `scripts/env/envfile.py` | selalu; sync menjaganya tetap terbaru | Membaca dan menulis satu key .env untuk show.sh dan set.sh, nilainya tersamar |
-| `scripts/env/set.sh` | selalu; sync menjaganya tetap terbaru | Sets one key of a .env file to the value on stdin, while the user has unlocked env (scripts/ops/unlock.sh env). |
-| `scripts/env/show.sh` | selalu; sync menjaganya tetap terbaru | Lists the keys of a .env file with every secret value masked, then the keys that differ from its template (.env.&lt;target&gt;.example). |
-| `scripts/ops/pr-ready.sh` | selalu; sync menjaganya tetap terbaru | Says whether a pull request can be merged, in one read: its checks, GitHub's mergeability, the review threads nobody resolved, and whether its head is the branch its base expects. |
-| `scripts/ops/unlock.sh` | selalu; sync menjaganya tetap terbaru | Opens one of the locks the hooks keep shut, for a few minutes, or shows or closes them |
-| `scripts/sync/workflows.sh` | selalu; sync menjaganya tetap terbaru | Mirrors _workflow-source/ into .agent/workflows/ and .claude/commands/. |
+| `.github/workflows/codeql.yml` | jika `profile=full`; sync menjaganya tetap terbaru | CodeQL: code scanning on pull requests, advanced setup. |
+| `.github/workflows/dependency-review.yml` | jika `profile=full`; sync menjaganya tetap terbaru | Dependency Review: fails a pull request that adds or bumps a dependency with a known vulnerability of high or critical severity. |
+| `.github/workflows/workflows-lint.yml` | jika `profile=full`; sync menjaganya tetap terbaru | Workflows Lint: static checks for GitHub Actions files. |
+| `.gitleaks.toml` | jika `profile=full`; sekali; lalu milik Anda | Gitleaks configuration, installed once by /agent-core:setup and yours from then on. |
+| `.mcp.json` | jika `profile=full`, `mcp=yes`; sekali; lalu milik Anda | Server MCP proyek, masing-masing di-pin: Serena, GitHub, Context7, database baca-saja |
+| `.skillspector-baseline.yaml` | jika `profile=full`; sekali; lalu milik Anda | SkillSpector triage record for scripts/check/skills.sh. |
+| `docs/unlock.md` | jika `profile=lite` / `profile=full`; sync menjaganya tetap terbaru | Unlocking secrets and database writes |
+| `scripts/check/ai-config.sh` | jika `profile=full`; sync menjaganya tetap terbaru | The AI-config checks that pre-commit and the CI quality gate share, so a docs-only commit meets them before CI does. |
+| `scripts/check/double-assertion.sh` | jika `profile=full`, `language=typescript` / `language=both`; sync menjaganya tetap terbaru | Refuses a TypeScript double assertion through `unknown` (`x as unknown as T`), which switches off the compiler's overlap check. |
+| `scripts/check/folder-shape.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | SHAPE — folder shape. |
+| `scripts/check/gates.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Runs this repo's gates from scripts/check/gates.list: one log per gate, a table at the end, and the tail of every failure. |
+| `scripts/check/hook-probes.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Proves the Claude Code hooks block what they must and let through what they must: every probe is fed to its hook the way Claude Code does it, JSON on stdin, and judged by exit code and output. |
+| `scripts/check/hook-probes.tsv` | jika `profile=full`; sync menjaganya tetap terbaru | Probes for .claude/hooks/safety-check.sh, run by scripts/check/hook-probes.sh. |
+| `scripts/check/secrets.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Scans the staged changes for secrets before they become a commit: `gitleaks git --staged` (what `gitleaks protect --staged` was) with this repo's .gitleaks.toml. |
+| `scripts/check/skills.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Scans skills, slash commands, subagents and hooks with NVIDIA SkillSpector, pinned to one commit. |
+| `scripts/check/terms.config.json` | jika `profile=full`; sekali; lalu milik Anda | Kata yang ditolak repo ini beserta alasannya, dan frasa persis yang diizinkan |
+| `scripts/check/terms.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Terms guard: the words a project has decided not to use about itself. |
+| `scripts/env/envfile.py` | jika `profile=lite` / `profile=full`; sync menjaganya tetap terbaru | Membaca dan menulis satu key .env untuk show.sh dan set.sh, nilainya tersamar |
+| `scripts/env/set.sh` | jika `profile=lite` / `profile=full`; sync menjaganya tetap terbaru | Sets one key of a .env file to the value on stdin, while the user has unlocked env (scripts/ops/unlock.sh env). |
+| `scripts/env/show.sh` | jika `profile=lite` / `profile=full`; sync menjaganya tetap terbaru | Lists the keys of a .env file with every secret value masked, then the keys that differ from its template (.env.&lt;target&gt;.example). |
+| `scripts/ops/pr-ready.sh` | jika `profile=lite` / `profile=full`; sync menjaganya tetap terbaru | Says whether a pull request can be merged, in one read: its checks, GitHub's mergeability, the review threads nobody resolved, and whether its head is the branch its base expects. |
+| `scripts/ops/unlock.sh` | jika `profile=lite` / `profile=full`; sync menjaganya tetap terbaru | Opens one of the locks the hooks keep shut, for a few minutes, or shows or closes them |
+| `scripts/sync/workflows.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Mirrors _workflow-source/ into .agent/workflows/ and .claude/commands/. |
 | `CLAUDE.md` | satu blok terkelola, ditambahkan di akhir | `## Agent config kit` |
 | `.gitignore` | satu blok terkelola (3 baris) | `.claude/state/`, `.claude/settings.local.json`, `.claude/session-logs/` |
 | `package.json` | hanya script yang belum ada: unlock | `scripts` |
@@ -792,63 +807,63 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 
 | Berkas | Kapan setup memasangnya | Isinya (judul berkasnya) |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | jika `analytics=yes`; sekali; lalu milik Anda | Analytics — Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | jika `serena-workspace=yes`; sekali; lalu milik Anda | Serena — Multi-Repo Workspace Scoping |
-| `.claude/anti-patterns/INDEX.md` | sekali; lalu milik Anda | Anti-Patterns Index |
-| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | selalu; sync menjaganya tetap terbaru | A check whose scanner matches nothing reports success |
-| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | selalu; sync menjaganya tetap terbaru | `git apply --check` passes, then the patch deletes the files |
-| `.claude/anti-patterns/hooks-read-env-vars-never-set.md` | selalu; sync menjaganya tetap terbaru | A hook that reads `CLAUDE_TOOL_INPUT_*` never fires |
-| `.claude/anti-patterns/hooks-silent-noop-on-macos.md` | selalu; sync menjaganya tetap terbaru | Hooks that silently do nothing on macOS |
-| `.claude/anti-patterns/pythonpath-breaks-mypy-plugin.md` | selalu; sync menjaganya tetap terbaru | Inherited `PYTHONPATH` breaks mypy's pydantic plugin |
-| `.claude/anti-patterns/shared-git-index-across-sessions.md` | selalu; sync menjaganya tetap terbaru | One checkout, several sessions, one `.git/index` |
-| `.claude/docs/code-review-checklist.md` | sekali; lalu milik Anda | Code Review Checklist |
-| `.claude/examples/pipeline/README.md` | jika `pipeline=yes`; sekali; lalu milik Anda | Pipeline shape — a service that owns its schema |
-| `.claude/examples/pipeline/alembic.md` | jika `pipeline=yes`; sekali; lalu milik Anda | Alembic and the Schema |
-| `.claude/examples/pipeline/pipeline-testing.md` | jika `pipeline=yes`; sekali; lalu milik Anda | Testing the Pipeline |
-| `.claude/examples/pipeline/pipeline.md` | jika `pipeline=yes`; sekali; lalu milik Anda | Pipeline Patterns |
-| `.claude/rules/backend/fastapi.md` | selalu; sync menjaganya tetap terbaru | FastAPI Patterns |
-| `.claude/rules/backend/performance.md` | selalu; sync menjaganya tetap terbaru | Performance |
-| `.claude/rules/backend/providers.md` | selalu; sync menjaganya tetap terbaru | Providers — the wrapping-API layer |
-| `.claude/rules/backend/testing.md` | selalu; sync menjaganya tetap terbaru | Testing Conventions |
-| `.claude/rules/common/coding-style.md` | selalu; sync menjaganya tetap terbaru | Coding Style |
-| `.claude/rules/common/patterns.md` | selalu; sync menjaganya tetap terbaru | Common Patterns |
-| `.claude/rules/common/payload-contract.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
-| `.claude/rules/common/testing.md` | selalu; sync menjaganya tetap terbaru | Testing Requirements |
-| `.claude/rules/python/coverage.md` | selalu; sync menjaganya tetap terbaru | COVER — Test Coverage (Python) |
+| `.claude/ANALYTICS.example.md` | jika `profile=full`, `analytics=yes`; sekali; lalu milik Anda | Analytics — Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | jika `profile=full`, `serena-workspace=yes`; sekali; lalu milik Anda | Serena — Multi-Repo Workspace Scoping |
+| `.claude/anti-patterns/INDEX.md` | jika `profile=full`; sekali; lalu milik Anda | Anti-Patterns Index |
+| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | jika `profile=full`; sync menjaganya tetap terbaru | A check whose scanner matches nothing reports success |
+| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | jika `profile=full`; sync menjaganya tetap terbaru | `git apply --check` passes, then the patch deletes the files |
+| `.claude/anti-patterns/hooks-read-env-vars-never-set.md` | jika `profile=full`; sync menjaganya tetap terbaru | A hook that reads `CLAUDE_TOOL_INPUT_*` never fires |
+| `.claude/anti-patterns/hooks-silent-noop-on-macos.md` | jika `profile=full`; sync menjaganya tetap terbaru | Hooks that silently do nothing on macOS |
+| `.claude/anti-patterns/pythonpath-breaks-mypy-plugin.md` | jika `profile=full`; sync menjaganya tetap terbaru | Inherited `PYTHONPATH` breaks mypy's pydantic plugin |
+| `.claude/anti-patterns/shared-git-index-across-sessions.md` | jika `profile=full`; sync menjaganya tetap terbaru | One checkout, several sessions, one `.git/index` |
+| `.claude/docs/code-review-checklist.md` | jika `profile=full`; sekali; lalu milik Anda | Code Review Checklist |
+| `.claude/examples/pipeline/README.md` | jika `profile=full`, `pipeline=yes`; sekali; lalu milik Anda | Pipeline shape — a service that owns its schema |
+| `.claude/examples/pipeline/alembic.md` | jika `profile=full`, `pipeline=yes`; sekali; lalu milik Anda | Alembic and the Schema |
+| `.claude/examples/pipeline/pipeline-testing.md` | jika `profile=full`, `pipeline=yes`; sekali; lalu milik Anda | Testing the Pipeline |
+| `.claude/examples/pipeline/pipeline.md` | jika `profile=full`, `pipeline=yes`; sekali; lalu milik Anda | Pipeline Patterns |
+| `.claude/rules/backend/fastapi.md` | jika `profile=full`; sync menjaganya tetap terbaru | FastAPI Patterns |
+| `.claude/rules/backend/performance.md` | jika `profile=full`; sync menjaganya tetap terbaru | Performance |
+| `.claude/rules/backend/providers.md` | jika `profile=full`; sync menjaganya tetap terbaru | Providers — the wrapping-API layer |
+| `.claude/rules/backend/testing.md` | jika `profile=full`; sync menjaganya tetap terbaru | Testing Conventions |
+| `.claude/rules/common/coding-style.md` | jika `profile=full`; sync menjaganya tetap terbaru | Coding Style |
+| `.claude/rules/common/patterns.md` | jika `profile=full`; sync menjaganya tetap terbaru | Common Patterns |
+| `.claude/rules/common/payload-contract.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
+| `.claude/rules/common/testing.md` | jika `profile=full`; sync menjaganya tetap terbaru | Testing Requirements |
+| `.claude/rules/python/coverage.md` | jika `profile=full`; sync menjaganya tetap terbaru | COVER — Test Coverage (Python) |
 | `.claude/settings.json` | digabung ke milik Anda (hanya menambah; nilai Anda yang menang) | Izin (allow, ask, deny) dan, dari agent-core, sandbox Bash |
-| `.dockerignore` | sekali; lalu milik Anda | The Docker build context. |
-| `.github/CODEOWNERS` | sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
-| `.github/workflows/deepseek-review.yml` | jika `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-ai-fastapi:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yml` | jika `ci-gate=yes`; sync menjaganya tetap terbaru | Quality Gate for a FastAPI + LLM service: every pull request into a protected branch runs the FastAPI gate that agent-config-kit ships as a reusable workflow (ai-fastapi-quality-gate.yml; its header lists the checks). |
-| `.pre-commit-config.yaml` | sekali; lalu milik Anda | The commit gate. |
-| `AGENTS.md` | sekali, jika belum ada; lalu milik Anda | AGENTS.md — &lt;repo-name&gt; |
+| `.dockerignore` | jika `profile=full`; sekali; lalu milik Anda | The Docker build context. |
+| `.github/CODEOWNERS` | jika `profile=full`; sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `profile=full`, `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `profile=full`, `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
+| `.github/workflows/deepseek-review.yml` | jika `profile=full`, `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-ai-fastapi:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yml` | jika `profile=full`, `ci-gate=yes`; sync menjaganya tetap terbaru | Quality Gate for a FastAPI + LLM service: every pull request into a protected branch runs the FastAPI gate that agent-config-kit ships as a reusable workflow (ai-fastapi-quality-gate.yml; its header lists the checks). |
+| `.pre-commit-config.yaml` | jika `profile=full`; sekali; lalu milik Anda | The commit gate. |
+| `AGENTS.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | AGENTS.md — &lt;repo-name&gt; |
 | `CLAUDE.md` | starter-nya, jika repo belum punya CLAUDE.md | &lt;Project Name&gt; — Claude Code Config |
-| `SSOT.md` | sekali, jika belum ada; lalu milik Anda | SSOT.md — &lt;repo-name&gt; |
-| `payload.config.json` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
-| `pyproject.toml` | sekali, jika belum ada; lalu milik Anda | Pengaturan proyek Python dan tool-nya: ruff, mypy, pytest, coverage, vulture |
-| `scripts/check/coverage-policy.mjs` | selalu; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/gates.list` | sekali; lalu milik Anda | This repo's gates. |
-| `scripts/check/payload-vectors.json` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
-| `scripts/vulture/whitelist.py` | sekali; lalu milik Anda | Nama yang tidak boleh dilaporkan vulture sebagai dead code |
-| `src/app/core/payload/__init__.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract package. |
-| `src/app/core/payload/codec.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Sealing and opening JSON envelopes with AES-256-GCM. |
-| `src/app/core/payload/envelope.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The envelope format, freshness and AAD builders. |
-| `src/app/core/payload/errors.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The payload error codes. |
-| `src/app/core/payload/keys.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared key rings for server-to-server hops. |
-| `src/app/core/payload/middleware.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract as plain ASGI middleware. |
-| `src/app/core/payload/mode.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The strict/off switch of the payload contract. |
-| `src/app/core/payload/policy.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The route registry types and the policy decisions. |
-| `tests/unit/core/payload/__init__.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the payload contract; a package so their module names never collide. |
-| `tests/unit/core/payload/test_codec.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.codec: part of the payload contract. |
-| `tests/unit/core/payload/test_envelope.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.envelope: part of the payload contract. |
-| `tests/unit/core/payload/test_keys.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.keys: part of the payload contract. |
-| `tests/unit/core/payload/test_middleware.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.middleware: part of the payload contract. |
-| `tests/unit/core/payload/test_mode.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.mode: part of the payload contract. |
-| `tests/unit/core/payload/test_policy.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.policy: part of the payload contract. |
-| `tests/unit/core/payload/test_vectors.py` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.vectors: part of the payload contract. |
+| `SSOT.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | SSOT.md — &lt;repo-name&gt; |
+| `payload.config.json` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
+| `pyproject.toml` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | Pengaturan proyek Python dan tool-nya: ruff, mypy, pytest, coverage, vulture |
+| `scripts/check/coverage-policy.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/gates.list` | jika `profile=full`; sekali; lalu milik Anda | This repo's gates. |
+| `scripts/check/payload-vectors.json` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
+| `scripts/vulture/whitelist.py` | jika `profile=full`; sekali; lalu milik Anda | Nama yang tidak boleh dilaporkan vulture sebagai dead code |
+| `src/app/core/payload/__init__.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract package. |
+| `src/app/core/payload/codec.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Sealing and opening JSON envelopes with AES-256-GCM. |
+| `src/app/core/payload/envelope.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The envelope format, freshness and AAD builders. |
+| `src/app/core/payload/errors.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The payload error codes. |
+| `src/app/core/payload/keys.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared key rings for server-to-server hops. |
+| `src/app/core/payload/middleware.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract as plain ASGI middleware. |
+| `src/app/core/payload/mode.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The strict/off switch of the payload contract. |
+| `src/app/core/payload/policy.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The route registry types and the policy decisions. |
+| `tests/unit/core/payload/__init__.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the payload contract; a package so their module names never collide. |
+| `tests/unit/core/payload/test_codec.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.codec: part of the payload contract. |
+| `tests/unit/core/payload/test_envelope.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.envelope: part of the payload contract. |
+| `tests/unit/core/payload/test_keys.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.keys: part of the payload contract. |
+| `tests/unit/core/payload/test_middleware.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.middleware: part of the payload contract. |
+| `tests/unit/core/payload/test_mode.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.mode: part of the payload contract. |
+| `tests/unit/core/payload/test_policy.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.policy: part of the payload contract. |
+| `tests/unit/core/payload/test_vectors.py` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for app.core.payload.vectors: part of the payload contract. |
 | `CLAUDE.md` | satu blok terkelola, ditambahkan di akhir | `## Agent config kit` |
 | `.gitignore` | satu blok terkelola (18 baris) | `.serena/`, `.skillspector/`, `.env`, `.env.*`, `!.env.example`, `!.env.*.example`, `.venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `.import_linter_cache/`, `.coverage`, `htmlcov/`, `dist/`, `build/`, `*.egg-info/` |
 | `pyproject.toml` | manual: draft menyebut `_kit/snippets/pyproject.tools.toml` | |
@@ -860,127 +875,127 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 
 | Berkas | Kapan setup memasangnya | Isinya (judul berkasnya) |
 | --- | --- | --- |
-| `.cargo/config.toml` | sekali; lalu milik Anda | Cargo reads this on every call in the repo, so the hook, the gates, CI and every laptop agree. |
-| `.claude/ANALYTICS.example.md` | jika `analytics=yes`; sync menjaganya tetap terbaru | Analytics — Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | jika `serena-workspace=yes`; sync menjaganya tetap terbaru | Serena — Multi-Repo Workspace Scoping |
-| `.claude/agent-config.json` | jika `migrations=yes`; sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | sekali; lalu milik Anda | Anti-Patterns Index |
-| `.claude/anti-patterns/axum-json-rejection-echoes-input.md` | selalu; sync menjaganya tetap terbaru | axum's `Json` rejection quotes the value the client sent |
-| `.claude/anti-patterns/cached-plan-after-schema-change.md` | selalu; sync menjaganya tetap terbaru | `cached plan must not change result type` after a migration |
-| `.claude/anti-patterns/cic-inside-transaction.md` | selalu; sync menjaganya tetap terbaru | `CREATE INDEX CONCURRENTLY` inside a transaction |
-| `.claude/anti-patterns/cic-retry-keeps-invalid-index.md` | selalu; sync menjaganya tetap terbaru | A retried `CREATE INDEX CONCURRENTLY IF NOT EXISTS` keeps an INVALID index |
-| `.claude/anti-patterns/ddl-without-lock-timeout.md` | selalu; sync menjaganya tetap terbaru | DDL without `lock_timeout` stalls every query on the table |
-| `.claude/anti-patterns/default-privileges-without-for-role.md` | selalu; sync menjaganya tetap terbaru | `ALTER DEFAULT PRIVILEGES` without `FOR ROLE` |
-| `.claude/anti-patterns/enum-value-used-in-same-transaction.md` | selalu; sync menjaganya tetap terbaru | A new enum value used in the transaction that added it |
-| `.claude/anti-patterns/inner-allow-escapes-allow-attributes.md` | selalu; sync menjaganya tetap terbaru | `#![allow(...)]` passes clippy's `allow_attributes` and never goes stale |
-| `.claude/anti-patterns/panic-abort-kills-catchpanic.md` | selalu; sync menjaganya tetap terbaru | `panic = "abort"` turns CatchPanicLayer off in production, and no test notices |
-| `.claude/anti-patterns/pgbouncer-rejects-startup-parameters.md` | selalu; sync menjaganya tetap terbaru | PgBouncer refuses timeouts sent as startup parameters |
-| `.claude/anti-patterns/read-only-default-is-not-a-boundary.md` | selalu; sync menjaganya tetap terbaru | A read-only default is not a read-only role |
-| `.claude/anti-patterns/request-id-trusts-client.md` | selalu; sync menjaganya tetap terbaru | `SetRequestIdLayer` keeps whatever `x-request-id` the client sent |
-| `.claude/anti-patterns/serde-accepts-unknown-fields.md` | selalu; sync menjaganya tetap terbaru | serde accepts fields the type does not have |
-| `.claude/anti-patterns/session-state-behind-transaction-pooler.md` | selalu; sync menjaganya tetap terbaru | Session state behind a transaction pooler |
-| `.claude/anti-patterns/sqlx-applies-older-migration-silently.md` | selalu; sync menjaganya tetap terbaru | sqlx applies a migration older than the newest applied one, out of order |
-| `.claude/anti-patterns/sqlx-macros-read-ancestor-env.md` | selalu; sync menjaganya tetap terbaru | sqlx's macros read `.env` files from every parent folder at compile time |
-| `.claude/anti-patterns/sqlx-persistent-false-behind-pooler.md` | selalu; sync menjaganya tetap terbaru | `.persistent(false)` behind a transaction pooler returns another client's rows |
-| `.claude/anti-patterns/timeoutlayer-new-answers-408.md` | selalu; sync menjaganya tetap terbaru | `TimeoutLayer::new` answers 408, and it is deprecated |
-| `.claude/anti-patterns/unindexed-foreign-keys.md` | selalu; sync menjaganya tetap terbaru | Foreign keys without an index |
-| `.claude/anti-patterns/utoipa-route-bypasses-spec.md` | selalu; sync menjaganya tetap terbaru | A route added with `.route()` is served but missing from `openapi.json` |
-| `.claude/rules/backend/payload.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload contract in Rust (Rules 30 to 34) |
-| `.claude/rules/backend/postgres.md` | selalu; sync menjaganya tetap terbaru | PostgreSQL |
-| `.claude/rules/backend/rust-service.md` | selalu; sync menjaganya tetap terbaru | Rust + Axum service |
-| `.claude/rules/backend/testing.md` | selalu; sync menjaganya tetap terbaru | Testing (Rule 25, Rule 26) |
-| `.claude/rules/common/error-codes.md` | selalu; sync menjaganya tetap terbaru | Error codes (Rules 6 to 9) |
-| `.claude/rules/common/payload-contract.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
-| `.claude/rules/rust/coverage.md` | selalu; sync menjaganya tetap terbaru | COVER: coverage in Rust (Rule 25) |
+| `.cargo/config.toml` | jika `profile=full`; sekali; lalu milik Anda | Cargo reads this on every call in the repo, so the hook, the gates, CI and every laptop agree. |
+| `.claude/ANALYTICS.example.md` | jika `profile=full`, `analytics=yes`; sync menjaganya tetap terbaru | Analytics — Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | jika `profile=full`, `serena-workspace=yes`; sync menjaganya tetap terbaru | Serena — Multi-Repo Workspace Scoping |
+| `.claude/agent-config.json` | jika `profile=lite` / `profile=full`, `migrations=yes`; sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | jika `profile=full`; sekali; lalu milik Anda | Anti-Patterns Index |
+| `.claude/anti-patterns/axum-json-rejection-echoes-input.md` | jika `profile=full`; sync menjaganya tetap terbaru | axum's `Json` rejection quotes the value the client sent |
+| `.claude/anti-patterns/cached-plan-after-schema-change.md` | jika `profile=full`; sync menjaganya tetap terbaru | `cached plan must not change result type` after a migration |
+| `.claude/anti-patterns/cic-inside-transaction.md` | jika `profile=full`; sync menjaganya tetap terbaru | `CREATE INDEX CONCURRENTLY` inside a transaction |
+| `.claude/anti-patterns/cic-retry-keeps-invalid-index.md` | jika `profile=full`; sync menjaganya tetap terbaru | A retried `CREATE INDEX CONCURRENTLY IF NOT EXISTS` keeps an INVALID index |
+| `.claude/anti-patterns/ddl-without-lock-timeout.md` | jika `profile=full`; sync menjaganya tetap terbaru | DDL without `lock_timeout` stalls every query on the table |
+| `.claude/anti-patterns/default-privileges-without-for-role.md` | jika `profile=full`; sync menjaganya tetap terbaru | `ALTER DEFAULT PRIVILEGES` without `FOR ROLE` |
+| `.claude/anti-patterns/enum-value-used-in-same-transaction.md` | jika `profile=full`; sync menjaganya tetap terbaru | A new enum value used in the transaction that added it |
+| `.claude/anti-patterns/inner-allow-escapes-allow-attributes.md` | jika `profile=full`; sync menjaganya tetap terbaru | `#![allow(...)]` passes clippy's `allow_attributes` and never goes stale |
+| `.claude/anti-patterns/panic-abort-kills-catchpanic.md` | jika `profile=full`; sync menjaganya tetap terbaru | `panic = "abort"` turns CatchPanicLayer off in production, and no test notices |
+| `.claude/anti-patterns/pgbouncer-rejects-startup-parameters.md` | jika `profile=full`; sync menjaganya tetap terbaru | PgBouncer refuses timeouts sent as startup parameters |
+| `.claude/anti-patterns/read-only-default-is-not-a-boundary.md` | jika `profile=full`; sync menjaganya tetap terbaru | A read-only default is not a read-only role |
+| `.claude/anti-patterns/request-id-trusts-client.md` | jika `profile=full`; sync menjaganya tetap terbaru | `SetRequestIdLayer` keeps whatever `x-request-id` the client sent |
+| `.claude/anti-patterns/serde-accepts-unknown-fields.md` | jika `profile=full`; sync menjaganya tetap terbaru | serde accepts fields the type does not have |
+| `.claude/anti-patterns/session-state-behind-transaction-pooler.md` | jika `profile=full`; sync menjaganya tetap terbaru | Session state behind a transaction pooler |
+| `.claude/anti-patterns/sqlx-applies-older-migration-silently.md` | jika `profile=full`; sync menjaganya tetap terbaru | sqlx applies a migration older than the newest applied one, out of order |
+| `.claude/anti-patterns/sqlx-macros-read-ancestor-env.md` | jika `profile=full`; sync menjaganya tetap terbaru | sqlx's macros read `.env` files from every parent folder at compile time |
+| `.claude/anti-patterns/sqlx-persistent-false-behind-pooler.md` | jika `profile=full`; sync menjaganya tetap terbaru | `.persistent(false)` behind a transaction pooler returns another client's rows |
+| `.claude/anti-patterns/timeoutlayer-new-answers-408.md` | jika `profile=full`; sync menjaganya tetap terbaru | `TimeoutLayer::new` answers 408, and it is deprecated |
+| `.claude/anti-patterns/unindexed-foreign-keys.md` | jika `profile=full`; sync menjaganya tetap terbaru | Foreign keys without an index |
+| `.claude/anti-patterns/utoipa-route-bypasses-spec.md` | jika `profile=full`; sync menjaganya tetap terbaru | A route added with `.route()` is served but missing from `openapi.json` |
+| `.claude/rules/backend/payload.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload contract in Rust (Rules 30 to 34) |
+| `.claude/rules/backend/postgres.md` | jika `profile=full`; sync menjaganya tetap terbaru | PostgreSQL |
+| `.claude/rules/backend/rust-service.md` | jika `profile=full`; sync menjaganya tetap terbaru | Rust + Axum service |
+| `.claude/rules/backend/testing.md` | jika `profile=full`; sync menjaganya tetap terbaru | Testing (Rule 25, Rule 26) |
+| `.claude/rules/common/error-codes.md` | jika `profile=full`; sync menjaganya tetap terbaru | Error codes (Rules 6 to 9) |
+| `.claude/rules/common/payload-contract.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
+| `.claude/rules/rust/coverage.md` | jika `profile=full`; sync menjaganya tetap terbaru | COVER: coverage in Rust (Rule 25) |
 | `.claude/settings.json` | digabung ke milik Anda (hanya menambah; nilai Anda yang menang) | Izin (allow, ask, deny) dan, dari agent-core, sandbox Bash |
-| `.config/nextest.toml` | sekali; lalu milik Anda | cargo-nextest runs each test in its own process. |
-| `.env.ci.example` | sekali; lalu milik Anda | The variables the tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
-| `.githooks/pre-commit` | sekali; lalu milik Anda | The commit gate: the gates for what is staged, from the list CI runs. |
-| `.github/CODEOWNERS` | sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
-| `.github/workflows/deepseek-review.yml` | jika `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-be-axum:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yml` | jika `ci-gate=yes`; sync menjaganya tetap terbaru | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
-| `.squawk.toml` | jika `migrations=yes`; sekali; lalu milik Anda | squawk, the migration linter the quality gate runs over migrations/ (an exact release: new releases turn rules on). |
-| `AGENTS.md` | sekali, jika belum ada; lalu milik Anda | AGENTS.md — &lt;repo-name&gt; |
+| `.config/nextest.toml` | jika `profile=full`; sekali; lalu milik Anda | cargo-nextest runs each test in its own process. |
+| `.env.ci.example` | jika `profile=full`; sekali; lalu milik Anda | The variables the tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
+| `.githooks/pre-commit` | jika `profile=full`; sekali; lalu milik Anda | The commit gate: the gates for what is staged, from the list CI runs. |
+| `.github/CODEOWNERS` | jika `profile=full`; sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `profile=full`, `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `profile=full`, `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
+| `.github/workflows/deepseek-review.yml` | jika `profile=full`, `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-be-axum:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yml` | jika `profile=full`, `ci-gate=yes`; sync menjaganya tetap terbaru | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
+| `.squawk.toml` | jika `profile=full`, `migrations=yes`; sekali; lalu milik Anda | squawk, the migration linter the quality gate runs over migrations/ (an exact release: new releases turn rules on). |
+| `AGENTS.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | AGENTS.md — &lt;repo-name&gt; |
 | `CLAUDE.md` | starter-nya, jika repo belum punya CLAUDE.md | &lt;Project Name&gt; |
-| `Cargo.toml` | sekali, jika belum ada; lalu milik Anda | A new Rust + Axum service, from agent-be-axum's starter. |
-| `build.rs` | sekali; lalu milik Anda | Rebuilds the crate when migrations/ changes. |
-| `clippy.toml` | sekali; lalu milik Anda | Clippy's settings for this repo. |
-| `db/roles.sql` | jika `migrations=yes`; sekali; lalu milik Anda | Role database: migrator, layanan (hanya DML, beserta timeout-nya), dan role agen yang hanya membaca |
-| `deny.toml` | sekali; lalu milik Anda | cargo-deny: advisories, bans, licenses and sources over the crates the build really uses. |
-| `openapi.json` | sekali; lalu milik Anda | Dokumen OpenAPI yang ditulis cargo run --bin openapi dari handler; hasil generator, tidak pernah diedit |
-| `payload.config.json` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
-| `rust-toolchain.toml` | sekali; lalu milik Anda | The toolchain every cargo call in this repo uses: an exact release, the same on every laptop and in CI. |
-| `rustfmt.toml` | sekali; lalu milik Anda | rustfmt, stable options only: stable rustfmt ignores an unstable key with a warning and exit 0, so scripts/check/rustfmt.sh fails on that warning. |
-| `scripts/check/cargo-policy.sh` | selalu; sync menjaganya tetap terbaru | The settings every cargo call in this repo depends on, held in place (Rules 27 to 29): - .cargo/config.toml sets [build] warnings = "deny" and [env] SQLX_OFFLINE = "true", and holds no [source], [registries], [registry] or [net] table and no runner: those would swap where crates come from or what runs the binaries, for every cargo call at once; - clippy.toml is at the root (without it clippy reads one from a parent folder); - rust-toolchain.toml pins an exact release, and Cargo.toml's rust-version, when set, names it; - Cargo.lock is tracked, and every cargo build, check, clippy, test, nextest, llvm-cov, run, doc, bench or install in gates.list, .githooks/, .github/workflows/ and a Dockerfile passes --locked (or --frozen); - [profile.release] sets overflow-checks = true, and no profile sets panic = "abort", which would end the process where CatchPanicLayer answers 500, while every test still passes. |
-| `scripts/check/ci-env.sh` | selalu; sync menjaganya tetap terbaru | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
-| `scripts/check/coverage-exempt.txt` | sekali; lalu milik Anda | Files left out of the coverage report: `&lt;glob&gt; # &lt;reason&gt;`, one per line, from the categories .claude/rules/rust/coverage.md lists. |
-| `scripts/check/coverage-per-file.mjs` | selalu; sync menjaganya tetap terbaru | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
-| `scripts/check/coverage-policy.mjs` | selalu; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/coverage.sh` | selalu; sync menjaganya tetap terbaru | COVER: every test, with coverage, then each file at 100% of its lines and functions (.claude/rules/rust/coverage.md). |
-| `scripts/check/gates.list` | sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .githooks/pre-commit. |
-| `scripts/check/migrations.sh` | selalu; sync menjaganya tetap terbaru | The sqlx migrations in migrations/ (Rules 11 and 12). |
-| `scripts/check/payload-registry.mjs` | selalu; sync menjaganya tetap terbaru | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
-| `scripts/check/payload-vectors.json` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
-| `scripts/check/pooler.sh` | sekali; lalu milik Anda | The pooler tier: tests/pooler runs the service's own pool through PgBouncer in transaction mode, where prepared statements, startup parameters and session settings break without an error. |
-| `scripts/check/rust-source.mjs` | selalu; sync menjaganya tetap terbaru | Rust source checks that the compiler and clippy do not make, over every tracked or new *.rs file (target/ and .sqlx/ aside, and a file that says @generated in its first five lines) |
-| `scripts/check/rustfmt.sh` | selalu; sync menjaganya tetap terbaru | The format gate: `cargo fmt --check` over the whole crate, read-only. |
-| `scripts/generate/payload-registry.mjs` | selalu; sync menjaganya tetap terbaru | Writes the payload registry from the OpenAPI document and payload.config.json. |
-| `scripts/generate/payload-server-key.mjs` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Writes a new P-256 key pair for the payload contract's key agreement, in the form PAYLOAD_SERVER_JWK holds it: base64url of the UTF-8 JSON {kty, crv, d, x, y}. |
-| `scripts/lib/payload-registry.mjs` | selalu; sync menjaganya tetap terbaru | The payload registry's shared half for the Go, Rust and Swift stacks. |
-| `src/bin/openapi.rs` | sekali; lalu milik Anda | Writes the `OpenAPI` document to openapi.json at the crate root: `cargo run --locked --quiet --bin openapi`. |
-| `src/lib.rs` | sekali; lalu milik Anda | The service as a library: `main.rs`, `bin/openapi.rs` and the tests build it through [`app`] and [`openapi`]. |
-| `src/main.rs` | sekali; lalu milik Anda | Starts the service: configuration, the startup checks, the pool, and a server that drains in bounded time on SIGTERM or Ctrl-C. |
-| `src/payload/boundary.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The boundary: everything the HTTP glue (`src/routes/payload.rs`) asks of the contract, with no HTTP type in it. |
-| `src/payload/boundary_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit test boundary payload: penolakan saat start, sisi yang disegel tiap rute, kunci pertukaran, membuka dan menyegel |
-| `src/payload/cipher.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM with a 96-bit nonce and the 128-bit tag appended. |
-| `src/payload/cipher_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit test AES-256-GCM: nonce baru tiap segel, satu penolakan untuk setiap kegagalan, kunci yang tidak pernah tercetak |
-| `src/payload/code.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The closed set of ways an envelope can fail to become a payload (Rule 34). |
-| `src/payload/code_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit test kode ENVELOPE_*: nama di wire, judul, dan problem type dari tabel kontrak |
-| `src/payload/codec.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | A JSON body into an envelope and back: the one place that decides the order of operations. |
-| `src/payload/codec_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit test menyegel dan membuka JSON: kesegaran dicek dulu, field base64url, plaintext yang bukan JSON |
-| `src/payload/ecdh.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Key agreement for public clients (a browser, an app), which can hold no secret: a bundle is readable. |
-| `src/payload/ecdh_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests of the server key and the key agreement. |
-| `src/payload/encoding.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Bytes on the wire: every binary field of an envelope (nonce, ciphertext, a public key) travels inside JSON or a header as unpadded base64url, the characters a URL, a header parser or a log pipeline leaves alone. |
-| `src/payload/encoding_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit test base64url: tanpa padding di wire, base64 standar tetap terbaca |
-| `src/payload/endpoints_generated.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | @generated by scripts/generate/payload-registry.mjs. |
-| `src/payload/envelope.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The wire format: what an envelope is, and what its ciphertext is bound to. |
-| `src/payload/envelope_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit test envelope: hanya versi 1, jendela dua menit, string AAD |
-| `src/payload/keyring.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared keys for server callers, which never reach a client a person runs. |
-| `src/payload/keyring_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit test key ring: kid:base64key, rotasi dengan _NEXT, penolakan menyebut nama variabelnya |
-| `src/payload/mod.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract's core (`.claude/PAYLOAD-CONTRACT.md`, Rules 30 to 34): envelopes, the cipher, key agreement, the key ring, the switch and the endpoint registry. |
-| `src/payload/mode.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The switch: whether this service enforces the contract (Rule 33). |
-| `src/payload/mode_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit test sakelar strict/off: variabel menang, salah ketik ditolak, off tidak pernah di produksi |
-| `src/payload/policy.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The registry's types, and the one place that decides what a policy seals (Rule 30). |
-| `src/payload/policy_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit test kebijakan dan pencarian registry, termasuk registry hasil generator |
-| `src/payload/setup.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | What the boundary is built from at startup, and why it refuses to start. |
-| `src/payload/setup_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit test error saat start: masing-masing menyebut apa yang harus diperbaiki, tidak pernah nilainya |
-| `src/payload/vectors_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The shared known answers, `scripts/check/payload-vectors.json`, identical in every repo that speaks the format: this copy's AAD, cipher and key agreement against them (Rule 34). |
-| `src/platform/config.rs` | sekali; lalu milik Anda | The one reader of the process environment (Rule 19). |
-| `src/platform/config_tests.rs` | sekali; lalu milik Anda | Unit test pembaca konfigurasi |
-| `src/platform/db.rs` | sekali; lalu milik Anda | The connection pool: every limit set on purpose, none left at its default (Rule 17). |
-| `src/platform/error.rs` | sekali; lalu milik Anda | The error contract (Rule 6, Rule 7). |
-| `src/platform/error_tests.rs` | sekali; lalu milik Anda | Unit test kode error, body problem, dan base problem type |
-| `src/platform/extract.rs` | sekali; lalu milik Anda | `ValidJson&lt;T&gt;`: the one way a handler reads a JSON body (Rule 7). |
-| `src/platform/extract_tests.rs` | sekali; lalu milik Anda | Unit test ValidJson: 422 per field tanpa nilainya, 413 di atas batas |
-| `src/platform/middleware.rs` | sekali; lalu milik Anda | The layers every request passes, outermost first (Rule 18). |
-| `src/platform/middleware_tests.rs` | sekali; lalu milik Anda | Unit test layer: setiap status error polos menjadi problem dengan kode |
-| `src/platform/mod.rs` | sekali; lalu milik Anda | What every domain stands on: configuration, the pool, the error contract, the JSON extractor and the layers. |
-| `src/platform/state.rs` | sekali; lalu milik Anda | What every handler can reach: handles, never request data. |
-| `src/routes/health.rs` | sekali; lalu milik Anda | Liveness and readiness. |
-| `src/routes/mod.rs` | sekali; lalu milik Anda | Every route the service serves. |
-| `src/routes/paths.rs` | sekali; lalu milik Anda | The route registry (Rule 10): every path the service serves is spelled once, here, and named by its handler's `#[utoipa::path(path = paths::...)]`. |
-| `src/routes/payload.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract at this service's edge (Rules 30 to 34; the wiring steps are in `src/payload/mod.rs`): the handshake a public client agrees its key through, the `ENVELOPE_*` codes in the document, the settings check `main.rs` runs, and [`seal`], which puts the layer (`payload_layer.rs`) in front of every merged route. |
-| `src/routes/payload_client_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | What the layer tests share: a router of their own behind the layer, and a client written straight against the crates (the way another implementation would), so a test passes only when the two really interoperate. |
-| `src/routes/payload_layer.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The payload layer, a `route_layer` over every merged route (Rules 30 and 31). |
-| `src/routes/payload_layer_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The layer through a router of its own and the client in `payload_client_tests.rs`. |
-| `src/routes/payload_tests.rs` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The contract wired into the real service: the handshake, the codes in the document, and settings that do not hold. |
-| `tests/api/main.rs` | sekali; lalu milik Anda | Handler tier: the real router and layers through `oneshot`, the way a client meets them, with a pool that never connects (Rule 26). |
-| `tests/api/openapi.rs` | sekali; lalu milik Anda | The contract: the committed openapi.json is what the code declares (Rule 10), and every operation declares its errors the way clients read them (Rule 8). |
-| `tests/db/main.rs` | sekali; lalu milik Anda | Database tier: each `#[sqlx::test]` gets its own database on the server `DATABASE_URL` names, with migrations/ applied, and reaches it through the same router a client does (Rule 26). |
-| `tests/pooler/main.rs` | sekali; lalu milik Anda | Pooler tier: the service's own pool through `PgBouncer` in transaction mode. |
+| `Cargo.toml` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | A new Rust + Axum service, from agent-be-axum's starter. |
+| `build.rs` | jika `profile=full`; sekali; lalu milik Anda | Rebuilds the crate when migrations/ changes. |
+| `clippy.toml` | jika `profile=full`; sekali; lalu milik Anda | Clippy's settings for this repo. |
+| `db/roles.sql` | jika `profile=full`, `migrations=yes`; sekali; lalu milik Anda | Role database: migrator, layanan (hanya DML, beserta timeout-nya), dan role agen yang hanya membaca |
+| `deny.toml` | jika `profile=full`; sekali; lalu milik Anda | cargo-deny: advisories, bans, licenses and sources over the crates the build really uses. |
+| `openapi.json` | jika `profile=full`; sekali; lalu milik Anda | Dokumen OpenAPI yang ditulis cargo run --bin openapi dari handler; hasil generator, tidak pernah diedit |
+| `payload.config.json` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
+| `rust-toolchain.toml` | jika `profile=full`; sekali; lalu milik Anda | The toolchain every cargo call in this repo uses: an exact release, the same on every laptop and in CI. |
+| `rustfmt.toml` | jika `profile=full`; sekali; lalu milik Anda | rustfmt, stable options only: stable rustfmt ignores an unstable key with a warning and exit 0, so scripts/check/rustfmt.sh fails on that warning. |
+| `scripts/check/cargo-policy.sh` | jika `profile=full`; sync menjaganya tetap terbaru | The settings every cargo call in this repo depends on, held in place (Rules 27 to 29): - .cargo/config.toml sets [build] warnings = "deny" and [env] SQLX_OFFLINE = "true", and holds no [source], [registries], [registry] or [net] table and no runner: those would swap where crates come from or what runs the binaries, for every cargo call at once; - clippy.toml is at the root (without it clippy reads one from a parent folder); - rust-toolchain.toml pins an exact release, and Cargo.toml's rust-version, when set, names it; - Cargo.lock is tracked, and every cargo build, check, clippy, test, nextest, llvm-cov, run, doc, bench or install in gates.list, .githooks/, .github/workflows/ and a Dockerfile passes --locked (or --frozen); - [profile.release] sets overflow-checks = true, and no profile sets panic = "abort", which would end the process where CatchPanicLayer answers 500, while every test still passes. |
+| `scripts/check/ci-env.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
+| `scripts/check/coverage-exempt.txt` | jika `profile=full`; sekali; lalu milik Anda | Files left out of the coverage report: `&lt;glob&gt; # &lt;reason&gt;`, one per line, from the categories .claude/rules/rust/coverage.md lists. |
+| `scripts/check/coverage-per-file.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
+| `scripts/check/coverage-policy.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/coverage.sh` | jika `profile=full`; sync menjaganya tetap terbaru | COVER: every test, with coverage, then each file at 100% of its lines and functions (.claude/rules/rust/coverage.md). |
+| `scripts/check/gates.list` | jika `profile=full`; sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .githooks/pre-commit. |
+| `scripts/check/migrations.sh` | jika `profile=full`; sync menjaganya tetap terbaru | The sqlx migrations in migrations/ (Rules 11 and 12). |
+| `scripts/check/payload-registry.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
+| `scripts/check/payload-vectors.json` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
+| `scripts/check/pooler.sh` | jika `profile=full`; sekali; lalu milik Anda | The pooler tier: tests/pooler runs the service's own pool through PgBouncer in transaction mode, where prepared statements, startup parameters and session settings break without an error. |
+| `scripts/check/rust-source.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Rust source checks that the compiler and clippy do not make, over every tracked or new *.rs file (target/ and .sqlx/ aside, and a file that says @generated in its first five lines) |
+| `scripts/check/rustfmt.sh` | jika `profile=full`; sync menjaganya tetap terbaru | The format gate: `cargo fmt --check` over the whole crate, read-only. |
+| `scripts/generate/payload-registry.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Writes the payload registry from the OpenAPI document and payload.config.json. |
+| `scripts/generate/payload-server-key.mjs` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Writes a new P-256 key pair for the payload contract's key agreement, in the form PAYLOAD_SERVER_JWK holds it: base64url of the UTF-8 JSON {kty, crv, d, x, y}. |
+| `scripts/lib/payload-registry.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | The payload registry's shared half for the Go, Rust and Swift stacks. |
+| `src/bin/openapi.rs` | jika `profile=full`; sekali; lalu milik Anda | Writes the `OpenAPI` document to openapi.json at the crate root: `cargo run --locked --quiet --bin openapi`. |
+| `src/lib.rs` | jika `profile=full`; sekali; lalu milik Anda | The service as a library: `main.rs`, `bin/openapi.rs` and the tests build it through [`app`] and [`openapi`]. |
+| `src/main.rs` | jika `profile=full`; sekali; lalu milik Anda | Starts the service: configuration, the startup checks, the pool, and a server that drains in bounded time on SIGTERM or Ctrl-C. |
+| `src/payload/boundary.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The boundary: everything the HTTP glue (`src/routes/payload.rs`) asks of the contract, with no HTTP type in it. |
+| `src/payload/boundary_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit test boundary payload: penolakan saat start, sisi yang disegel tiap rute, kunci pertukaran, membuka dan menyegel |
+| `src/payload/cipher.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM with a 96-bit nonce and the 128-bit tag appended. |
+| `src/payload/cipher_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit test AES-256-GCM: nonce baru tiap segel, satu penolakan untuk setiap kegagalan, kunci yang tidak pernah tercetak |
+| `src/payload/code.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The closed set of ways an envelope can fail to become a payload (Rule 34). |
+| `src/payload/code_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit test kode ENVELOPE_*: nama di wire, judul, dan problem type dari tabel kontrak |
+| `src/payload/codec.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | A JSON body into an envelope and back: the one place that decides the order of operations. |
+| `src/payload/codec_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit test menyegel dan membuka JSON: kesegaran dicek dulu, field base64url, plaintext yang bukan JSON |
+| `src/payload/ecdh.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Key agreement for public clients (a browser, an app), which can hold no secret: a bundle is readable. |
+| `src/payload/ecdh_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests of the server key and the key agreement. |
+| `src/payload/encoding.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Bytes on the wire: every binary field of an envelope (nonce, ciphertext, a public key) travels inside JSON or a header as unpadded base64url, the characters a URL, a header parser or a log pipeline leaves alone. |
+| `src/payload/encoding_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit test base64url: tanpa padding di wire, base64 standar tetap terbaca |
+| `src/payload/endpoints_generated.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | @generated by scripts/generate/payload-registry.mjs. |
+| `src/payload/envelope.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The wire format: what an envelope is, and what its ciphertext is bound to. |
+| `src/payload/envelope_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit test envelope: hanya versi 1, jendela dua menit, string AAD |
+| `src/payload/keyring.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared keys for server callers, which never reach a client a person runs. |
+| `src/payload/keyring_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit test key ring: kid:base64key, rotasi dengan _NEXT, penolakan menyebut nama variabelnya |
+| `src/payload/mod.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract's core (`.claude/PAYLOAD-CONTRACT.md`, Rules 30 to 34): envelopes, the cipher, key agreement, the key ring, the switch and the endpoint registry. |
+| `src/payload/mode.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The switch: whether this service enforces the contract (Rule 33). |
+| `src/payload/mode_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit test sakelar strict/off: variabel menang, salah ketik ditolak, off tidak pernah di produksi |
+| `src/payload/policy.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The registry's types, and the one place that decides what a policy seals (Rule 30). |
+| `src/payload/policy_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit test kebijakan dan pencarian registry, termasuk registry hasil generator |
+| `src/payload/setup.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | What the boundary is built from at startup, and why it refuses to start. |
+| `src/payload/setup_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit test error saat start: masing-masing menyebut apa yang harus diperbaiki, tidak pernah nilainya |
+| `src/payload/vectors_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The shared known answers, `scripts/check/payload-vectors.json`, identical in every repo that speaks the format: this copy's AAD, cipher and key agreement against them (Rule 34). |
+| `src/platform/config.rs` | jika `profile=full`; sekali; lalu milik Anda | The one reader of the process environment (Rule 19). |
+| `src/platform/config_tests.rs` | jika `profile=full`; sekali; lalu milik Anda | Unit test pembaca konfigurasi |
+| `src/platform/db.rs` | jika `profile=full`; sekali; lalu milik Anda | The connection pool: every limit set on purpose, none left at its default (Rule 17). |
+| `src/platform/error.rs` | jika `profile=full`; sekali; lalu milik Anda | The error contract (Rule 6, Rule 7). |
+| `src/platform/error_tests.rs` | jika `profile=full`; sekali; lalu milik Anda | Unit test kode error, body problem, dan base problem type |
+| `src/platform/extract.rs` | jika `profile=full`; sekali; lalu milik Anda | `ValidJson&lt;T&gt;`: the one way a handler reads a JSON body (Rule 7). |
+| `src/platform/extract_tests.rs` | jika `profile=full`; sekali; lalu milik Anda | Unit test ValidJson: 422 per field tanpa nilainya, 413 di atas batas |
+| `src/platform/middleware.rs` | jika `profile=full`; sekali; lalu milik Anda | The layers every request passes, outermost first (Rule 18). |
+| `src/platform/middleware_tests.rs` | jika `profile=full`; sekali; lalu milik Anda | Unit test layer: setiap status error polos menjadi problem dengan kode |
+| `src/platform/mod.rs` | jika `profile=full`; sekali; lalu milik Anda | What every domain stands on: configuration, the pool, the error contract, the JSON extractor and the layers. |
+| `src/platform/state.rs` | jika `profile=full`; sekali; lalu milik Anda | What every handler can reach: handles, never request data. |
+| `src/routes/health.rs` | jika `profile=full`; sekali; lalu milik Anda | Liveness and readiness. |
+| `src/routes/mod.rs` | jika `profile=full`; sekali; lalu milik Anda | Every route the service serves. |
+| `src/routes/paths.rs` | jika `profile=full`; sekali; lalu milik Anda | The route registry (Rule 10): every path the service serves is spelled once, here, and named by its handler's `#[utoipa::path(path = paths::...)]`. |
+| `src/routes/payload.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract at this service's edge (Rules 30 to 34; the wiring steps are in `src/payload/mod.rs`): the handshake a public client agrees its key through, the `ENVELOPE_*` codes in the document, the settings check `main.rs` runs, and [`seal`], which puts the layer (`payload_layer.rs`) in front of every merged route. |
+| `src/routes/payload_client_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | What the layer tests share: a router of their own behind the layer, and a client written straight against the crates (the way another implementation would), so a test passes only when the two really interoperate. |
+| `src/routes/payload_layer.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The payload layer, a `route_layer` over every merged route (Rules 30 and 31). |
+| `src/routes/payload_layer_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The layer through a router of its own and the client in `payload_client_tests.rs`. |
+| `src/routes/payload_tests.rs` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The contract wired into the real service: the handshake, the codes in the document, and settings that do not hold. |
+| `tests/api/main.rs` | jika `profile=full`; sekali; lalu milik Anda | Handler tier: the real router and layers through `oneshot`, the way a client meets them, with a pool that never connects (Rule 26). |
+| `tests/api/openapi.rs` | jika `profile=full`; sekali; lalu milik Anda | The contract: the committed openapi.json is what the code declares (Rule 10), and every operation declares its errors the way clients read them (Rule 8). |
+| `tests/db/main.rs` | jika `profile=full`; sekali; lalu milik Anda | Database tier: each `#[sqlx::test]` gets its own database on the server `DATABASE_URL` names, with migrations/ applied, and reaches it through the same router a client does (Rule 26). |
+| `tests/pooler/main.rs` | jika `profile=full`; sekali; lalu milik Anda | Pooler tier: the service's own pool through `PgBouncer` in transaction mode. |
 | `CLAUDE.md` | satu blok terkelola, ditambahkan di akhir | `## Agent config kit` |
 | `.gitignore` | satu blok terkelola (11 baris) | `.env`, `.env.*`, `!.env.example`, `!.env.*.example`, `.envrc`, `.serena/`, `.skillspector/`, `/coverage`, `/target`, `junit.xml`, `._*` |
 | `Cargo.toml` | manual: draft menyebut `_kit/snippets/cargo.toml` | |
@@ -992,136 +1007,136 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 
 | Berkas | Kapan setup memasangnya | Isinya (judul berkasnya) |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | jika `analytics=yes`; sync menjaganya tetap terbaru | Analytics — Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | jika `serena-workspace=yes`; sync menjaganya tetap terbaru | Serena — Multi-Repo Workspace Scoping |
-| `.claude/agent-config.json` | sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | sekali; lalu milik Anda | Anti-Patterns Index |
-| `.claude/anti-patterns/cached-plan-after-schema-change.md` | selalu; sync menjaganya tetap terbaru | `cached plan must not change result type` after a migration |
-| `.claude/anti-patterns/cic-inside-transaction.md` | selalu; sync menjaganya tetap terbaru | `CREATE INDEX CONCURRENTLY` inside a transaction |
-| `.claude/anti-patterns/cic-retry-keeps-invalid-index.md` | selalu; sync menjaganya tetap terbaru | A retried `CREATE INDEX CONCURRENTLY IF NOT EXISTS` keeps an INVALID index |
-| `.claude/anti-patterns/closed-error-codes-are-not-closed.md` | selalu; sync menjaganya tetap terbaru | A "closed" set of error codes that is not closed |
-| `.claude/anti-patterns/ddl-without-lock-timeout.md` | selalu; sync menjaganya tetap terbaru | DDL without `lock_timeout` stalls every query on the table |
-| `.claude/anti-patterns/default-privileges-without-for-role.md` | selalu; sync menjaganya tetap terbaru | `ALTER DEFAULT PRIVILEGES` without `FOR ROLE` |
-| `.claude/anti-patterns/enum-value-used-in-same-transaction.md` | selalu; sync menjaganya tetap terbaru | A new enum value used in the transaction that added it |
-| `.claude/anti-patterns/golangci-lint-file-mode-and-fast-only.md` | selalu; sync menjaganya tetap terbaru | golangci-lint on one file, or with `--fast-only`, checks the wrong thing |
-| `.claude/anti-patterns/goose-never-detects-edited-migrations.md` | selalu; sync menjaganya tetap terbaru | goose never notices an edited migration |
-| `.claude/anti-patterns/json-decoder-accepts-unknown-and-case-insensitive-keys.md` | selalu; sync menjaganya tetap terbaru | `encoding/json` accepts unknown keys and matches names without case |
-| `.claude/anti-patterns/pgbouncer-rejects-startup-parameters.md` | selalu; sync menjaganya tetap terbaru | PgBouncer refuses timeouts sent as startup parameters |
-| `.claude/anti-patterns/pgx-describe-exec-behind-pooler.md` | selalu; sync menjaganya tetap terbaru | pgx `describe_exec` (or a cache with no pooler support) behind PgBouncer |
-| `.claude/anti-patterns/pgxpool-size-follows-cpu-count.md` | selalu; sync menjaganya tetap terbaru | pgxpool's size follows the machine's CPU count |
-| `.claude/anti-patterns/read-only-default-is-not-a-boundary.md` | selalu; sync menjaganya tetap terbaru | A read-only default is not a read-only role |
-| `.claude/anti-patterns/servemux-404-405-skip-problem-json.md` | selalu; sync menjaganya tetap terbaru | ServeMux answers 404 and 405 in plain text |
-| `.claude/anti-patterns/session-state-behind-transaction-pooler.md` | selalu; sync menjaganya tetap terbaru | Session state behind a transaction pooler |
-| `.claude/anti-patterns/unindexed-foreign-keys.md` | selalu; sync menjaganya tetap terbaru | Foreign keys without an index |
-| `.claude/rules/backend/go-payload.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload contract (Go) |
-| `.claude/rules/backend/go-service.md` | selalu; sync menjaganya tetap terbaru | Go service |
-| `.claude/rules/backend/postgres.md` | selalu; sync menjaganya tetap terbaru | PostgreSQL |
-| `.claude/rules/backend/testing.md` | selalu; sync menjaganya tetap terbaru | Testing (Go) |
-| `.claude/rules/common/error-codes.md` | selalu; sync menjaganya tetap terbaru | Error codes (Go API) |
-| `.claude/rules/common/payload-contract.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
-| `.claude/rules/go/coverage.md` | selalu; sync menjaganya tetap terbaru | COVER — Test Coverage (Go) |
+| `.claude/ANALYTICS.example.md` | jika `profile=full`, `analytics=yes`; sync menjaganya tetap terbaru | Analytics — Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | jika `profile=full`, `serena-workspace=yes`; sync menjaganya tetap terbaru | Serena — Multi-Repo Workspace Scoping |
+| `.claude/agent-config.json` | jika `profile=lite` / `profile=full`; sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | jika `profile=full`; sekali; lalu milik Anda | Anti-Patterns Index |
+| `.claude/anti-patterns/cached-plan-after-schema-change.md` | jika `profile=full`; sync menjaganya tetap terbaru | `cached plan must not change result type` after a migration |
+| `.claude/anti-patterns/cic-inside-transaction.md` | jika `profile=full`; sync menjaganya tetap terbaru | `CREATE INDEX CONCURRENTLY` inside a transaction |
+| `.claude/anti-patterns/cic-retry-keeps-invalid-index.md` | jika `profile=full`; sync menjaganya tetap terbaru | A retried `CREATE INDEX CONCURRENTLY IF NOT EXISTS` keeps an INVALID index |
+| `.claude/anti-patterns/closed-error-codes-are-not-closed.md` | jika `profile=full`; sync menjaganya tetap terbaru | A "closed" set of error codes that is not closed |
+| `.claude/anti-patterns/ddl-without-lock-timeout.md` | jika `profile=full`; sync menjaganya tetap terbaru | DDL without `lock_timeout` stalls every query on the table |
+| `.claude/anti-patterns/default-privileges-without-for-role.md` | jika `profile=full`; sync menjaganya tetap terbaru | `ALTER DEFAULT PRIVILEGES` without `FOR ROLE` |
+| `.claude/anti-patterns/enum-value-used-in-same-transaction.md` | jika `profile=full`; sync menjaganya tetap terbaru | A new enum value used in the transaction that added it |
+| `.claude/anti-patterns/golangci-lint-file-mode-and-fast-only.md` | jika `profile=full`; sync menjaganya tetap terbaru | golangci-lint on one file, or with `--fast-only`, checks the wrong thing |
+| `.claude/anti-patterns/goose-never-detects-edited-migrations.md` | jika `profile=full`; sync menjaganya tetap terbaru | goose never notices an edited migration |
+| `.claude/anti-patterns/json-decoder-accepts-unknown-and-case-insensitive-keys.md` | jika `profile=full`; sync menjaganya tetap terbaru | `encoding/json` accepts unknown keys and matches names without case |
+| `.claude/anti-patterns/pgbouncer-rejects-startup-parameters.md` | jika `profile=full`; sync menjaganya tetap terbaru | PgBouncer refuses timeouts sent as startup parameters |
+| `.claude/anti-patterns/pgx-describe-exec-behind-pooler.md` | jika `profile=full`; sync menjaganya tetap terbaru | pgx `describe_exec` (or a cache with no pooler support) behind PgBouncer |
+| `.claude/anti-patterns/pgxpool-size-follows-cpu-count.md` | jika `profile=full`; sync menjaganya tetap terbaru | pgxpool's size follows the machine's CPU count |
+| `.claude/anti-patterns/read-only-default-is-not-a-boundary.md` | jika `profile=full`; sync menjaganya tetap terbaru | A read-only default is not a read-only role |
+| `.claude/anti-patterns/servemux-404-405-skip-problem-json.md` | jika `profile=full`; sync menjaganya tetap terbaru | ServeMux answers 404 and 405 in plain text |
+| `.claude/anti-patterns/session-state-behind-transaction-pooler.md` | jika `profile=full`; sync menjaganya tetap terbaru | Session state behind a transaction pooler |
+| `.claude/anti-patterns/unindexed-foreign-keys.md` | jika `profile=full`; sync menjaganya tetap terbaru | Foreign keys without an index |
+| `.claude/rules/backend/go-payload.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload contract (Go) |
+| `.claude/rules/backend/go-service.md` | jika `profile=full`; sync menjaganya tetap terbaru | Go service |
+| `.claude/rules/backend/postgres.md` | jika `profile=full`; sync menjaganya tetap terbaru | PostgreSQL |
+| `.claude/rules/backend/testing.md` | jika `profile=full`; sync menjaganya tetap terbaru | Testing (Go) |
+| `.claude/rules/common/error-codes.md` | jika `profile=full`; sync menjaganya tetap terbaru | Error codes (Go API) |
+| `.claude/rules/common/payload-contract.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
+| `.claude/rules/go/coverage.md` | jika `profile=full`; sync menjaganya tetap terbaru | COVER — Test Coverage (Go) |
 | `.claude/settings.json` | digabung ke milik Anda (hanya menambah; nilai Anda yang menang) | Izin (allow, ask, deny) dan, dari agent-core, sandbox Bash |
-| `.env.ci.example` | sekali; lalu milik Anda | The variables the tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
-| `.githooks/pre-commit` | sekali; lalu milik Anda | The commit gate: the gates scripts/check/gates.list names for what is staged. |
-| `.github/CODEOWNERS` | sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
-| `.github/workflows/deepseek-review.yml` | jika `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-be-go:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yml` | jika `ci-gate=yes`; sync menjaganya tetap terbaru | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit: this repo's scripts/check/gates.list again, the coverage floor, a PostgreSQL 18 database migrated from scratch (roles, foreign-key indexes, invalid indexes, timeouts), the migrations against the base branch, squawk, govulncheck, secrets and the build. |
-| `.golangci.yml` | sekali; lalu milik Anda | golangci-lint v2 (the version is pinned in scripts/check/tools.env): the linters and formatters scripts/check/lint.sh and the quality gate run. |
-| `.squawk.toml` | jika `migrations=yes`; sekali; lalu milik Anda | squawk, the migration linter (version pinned in scripts/check/tools.env). |
-| `AGENTS.md` | sekali, jika belum ada; lalu milik Anda | AGENTS.md: &lt;Project Name&gt; |
+| `.env.ci.example` | jika `profile=full`; sekali; lalu milik Anda | The variables the tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
+| `.githooks/pre-commit` | jika `profile=full`; sekali; lalu milik Anda | The commit gate: the gates scripts/check/gates.list names for what is staged. |
+| `.github/CODEOWNERS` | jika `profile=full`; sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `profile=full`, `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `profile=full`, `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
+| `.github/workflows/deepseek-review.yml` | jika `profile=full`, `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-be-go:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yml` | jika `profile=full`, `ci-gate=yes`; sync menjaganya tetap terbaru | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit: this repo's scripts/check/gates.list again, the coverage floor, a PostgreSQL 18 database migrated from scratch (roles, foreign-key indexes, invalid indexes, timeouts), the migrations against the base branch, squawk, govulncheck, secrets and the build. |
+| `.golangci.yml` | jika `profile=full`; sekali; lalu milik Anda | golangci-lint v2 (the version is pinned in scripts/check/tools.env): the linters and formatters scripts/check/lint.sh and the quality gate run. |
+| `.squawk.toml` | jika `profile=full`, `migrations=yes`; sekali; lalu milik Anda | squawk, the migration linter (version pinned in scripts/check/tools.env). |
+| `AGENTS.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | AGENTS.md: &lt;Project Name&gt; |
 | `CLAUDE.md` | starter-nya, jika repo belum punya CLAUDE.md | &lt;Project Name&gt; |
-| `api/oapi-codegen.yaml` | sekali; lalu milik Anda | oapi-codegen's settings for the server in internal/httpapi. |
-| `api/openapi.json` | sekali; lalu milik Anda | Kontrak yang diekspor untuk klien, dibangkitkan dari api/openapi.yaml |
-| `api/openapi.yaml` | sekali; lalu milik Anda | The contract of this service: every route and every error code a client can receive. |
-| `cmd/api/main.go` | sekali; lalu milik Anda | Command api serves the HTTP API: configuration from the environment, the problem-type check, one pool, one server with every timeout set, and a graceful shutdown on SIGINT or SIGTERM. |
-| `cmd/openapi/main.go` | sekali; lalu milik Anda | Command openapi writes the contract clients generate from (api/openapi.json) from the spec the server embeds. |
-| `db/roles.sql` | sekali; lalu milik Anda | Role database: migrator, layanan (hanya DML, beserta timeout-nya), dan role agen yang hanya membaca |
-| `go.mod` | sekali, jika belum ada; lalu milik Anda | Modul, versi Go-nya, dan baris tool yang mem-pin generator dan pemeriksa |
-| `go.sum` | sekali, jika belum ada; lalu milik Anda | Checksum modul-modul go.mod |
-| `internal/apperr/codes.go` | sekali; lalu milik Anda | Package apperr holds the closed set of error codes a client can receive and the one writer that turns an error into an RFC 9457 problem response. |
-| `internal/apperr/contract_test.go` | sekali; lalu milik Anda | Tests that api/openapi.yaml publishes the registry: the code enum and the problem-type base. |
-| `internal/apperr/error.go` | sekali; lalu milik Anda | The domain error: a registered code, a detail a client may see, and what only the logs see. |
-| `internal/apperr/payload_codes.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract's refusals (.claude/PAYLOAD-CONTRACT.md § Refusals and error codes): the codes internal/httpapi answers a failed envelope with. |
-| `internal/apperr/registry_test.go` | sekali; lalu milik Anda | Tests that every registered code is declared once, raised somewhere, and never minted elsewhere. |
-| `internal/apperr/scan_test.go` | sekali; lalu milik Anda | The go/ast helpers the registry test reads the module with. |
-| `internal/apperr/types.go` | sekali; lalu milik Anda | Problem types: the base every problem's type starts with, and the check main runs on it. |
-| `internal/apperr/types_test.go` | sekali; lalu milik Anda | Tests for the problem-type base check and the type a code mints. |
-| `internal/apperr/write.go` | sekali; lalu milik Anda | The one writer of error responses: RFC 9457 bodies with the request ID. |
-| `internal/apperr/write_test.go` | sekali; lalu milik Anda | Tests for the problem writer: codes, statuses, the request ID, and no internal detail. |
-| `internal/config/config.go` | sekali; lalu milik Anda | Package config reads the process configuration from the environment, once, at startup. |
-| `internal/config/config_test.go` | sekali; lalu milik Anda | Tests for the configuration reader: defaults, every variable, and the first bad one. |
-| `internal/config/payload.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract's variables (.claude/PAYLOAD-CONTRACT.md § Keys): read here, the only reader of the environment, and parsed by internal/payload's NewEdge. |
-| `internal/config/payload_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the payload contract's variables: read as they are, and never logged. |
-| `internal/httpapi/api.gen.go` | sekali; lalu milik Anda | Package httpapi provides primitives to interact with the openapi HTTP API. |
-| `internal/httpapi/fallback.go` | sekali; lalu milik Anda | The 404 and 405 answers as problems, instead of ServeMux's plain text. |
-| `internal/httpapi/generate.go` | sekali; lalu milik Anda | The generator lines: the server code and the contract clients generate from both come from api/openapi.yaml. |
-| `internal/httpapi/handler_size_test.go` | sekali; lalu milik Anda | Tests that every handler body stays at 15 code lines or fewer. |
-| `internal/httpapi/handlers.go` | sekali; lalu milik Anda | The handlers: one method per operation in api/openapi.yaml. |
-| `internal/httpapi/middleware.go` | sekali; lalu milik Anda | The middleware around the routes: request ID, access log, panic recovery, body limit. |
-| `internal/httpapi/payload.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract around the routes (.claude/PAYLOAD-CONTRACT.md): a sealed request body is opened before the validator reads it, and the answer is sealed after the handler wrote it, so no handler, service or schema ever sees an envelope. |
-| `internal/httpapi/payload_helpers_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Test helpers for the payload middleware: a service edge, a client that seals as a browser or an app would, and the chain the middleware sits in. |
-| `internal/httpapi/payload_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the payload middleware in the chain it sits in: sealed both ways for a client and for a server caller, what passes through, and every refusal as a plaintext problem. |
-| `internal/httpapi/payload_writer.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The writer that holds an answer on a sealed route until it is whole, then seals or refuses it. |
-| `internal/httpapi/payload_writer_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the answer on a sealed route: what is sealed, what goes out as it is, and what is refused. |
-| `internal/httpapi/router.go` | sekali; lalu milik Anda | Package httpapi is the HTTP layer: the server oapi-codegen generates from api/openapi.yaml, the handlers that implement it, and the middleware around them. |
-| `internal/httpapi/router_test.go` | sekali; lalu milik Anda | Tests through the whole router: routes, fallbacks, handler errors and panics. |
-| `internal/httpapi/server.go` | sekali; lalu milik Anda | The HTTP server with every timeout set, and the export of the embedded spec. |
-| `internal/httpapi/server_test.go` | sekali; lalu milik Anda | Tests for the server constructor and the spec export. |
-| `internal/httpapi/spec_test.go` | sekali; lalu milik Anda | Tests that every operation in the spec declares the errors the router can answer. |
-| `internal/httpapi/unreadable_test.go` | sekali; lalu milik Anda | Tests for the answer to a request the generated code cannot bind. |
-| `internal/httpapi/validate.go` | sekali; lalu milik Anda | Request validation against the spec, before any handler reads the request. |
-| `internal/httpapi/validate_test.go` | sekali; lalu milik Anda | Tests for request validation: fields, rules, unreadable and oversized bodies. |
-| `internal/logging/logging.go` | sekali; lalu milik Anda | Package logging builds the process logger and carries the request ID through a context. |
-| `internal/logging/logging_test.go` | sekali; lalu milik Anda | Tests for the logger and the request ID in a context. |
-| `internal/payload/base64.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Bytes on the wire: unpadded base64url out; base64url or standard base64 in, as every copy reads it. |
-| `internal/payload/base64_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests that the codec writes unpadded base64url and reads what every other copy reads. |
-| `internal/payload/boundary_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests that the payload core stays behind the transport (AGENTS.md Rule 29): only internal/httpapi and cmd/ import internal/payload, so no handler, service or store ever sees an envelope, and the core itself imports no net/http. |
-| `internal/payload/cipher.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM with a fresh 96-bit nonce per seal and the 128-bit tag after the ciphertext. |
-| `internal/payload/cipher_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the cipher: AES-256 only, a fresh nonce per seal, and one refusal for every failure. |
-| `internal/payload/codec.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | A JSON body into an envelope and back: the one place that decides the order of the checks. |
-| `internal/payload/codec_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for sealing and opening: the round trip, and each refusal in the order the checks run. |
-| `internal/payload/ecdh.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Key agreement for clients that can hold no shared secret: a browser, an installed app. |
-| `internal/payload/ecdh_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for key agreement: the server key's import, the client point's checks, and both sides deriving one key. |
-| `internal/payload/edge.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The contract at this service's edge: the key one exchange uses, opening what a caller sealed and sealing what this service answers. |
-| `internal/payload/edge_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the edge as internal/httpapi uses it: the settings it refuses, the handshake, and an exchange with a client key and with the key ring. |
-| `internal/payload/envelope.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Package payload is the payload contract's core (.claude/PAYLOAD-CONTRACT.md): the envelope and its cipher, key agreement with browsers and apps, key rings for server callers, the strict/off switch and the endpoint registry generated from the spec. |
-| `internal/payload/envelope_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the wire format: the AAD strings, the exact envelope shape, and the freshness window. |
-| `internal/payload/errors.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The closed set of ways an envelope fails to become a body: a code for the wire, a message for the log. |
-| `internal/payload/helpers_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Test material: keys from fixed labels (placeholder bytes, never a real key) and a fixed clock. |
-| `internal/payload/keyring.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared keys for server callers, which never reach a browser or an app. |
-| `internal/payload/keyring_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the key ring: blank slots, rotation, and refusals that name the variable, never the key. |
-| `internal/payload/mode.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The switch: whether this service enforces the contract. |
-| `internal/payload/mode_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the switch: the environment wins, then the committed file, then strict; off never in production; a typo is refused instead of read as strict. |
-| `internal/payload/policy.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The registry's types. |
-| `internal/payload/policy_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the policies, the codes, and the registry accessor. |
-| `internal/payload/registry.gen.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Code generated by scripts/generate/payload-registry.mjs. |
-| `internal/payload/vectors_test.go` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Tests this copy against the shared known answers, scripts/check/payload-vectors.json: the AAD strings byte for byte, every ciphertext opened, every replay refused, and the key agreement derived from both sides. |
-| `internal/postgres/main_test.go` | sekali; lalu milik Anda | The test database follows the branch's migrations before any test of this package runs. |
-| `internal/postgres/pool.go` | sekali; lalu milik Anda | Package postgres owns the connection pool and the stores that adapt sqlc's queries to the interfaces the modules declare. |
-| `internal/postgres/pool_test.go` | sekali; lalu milik Anda | Tests for the pool: its bounds, its refusals, and the role it runs as. |
-| `internal/postgres/pooler_test.go` | sekali; lalu milik Anda | Tests of the service's pool behind a transaction pooler; only the quality gate builds them. |
-| `payload.config.json` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
-| `scripts/check/ci-env.sh` | selalu; sync menjaganya tetap terbaru | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
-| `scripts/check/coverage-exempt.txt` | sekali; lalu milik Anda | Files the per-file coverage check leaves out (.claude/rules/go/coverage.md), one glob per line in a closed category: `# composition root: &lt;why&gt;` or `# generated: &lt;why&gt;`. |
-| `scripts/check/coverage-per-file.mjs` | selalu; sync menjaganya tetap terbaru | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
-| `scripts/check/coverage-policy.mjs` | selalu; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/coverage.sh` | selalu; sync menjaganya tetap terbaru | Coverage gate (Rule 25, .claude/rules/go/coverage.md): every package's tests, with the race detector, against a real PostgreSQL, then 100% of statements in every hand-written file. |
-| `scripts/check/endpoints.sh` | selalu; sync menjaganya tetap terbaru | Route-literal gate (Rule 10). |
-| `scripts/check/gates.list` | sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .githooks/pre-commit. |
-| `scripts/check/generated.sh` | selalu; sync menjaganya tetap terbaru | Generated-code gate. |
-| `scripts/check/lint.sh` | selalu; sync menjaganya tetap terbaru | Lint gate: golangci-lint over the whole module with .golangci.yml, at the version scripts/check/tools.env pins. |
-| `scripts/check/migrations.sh` | selalu; sync menjaganya tetap terbaru | Migration gate for goose SQL files in db/migrations (Rules 11 and 12). |
-| `scripts/check/payload-registry.mjs` | selalu; sync menjaganya tetap terbaru | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
-| `scripts/check/payload-vectors.json` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
-| `scripts/check/pooler.sh` | selalu; sync menjaganya tetap terbaru | Pooler check: the service's own pool behind a transaction pooler (PgBouncer). |
-| `scripts/check/tools.env` | sekali; lalu milik Anda | The tool versions outside go.mod that the gates and the quality gate pin. |
-| `scripts/generate/payload-registry.mjs` | selalu; sync menjaganya tetap terbaru | Writes the payload registry from the OpenAPI document and payload.config.json. |
-| `scripts/generate/payload-server-key.mjs` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Makes a new P-256 key pair for the payload contract's key agreement, in the form PAYLOAD_SERVER_JWK holds: base64url of the UTF-8 JWK text {kty, crv, d, x, y}. |
-| `scripts/lib/payload-registry.mjs` | selalu; sync menjaganya tetap terbaru | The payload registry's shared half for the Go, Rust and Swift stacks. |
-| `sqlc.yaml` | sekali; lalu milik Anda | sqlc: the Go in internal/postgres/db is generated from the SQL in db/queries, type-checked against the schema the goose migrations build (it reads them in name order and ignores their Down parts). |
+| `api/oapi-codegen.yaml` | jika `profile=full`; sekali; lalu milik Anda | oapi-codegen's settings for the server in internal/httpapi. |
+| `api/openapi.json` | jika `profile=full`; sekali; lalu milik Anda | Kontrak yang diekspor untuk klien, dibangkitkan dari api/openapi.yaml |
+| `api/openapi.yaml` | jika `profile=full`; sekali; lalu milik Anda | The contract of this service: every route and every error code a client can receive. |
+| `cmd/api/main.go` | jika `profile=full`; sekali; lalu milik Anda | Command api serves the HTTP API: configuration from the environment, the problem-type check, one pool, one server with every timeout set, and a graceful shutdown on SIGINT or SIGTERM. |
+| `cmd/openapi/main.go` | jika `profile=full`; sekali; lalu milik Anda | Command openapi writes the contract clients generate from (api/openapi.json) from the spec the server embeds. |
+| `db/roles.sql` | jika `profile=full`; sekali; lalu milik Anda | Role database: migrator, layanan (hanya DML, beserta timeout-nya), dan role agen yang hanya membaca |
+| `go.mod` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | Modul, versi Go-nya, dan baris tool yang mem-pin generator dan pemeriksa |
+| `go.sum` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | Checksum modul-modul go.mod |
+| `internal/apperr/codes.go` | jika `profile=full`; sekali; lalu milik Anda | Package apperr holds the closed set of error codes a client can receive and the one writer that turns an error into an RFC 9457 problem response. |
+| `internal/apperr/contract_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests that api/openapi.yaml publishes the registry: the code enum and the problem-type base. |
+| `internal/apperr/error.go` | jika `profile=full`; sekali; lalu milik Anda | The domain error: a registered code, a detail a client may see, and what only the logs see. |
+| `internal/apperr/payload_codes.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract's refusals (.claude/PAYLOAD-CONTRACT.md § Refusals and error codes): the codes internal/httpapi answers a failed envelope with. |
+| `internal/apperr/registry_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests that every registered code is declared once, raised somewhere, and never minted elsewhere. |
+| `internal/apperr/scan_test.go` | jika `profile=full`; sekali; lalu milik Anda | The go/ast helpers the registry test reads the module with. |
+| `internal/apperr/types.go` | jika `profile=full`; sekali; lalu milik Anda | Problem types: the base every problem's type starts with, and the check main runs on it. |
+| `internal/apperr/types_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests for the problem-type base check and the type a code mints. |
+| `internal/apperr/write.go` | jika `profile=full`; sekali; lalu milik Anda | The one writer of error responses: RFC 9457 bodies with the request ID. |
+| `internal/apperr/write_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests for the problem writer: codes, statuses, the request ID, and no internal detail. |
+| `internal/config/config.go` | jika `profile=full`; sekali; lalu milik Anda | Package config reads the process configuration from the environment, once, at startup. |
+| `internal/config/config_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests for the configuration reader: defaults, every variable, and the first bad one. |
+| `internal/config/payload.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract's variables (.claude/PAYLOAD-CONTRACT.md § Keys): read here, the only reader of the environment, and parsed by internal/payload's NewEdge. |
+| `internal/config/payload_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the payload contract's variables: read as they are, and never logged. |
+| `internal/httpapi/api.gen.go` | jika `profile=full`; sekali; lalu milik Anda | Package httpapi provides primitives to interact with the openapi HTTP API. |
+| `internal/httpapi/fallback.go` | jika `profile=full`; sekali; lalu milik Anda | The 404 and 405 answers as problems, instead of ServeMux's plain text. |
+| `internal/httpapi/generate.go` | jika `profile=full`; sekali; lalu milik Anda | The generator lines: the server code and the contract clients generate from both come from api/openapi.yaml. |
+| `internal/httpapi/handler_size_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests that every handler body stays at 15 code lines or fewer. |
+| `internal/httpapi/handlers.go` | jika `profile=full`; sekali; lalu milik Anda | The handlers: one method per operation in api/openapi.yaml. |
+| `internal/httpapi/middleware.go` | jika `profile=full`; sekali; lalu milik Anda | The middleware around the routes: request ID, access log, panic recovery, body limit. |
+| `internal/httpapi/payload.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract around the routes (.claude/PAYLOAD-CONTRACT.md): a sealed request body is opened before the validator reads it, and the answer is sealed after the handler wrote it, so no handler, service or schema ever sees an envelope. |
+| `internal/httpapi/payload_helpers_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Test helpers for the payload middleware: a service edge, a client that seals as a browser or an app would, and the chain the middleware sits in. |
+| `internal/httpapi/payload_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the payload middleware in the chain it sits in: sealed both ways for a client and for a server caller, what passes through, and every refusal as a plaintext problem. |
+| `internal/httpapi/payload_writer.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The writer that holds an answer on a sealed route until it is whole, then seals or refuses it. |
+| `internal/httpapi/payload_writer_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the answer on a sealed route: what is sealed, what goes out as it is, and what is refused. |
+| `internal/httpapi/router.go` | jika `profile=full`; sekali; lalu milik Anda | Package httpapi is the HTTP layer: the server oapi-codegen generates from api/openapi.yaml, the handlers that implement it, and the middleware around them. |
+| `internal/httpapi/router_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests through the whole router: routes, fallbacks, handler errors and panics. |
+| `internal/httpapi/server.go` | jika `profile=full`; sekali; lalu milik Anda | The HTTP server with every timeout set, and the export of the embedded spec. |
+| `internal/httpapi/server_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests for the server constructor and the spec export. |
+| `internal/httpapi/spec_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests that every operation in the spec declares the errors the router can answer. |
+| `internal/httpapi/unreadable_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests for the answer to a request the generated code cannot bind. |
+| `internal/httpapi/validate.go` | jika `profile=full`; sekali; lalu milik Anda | Request validation against the spec, before any handler reads the request. |
+| `internal/httpapi/validate_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests for request validation: fields, rules, unreadable and oversized bodies. |
+| `internal/logging/logging.go` | jika `profile=full`; sekali; lalu milik Anda | Package logging builds the process logger and carries the request ID through a context. |
+| `internal/logging/logging_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests for the logger and the request ID in a context. |
+| `internal/payload/base64.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Bytes on the wire: unpadded base64url out; base64url or standard base64 in, as every copy reads it. |
+| `internal/payload/base64_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests that the codec writes unpadded base64url and reads what every other copy reads. |
+| `internal/payload/boundary_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests that the payload core stays behind the transport (AGENTS.md Rule 29): only internal/httpapi and cmd/ import internal/payload, so no handler, service or store ever sees an envelope, and the core itself imports no net/http. |
+| `internal/payload/cipher.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM with a fresh 96-bit nonce per seal and the 128-bit tag after the ciphertext. |
+| `internal/payload/cipher_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the cipher: AES-256 only, a fresh nonce per seal, and one refusal for every failure. |
+| `internal/payload/codec.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | A JSON body into an envelope and back: the one place that decides the order of the checks. |
+| `internal/payload/codec_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for sealing and opening: the round trip, and each refusal in the order the checks run. |
+| `internal/payload/ecdh.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Key agreement for clients that can hold no shared secret: a browser, an installed app. |
+| `internal/payload/ecdh_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for key agreement: the server key's import, the client point's checks, and both sides deriving one key. |
+| `internal/payload/edge.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The contract at this service's edge: the key one exchange uses, opening what a caller sealed and sealing what this service answers. |
+| `internal/payload/edge_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the edge as internal/httpapi uses it: the settings it refuses, the handshake, and an exchange with a client key and with the key ring. |
+| `internal/payload/envelope.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Package payload is the payload contract's core (.claude/PAYLOAD-CONTRACT.md): the envelope and its cipher, key agreement with browsers and apps, key rings for server callers, the strict/off switch and the endpoint registry generated from the spec. |
+| `internal/payload/envelope_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the wire format: the AAD strings, the exact envelope shape, and the freshness window. |
+| `internal/payload/errors.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The closed set of ways an envelope fails to become a body: a code for the wire, a message for the log. |
+| `internal/payload/helpers_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Test material: keys from fixed labels (placeholder bytes, never a real key) and a fixed clock. |
+| `internal/payload/keyring.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared keys for server callers, which never reach a browser or an app. |
+| `internal/payload/keyring_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the key ring: blank slots, rotation, and refusals that name the variable, never the key. |
+| `internal/payload/mode.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The switch: whether this service enforces the contract. |
+| `internal/payload/mode_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the switch: the environment wins, then the committed file, then strict; off never in production; a typo is refused instead of read as strict. |
+| `internal/payload/policy.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The registry's types. |
+| `internal/payload/policy_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests for the policies, the codes, and the registry accessor. |
+| `internal/payload/registry.gen.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Code generated by scripts/generate/payload-registry.mjs. |
+| `internal/payload/vectors_test.go` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Tests this copy against the shared known answers, scripts/check/payload-vectors.json: the AAD strings byte for byte, every ciphertext opened, every replay refused, and the key agreement derived from both sides. |
+| `internal/postgres/main_test.go` | jika `profile=full`; sekali; lalu milik Anda | The test database follows the branch's migrations before any test of this package runs. |
+| `internal/postgres/pool.go` | jika `profile=full`; sekali; lalu milik Anda | Package postgres owns the connection pool and the stores that adapt sqlc's queries to the interfaces the modules declare. |
+| `internal/postgres/pool_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests for the pool: its bounds, its refusals, and the role it runs as. |
+| `internal/postgres/pooler_test.go` | jika `profile=full`; sekali; lalu milik Anda | Tests of the service's pool behind a transaction pooler; only the quality gate builds them. |
+| `payload.config.json` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
+| `scripts/check/ci-env.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
+| `scripts/check/coverage-exempt.txt` | jika `profile=full`; sekali; lalu milik Anda | Files the per-file coverage check leaves out (.claude/rules/go/coverage.md), one glob per line in a closed category: `# composition root: &lt;why&gt;` or `# generated: &lt;why&gt;`. |
+| `scripts/check/coverage-per-file.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
+| `scripts/check/coverage-policy.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/coverage.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Coverage gate (Rule 25, .claude/rules/go/coverage.md): every package's tests, with the race detector, against a real PostgreSQL, then 100% of statements in every hand-written file. |
+| `scripts/check/endpoints.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Route-literal gate (Rule 10). |
+| `scripts/check/gates.list` | jika `profile=full`; sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .githooks/pre-commit. |
+| `scripts/check/generated.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Generated-code gate. |
+| `scripts/check/lint.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Lint gate: golangci-lint over the whole module with .golangci.yml, at the version scripts/check/tools.env pins. |
+| `scripts/check/migrations.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Migration gate for goose SQL files in db/migrations (Rules 11 and 12). |
+| `scripts/check/payload-registry.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
+| `scripts/check/payload-vectors.json` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
+| `scripts/check/pooler.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Pooler check: the service's own pool behind a transaction pooler (PgBouncer). |
+| `scripts/check/tools.env` | jika `profile=full`; sekali; lalu milik Anda | The tool versions outside go.mod that the gates and the quality gate pin. |
+| `scripts/generate/payload-registry.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Writes the payload registry from the OpenAPI document and payload.config.json. |
+| `scripts/generate/payload-server-key.mjs` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Makes a new P-256 key pair for the payload contract's key agreement, in the form PAYLOAD_SERVER_JWK holds: base64url of the UTF-8 JWK text {kty, crv, d, x, y}. |
+| `scripts/lib/payload-registry.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | The payload registry's shared half for the Go, Rust and Swift stacks. |
+| `sqlc.yaml` | jika `profile=full`; sekali; lalu milik Anda | sqlc: the Go in internal/postgres/db is generated from the SQL in db/queries, type-checked against the schema the goose migrations build (it reads them in name order and ignores their Down parts). |
 | `CLAUDE.md` | satu blok terkelola, ditambahkan di akhir | `## Agent config kit` |
 | `.gitignore` | satu blok terkelola (10 baris) | `.env`, `.env.*`, `!.env.ci.example`, `!.env.*.example`, `.envrc`, `.serena/`, `.skillspector/`, `/bin/`, `/coverage/`, `*.test` |
 | `go.mod` | manual: draft menyebut `_kit/snippets/go.mod.tools` | |
@@ -1133,98 +1148,98 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 
 | Berkas | Kapan setup memasangnya | Isinya (judul berkasnya) |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | jika `analytics=yes`; sync menjaganya tetap terbaru | Analytics — Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | jika `serena-workspace=yes`; sync menjaganya tetap terbaru | Serena — Multi-Repo Workspace Scoping |
-| `.claude/anti-patterns/INDEX.md` | sekali; lalu milik Anda | Anti-Patterns Index |
-| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | selalu; sync menjaganya tetap terbaru | A check whose scanner matches nothing reports success |
-| `.claude/anti-patterns/auth-cookie-cache-outlives-revocation.md` | selalu; sync menjaganya tetap terbaru | A revoked session keeps working until its cookie cache ages out |
-| `.claude/anti-patterns/better-auth-account-endpoints-are-gated.md` | selalu; sync menjaganya tetap terbaru | Better Auth's account endpoints are gated in ways the client does not show |
-| `.claude/anti-patterns/better-auth-list-option-replaces-defaults.md` | selalu; sync menjaganya tetap terbaru | A Better Auth plugin's list option replaces its defaults, it does not extend them |
-| `.claude/anti-patterns/better-auth-passkey-quirks.md` | selalu; sync menjaganya tetap terbaru | Passkeys: a dismissed prompt is an error, and user verification is not enforced |
-| `.claude/anti-patterns/better-auth-user-hook-runs-first.md` | selalu; sync menjaganya tetap terbaru | better-auth runs your `hooks.after` first, then lets a plugin overwrite it |
-| `.claude/anti-patterns/bun-mock-module-is-process-wide.md` | selalu; sync menjaganya tetap terbaru | `mock.module` is process-wide, and bun versions disagree on file order |
-| `.claude/anti-patterns/gateway-cancel-result-is-not-the-state.md` | selalu; sync menjaganya tetap terbaru | A payment gateway's cancel result is not the state of the payment |
-| `.claude/anti-patterns/postgres-max-1-pool.md` | selalu; sync menjaganya tetap terbaru | `postgres(url, { max: 1 })` outside a migration runner |
-| `.claude/anti-patterns/queue-job-id-cannot-contain-colon.md` | selalu; sync menjaganya tetap terbaru | A custom BullMQ job id with a `:` in it is never queued |
-| `.claude/anti-patterns/rate-limit-double-next.md` | selalu; sync menjaganya tetap terbaru | `await next()` inside a middleware's own try/catch |
-| `.claude/anti-patterns/session-rows-are-a-mirror-not-the-session.md` | selalu; sync menjaganya tetap terbaru | Deleting a `session` row does not end the session |
-| `.claude/docs/code-review-checklist.md` | sekali; lalu milik Anda | Code Review Checklist |
-| `.claude/docs/lint-config.md` | selalu; sync menjaganya tetap terbaru | Why the lint and format configs say what they say |
-| `.claude/rules/backend/drizzle.md` | selalu; sync menjaganya tetap terbaru | Drizzle ORM Conventions |
-| `.claude/rules/backend/hono.md` | selalu; sync menjaganya tetap terbaru | Hono + `@hono/zod-openapi` Patterns |
-| `.claude/rules/backend/performance.md` | selalu; sync menjaganya tetap terbaru | Backend Performance |
-| `.claude/rules/backend/testing.md` | selalu; sync menjaganya tetap terbaru | Backend Testing Conventions |
-| `.claude/rules/common/error-codes.md` | selalu; sync menjaganya tetap terbaru | Error codes |
-| `.claude/rules/common/patterns.md` | selalu; sync menjaganya tetap terbaru | Common Patterns |
-| `.claude/rules/common/payload-contract.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
-| `.claude/rules/common/testing.md` | selalu; sync menjaganya tetap terbaru | Testing Requirements |
-| `.claude/rules/typescript/coverage.md` | selalu; sync menjaganya tetap terbaru | COVER — Test Coverage (TypeScript) |
+| `.claude/ANALYTICS.example.md` | jika `profile=full`, `analytics=yes`; sync menjaganya tetap terbaru | Analytics — Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | jika `profile=full`, `serena-workspace=yes`; sync menjaganya tetap terbaru | Serena — Multi-Repo Workspace Scoping |
+| `.claude/anti-patterns/INDEX.md` | jika `profile=full`; sekali; lalu milik Anda | Anti-Patterns Index |
+| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | jika `profile=full`; sync menjaganya tetap terbaru | A check whose scanner matches nothing reports success |
+| `.claude/anti-patterns/auth-cookie-cache-outlives-revocation.md` | jika `profile=full`; sync menjaganya tetap terbaru | A revoked session keeps working until its cookie cache ages out |
+| `.claude/anti-patterns/better-auth-account-endpoints-are-gated.md` | jika `profile=full`; sync menjaganya tetap terbaru | Better Auth's account endpoints are gated in ways the client does not show |
+| `.claude/anti-patterns/better-auth-list-option-replaces-defaults.md` | jika `profile=full`; sync menjaganya tetap terbaru | A Better Auth plugin's list option replaces its defaults, it does not extend them |
+| `.claude/anti-patterns/better-auth-passkey-quirks.md` | jika `profile=full`; sync menjaganya tetap terbaru | Passkeys: a dismissed prompt is an error, and user verification is not enforced |
+| `.claude/anti-patterns/better-auth-user-hook-runs-first.md` | jika `profile=full`; sync menjaganya tetap terbaru | better-auth runs your `hooks.after` first, then lets a plugin overwrite it |
+| `.claude/anti-patterns/bun-mock-module-is-process-wide.md` | jika `profile=full`; sync menjaganya tetap terbaru | `mock.module` is process-wide, and bun versions disagree on file order |
+| `.claude/anti-patterns/gateway-cancel-result-is-not-the-state.md` | jika `profile=full`; sync menjaganya tetap terbaru | A payment gateway's cancel result is not the state of the payment |
+| `.claude/anti-patterns/postgres-max-1-pool.md` | jika `profile=full`; sync menjaganya tetap terbaru | `postgres(url, { max: 1 })` outside a migration runner |
+| `.claude/anti-patterns/queue-job-id-cannot-contain-colon.md` | jika `profile=full`; sync menjaganya tetap terbaru | A custom BullMQ job id with a `:` in it is never queued |
+| `.claude/anti-patterns/rate-limit-double-next.md` | jika `profile=full`; sync menjaganya tetap terbaru | `await next()` inside a middleware's own try/catch |
+| `.claude/anti-patterns/session-rows-are-a-mirror-not-the-session.md` | jika `profile=full`; sync menjaganya tetap terbaru | Deleting a `session` row does not end the session |
+| `.claude/docs/code-review-checklist.md` | jika `profile=full`; sekali; lalu milik Anda | Code Review Checklist |
+| `.claude/docs/lint-config.md` | jika `profile=full`; sync menjaganya tetap terbaru | Why the lint and format configs say what they say |
+| `.claude/rules/backend/drizzle.md` | jika `profile=full`; sync menjaganya tetap terbaru | Drizzle ORM Conventions |
+| `.claude/rules/backend/hono.md` | jika `profile=full`; sync menjaganya tetap terbaru | Hono + `@hono/zod-openapi` Patterns |
+| `.claude/rules/backend/performance.md` | jika `profile=full`; sync menjaganya tetap terbaru | Backend Performance |
+| `.claude/rules/backend/testing.md` | jika `profile=full`; sync menjaganya tetap terbaru | Backend Testing Conventions |
+| `.claude/rules/common/error-codes.md` | jika `profile=full`; sync menjaganya tetap terbaru | Error codes |
+| `.claude/rules/common/patterns.md` | jika `profile=full`; sync menjaganya tetap terbaru | Common Patterns |
+| `.claude/rules/common/payload-contract.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
+| `.claude/rules/common/testing.md` | jika `profile=full`; sync menjaganya tetap terbaru | Testing Requirements |
+| `.claude/rules/typescript/coverage.md` | jika `profile=full`; sync menjaganya tetap terbaru | COVER — Test Coverage (TypeScript) |
 | `.claude/settings.json` | digabung ke milik Anda (hanya menambah; nilai Anda yang menang) | Izin (allow, ask, deny) dan, dari agent-core, sandbox Bash |
-| `.claude/test-preload.example.ts` | selalu; sync menjaganya tetap terbaru | EXAMPLE — copy to `src/test/preload.ts` in the consuming repo and delete the clients it does not have. |
-| `.dockerignore` | sekali; lalu milik Anda | The build context holds only what the image builds from. |
-| `.env.ci.example` | sekali; lalu milik Anda | The variables the unit tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
-| `.github/CODEOWNERS` | sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
-| `.github/workflows/deepseek-review.yml` | jika `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-be-hono:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yml` | jika `ci-gate=yes`; sync menjaganya tetap terbaru | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
-| `.husky/pre-commit` | sekali; lalu milik Anda | Menjalankan gate pada file yang di-stage sebelum setiap commit |
-| `.oxfmtrc.json` | sekali; lalu milik Anda | Pengaturan formatter oxfmt |
-| `.oxlintignore` | sekali; lalu milik Anda | Path yang dilewati linter |
-| `.oxlintrc.json` | sekali; lalu milik Anda | Aturan lint oxlint; alasannya ada di .claude/docs/lint-config.md |
-| `AGENTS.md` | sekali, jika belum ada; lalu milik Anda | AGENTS.md — &lt;Project Name&gt; BE |
+| `.claude/test-preload.example.ts` | jika `profile=full`; sync menjaganya tetap terbaru | EXAMPLE — copy to `src/test/preload.ts` in the consuming repo and delete the clients it does not have. |
+| `.dockerignore` | jika `profile=full`; sekali; lalu milik Anda | The build context holds only what the image builds from. |
+| `.env.ci.example` | jika `profile=full`; sekali; lalu milik Anda | The variables the unit tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
+| `.github/CODEOWNERS` | jika `profile=full`; sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `profile=full`, `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `profile=full`, `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
+| `.github/workflows/deepseek-review.yml` | jika `profile=full`, `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-be-hono:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yml` | jika `profile=full`, `ci-gate=yes`; sync menjaganya tetap terbaru | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
+| `.husky/pre-commit` | jika `profile=full`; sekali; lalu milik Anda | Menjalankan gate pada file yang di-stage sebelum setiap commit |
+| `.oxfmtrc.json` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan formatter oxfmt |
+| `.oxlintignore` | jika `profile=full`; sekali; lalu milik Anda | Path yang dilewati linter |
+| `.oxlintrc.json` | jika `profile=full`; sekali; lalu milik Anda | Aturan lint oxlint; alasannya ada di .claude/docs/lint-config.md |
+| `AGENTS.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | AGENTS.md — &lt;Project Name&gt; BE |
 | `CLAUDE.md` | starter-nya, jika repo belum punya CLAUDE.md | &lt;Project Name&gt; BE — Claude Code Config |
-| `SSOT.md` | sekali, jika belum ada; lalu milik Anda | SSOT.md — `&lt;repo-name&gt;` |
-| `bunfig.toml` | sekali; lalu milik Anda | Pengaturan tes Bun, termasuk preload tes |
-| `knip.ts` | sekali; lalu milik Anda | Pengaturan dead code untuk knip |
-| `payload.config.json` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
-| `scripts/check/ci-env.sh` | selalu; sync menjaganya tetap terbaru | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
-| `scripts/check/constants.config.json` | sekali; lalu milik Anda | Tempat tiap jenis identifier berada, untuk pemeriksa konstanta |
-| `scripts/check/constants.ts` | selalu; sync menjaganya tetap terbaru | One home per identifier, enforced (AGENTS.md § G, "One home per identifier"). |
-| `scripts/check/coverage-files.mjs` | selalu; sync menjaganya tetap terbaru | Every source file must be loaded by at least one test. |
-| `scripts/check/coverage-policy.mjs` | selalu; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/crypto-interop.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Proves this repo's payload cipher still speaks the shared wire format (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
-| `scripts/check/dockerfile.ts` | selalu; sync menjaganya tetap terbaru | The production image builds what the quality gate validated. |
-| `scripts/check/endpoints.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | The static half of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `scripts/check/gates.list` | sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
-| `scripts/check/index-coverage.sh` | selalu; sync menjaganya tetap terbaru | Foreign-key index gate (AGENTS.md §H Rule 32). |
-| `scripts/check/migrations.sh` | selalu; sync menjaganya tetap terbaru | Migration drift gate. |
-| `scripts/check/module-mocks.ts` | sekali; lalu milik Anda | MOCK — a module replacement must not reach the files that did not ask for one. |
-| `scripts/check/openapi.ts` | selalu; sync menjaganya tetap terbaru | The OpenAPI document builds, describes at least one route, publishes the Problem contract, and equals the committed openapi.json. |
-| `scripts/check/payload-vectors.json` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
-| `scripts/generate/endpoints.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Writes the generated half of the endpoint registry from the OpenAPI spec and the exemptions in payload.config.json (.claude/PAYLOAD-CONTRACT.md § Registry). |
-| `scripts/generate/openapi.ts` | selalu; sync menjaganya tetap terbaru | Writes the OpenAPI document the app declares to openapi.json (`bun run spec:export`). |
-| `scripts/lib/openapi-document.ts` | selalu; sync menjaganya tetap terbaru | The OpenAPI document the app declares, built from `src/app.ts` without starting a server. |
-| `scripts/lib/openapi-endpoints.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | The payload contract's configuration, and the endpoint registry an OpenAPI document implies. |
-| `scripts/lib/payload-agreement.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | The key-agreement half of the shared payload vectors, which scripts/check/crypto-interop.ts runs beside the AES vectors (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
-| `scripts/lib/source-scan.ts` | selalu; sync menjaganya tetap terbaru | Reading a source tree the way the payload checks need it: every TypeScript file, with comments and API prose blanked so a sentence that names a route is never read as code, and JSON compared by meaning rather than by formatting. |
-| `src/lib/endpoints/__tests__/endpoints.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the endpoint registry: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/endpoints/endpoints.generated.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Generated from `openapi.json` by `scripts/generate/endpoints.ts`. |
-| `src/lib/endpoints/endpoints.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Every route this service serves, and what happens to its payload (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/aes-gcm.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the AES-256-GCM layer: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/base64url.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for base64url and UTF-8 helpers: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/codec.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for sealing and opening JSON envelopes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/ecdh.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for browser key agreement: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/envelope.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the envelope shape, freshness and AAD builders: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/errors.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the payload error codes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/key-ring.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for pre-shared key rings: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/mode.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the strict/off switch: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/policy.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for policies and the endpoint matcher: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/refusal.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the payload refusal: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/vectors.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for this copy against the shared test vectors: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/aes-gcm.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM through WebCrypto. |
-| `src/lib/payload/base64url.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Bytes on the wire: base64url and UTF-8, the same way in the browser, on Node and on Bun. |
-| `src/lib/payload/codec.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | A JSON body into an envelope and back: the one place that decides the order of operations. |
-| `src/lib/payload/ecdh.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Key agreement for the browser hop, where there is no secret the browser could hold. |
-| `src/lib/payload/envelope.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The wire format: what an envelope is, and what its ciphertext is bound to. |
-| `src/lib/payload/errors.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The closed set of ways an envelope can fail to become a payload. |
-| `src/lib/payload/key-ring.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared keys for server-to-server hops, which never reach a browser. |
-| `src/lib/payload/mode.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The switch: whether this service enforces the payload contract. |
-| `src/lib/payload/policy.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The endpoint registry's types, and the one place that decides what a policy seals. |
-| `src/lib/payload/refusal.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The plaintext answer to a payload failure: problem+json whose type is minted from the code. |
-| `src/middlewares/__tests__/payload.middleware.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the Hono payload middleware: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/middlewares/payload.middleware.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract at this service's edge (.claude/PAYLOAD-CONTRACT.md). |
+| `SSOT.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | SSOT.md — `&lt;repo-name&gt;` |
+| `bunfig.toml` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan tes Bun, termasuk preload tes |
+| `knip.ts` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan dead code untuk knip |
+| `payload.config.json` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
+| `scripts/check/ci-env.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
+| `scripts/check/constants.config.json` | jika `profile=full`; sekali; lalu milik Anda | Tempat tiap jenis identifier berada, untuk pemeriksa konstanta |
+| `scripts/check/constants.ts` | jika `profile=full`; sync menjaganya tetap terbaru | One home per identifier, enforced (AGENTS.md § G, "One home per identifier"). |
+| `scripts/check/coverage-files.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Every source file must be loaded by at least one test. |
+| `scripts/check/coverage-policy.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/crypto-interop.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Proves this repo's payload cipher still speaks the shared wire format (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
+| `scripts/check/dockerfile.ts` | jika `profile=full`; sync menjaganya tetap terbaru | The production image builds what the quality gate validated. |
+| `scripts/check/endpoints.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | The static half of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `scripts/check/gates.list` | jika `profile=full`; sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
+| `scripts/check/index-coverage.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Foreign-key index gate (AGENTS.md §H Rule 32). |
+| `scripts/check/migrations.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Migration drift gate. |
+| `scripts/check/module-mocks.ts` | jika `profile=full`; sekali; lalu milik Anda | MOCK — a module replacement must not reach the files that did not ask for one. |
+| `scripts/check/openapi.ts` | jika `profile=full`; sync menjaganya tetap terbaru | The OpenAPI document builds, describes at least one route, publishes the Problem contract, and equals the committed openapi.json. |
+| `scripts/check/payload-vectors.json` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
+| `scripts/generate/endpoints.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Writes the generated half of the endpoint registry from the OpenAPI spec and the exemptions in payload.config.json (.claude/PAYLOAD-CONTRACT.md § Registry). |
+| `scripts/generate/openapi.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Writes the OpenAPI document the app declares to openapi.json (`bun run spec:export`). |
+| `scripts/lib/openapi-document.ts` | jika `profile=full`; sync menjaganya tetap terbaru | The OpenAPI document the app declares, built from `src/app.ts` without starting a server. |
+| `scripts/lib/openapi-endpoints.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | The payload contract's configuration, and the endpoint registry an OpenAPI document implies. |
+| `scripts/lib/payload-agreement.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | The key-agreement half of the shared payload vectors, which scripts/check/crypto-interop.ts runs beside the AES vectors (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
+| `scripts/lib/source-scan.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Reading a source tree the way the payload checks need it: every TypeScript file, with comments and API prose blanked so a sentence that names a route is never read as code, and JSON compared by meaning rather than by formatting. |
+| `src/lib/endpoints/__tests__/endpoints.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the endpoint registry: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/endpoints/endpoints.generated.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Generated from `openapi.json` by `scripts/generate/endpoints.ts`. |
+| `src/lib/endpoints/endpoints.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Every route this service serves, and what happens to its payload (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/aes-gcm.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the AES-256-GCM layer: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/base64url.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for base64url and UTF-8 helpers: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/codec.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for sealing and opening JSON envelopes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/ecdh.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for browser key agreement: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/envelope.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the envelope shape, freshness and AAD builders: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/errors.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the payload error codes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/key-ring.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for pre-shared key rings: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/mode.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the strict/off switch: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/policy.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for policies and the endpoint matcher: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/refusal.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the payload refusal: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/vectors.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for this copy against the shared test vectors: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/aes-gcm.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM through WebCrypto. |
+| `src/lib/payload/base64url.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Bytes on the wire: base64url and UTF-8, the same way in the browser, on Node and on Bun. |
+| `src/lib/payload/codec.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | A JSON body into an envelope and back: the one place that decides the order of operations. |
+| `src/lib/payload/ecdh.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Key agreement for the browser hop, where there is no secret the browser could hold. |
+| `src/lib/payload/envelope.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The wire format: what an envelope is, and what its ciphertext is bound to. |
+| `src/lib/payload/errors.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The closed set of ways an envelope can fail to become a payload. |
+| `src/lib/payload/key-ring.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared keys for server-to-server hops, which never reach a browser. |
+| `src/lib/payload/mode.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The switch: whether this service enforces the payload contract. |
+| `src/lib/payload/policy.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The endpoint registry's types, and the one place that decides what a policy seals. |
+| `src/lib/payload/refusal.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The plaintext answer to a payload failure: problem+json whose type is minted from the code. |
+| `src/middlewares/__tests__/payload.middleware.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the Hono payload middleware: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/middlewares/payload.middleware.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The payload contract at this service's edge (.claude/PAYLOAD-CONTRACT.md). |
 | `CLAUDE.md` | satu blok terkelola, ditambahkan di akhir | `## Agent config kit` |
 | `.gitignore` | satu blok terkelola (14 baris) | `.env`, `.env.*.local`, `.env.development`, `.env.local`, `.env.production`, `.env.staging`, `.env.test`, `.envrc`, `.serena/`, `.skillspector/`, `/coverage`, `build/`, `dist/`, `node_modules/` |
 | `package.json` | hanya script yang belum ada: check:constants, check:dockerfile, check:coverage-policy, check:dead-code, check:folder-shape, check:terms, check:mocks, db:generate, fl, fl:ci, format, format:check, lint, test:coverage, type-check, check:crypto-interop, check:endpoints, check:openapi, generate:endpoints, spec:export | `scripts` |
@@ -1250,45 +1265,45 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 
 | Berkas | Kapan setup memasangnya | Isinya (judul berkasnya) |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | jika `analytics=yes`; sekali; lalu milik Anda | Analytics — Read API Access |
-| `.claude/agent-config.json` | jika `generated-pages=yes`; sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | sekali; lalu milik Anda | Anti-Patterns Index |
-| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | selalu; sync menjaganya tetap terbaru | A check whose scanner matches nothing reports success |
-| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | selalu; sync menjaganya tetap terbaru | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;`, for `build` and for `test` |
-| `.claude/anti-patterns/commit-message-skip-ci-substring.md` | selalu; sync menjaganya tetap terbaru | The skip-CI marker anywhere in a commit message silences every workflow |
-| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | selalu; sync menjaganya tetap terbaru | `git apply --check` passes, then the patch deletes the files |
-| `.claude/anti-patterns/max-lines-skips-blanks-and-comments.md` | selalu; sync menjaganya tetap terbaru | `wc -l` disagrees with the `max-lines` rule, and only the rule decides |
-| `.claude/anti-patterns/nextra-zod-v4-bug.md` | selalu; sync menjaganya tetap terbaru | Nextra 4.6.x — Zod v4 LayoutPropsSchema bug |
-| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | selalu; sync menjaganya tetap terbaru | Node.js 25 — Broken localStorage breaks Next.js SSR |
-| `.claude/anti-patterns/oxfmt-rewrites-generated-files.md` | selalu; sync menjaganya tetap terbaru | The formatter rewrites generated files unless it ignores them |
-| `.claude/anti-patterns/shared-git-index-across-sessions.md` | selalu; sync menjaganya tetap terbaru | One checkout, several sessions, one `.git/index` |
-| `.claude/docs/code-review-checklist.md` | sekali; lalu milik Anda | Code Review Checklist |
-| `.claude/rules/docs-site/content.md` | sekali; lalu milik Anda | Docs site content |
+| `.claude/ANALYTICS.example.md` | jika `profile=full`, `analytics=yes`; sekali; lalu milik Anda | Analytics — Read API Access |
+| `.claude/agent-config.json` | jika `profile=lite` / `profile=full`, `generated-pages=yes`; sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | jika `profile=full`; sekali; lalu milik Anda | Anti-Patterns Index |
+| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | jika `profile=full`; sync menjaganya tetap terbaru | A check whose scanner matches nothing reports success |
+| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | jika `profile=full`; sync menjaganya tetap terbaru | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;`, for `build` and for `test` |
+| `.claude/anti-patterns/commit-message-skip-ci-substring.md` | jika `profile=full`; sync menjaganya tetap terbaru | The skip-CI marker anywhere in a commit message silences every workflow |
+| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | jika `profile=full`; sync menjaganya tetap terbaru | `git apply --check` passes, then the patch deletes the files |
+| `.claude/anti-patterns/max-lines-skips-blanks-and-comments.md` | jika `profile=full`; sync menjaganya tetap terbaru | `wc -l` disagrees with the `max-lines` rule, and only the rule decides |
+| `.claude/anti-patterns/nextra-zod-v4-bug.md` | jika `profile=full`; sync menjaganya tetap terbaru | Nextra 4.6.x — Zod v4 LayoutPropsSchema bug |
+| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | jika `profile=full`; sync menjaganya tetap terbaru | Node.js 25 — Broken localStorage breaks Next.js SSR |
+| `.claude/anti-patterns/oxfmt-rewrites-generated-files.md` | jika `profile=full`; sync menjaganya tetap terbaru | The formatter rewrites generated files unless it ignores them |
+| `.claude/anti-patterns/shared-git-index-across-sessions.md` | jika `profile=full`; sync menjaganya tetap terbaru | One checkout, several sessions, one `.git/index` |
+| `.claude/docs/code-review-checklist.md` | jika `profile=full`; sekali; lalu milik Anda | Code Review Checklist |
+| `.claude/rules/docs-site/content.md` | jika `profile=full`; sekali; lalu milik Anda | Docs site content |
 | `.claude/settings.json` | digabung ke milik Anda (hanya menambah; nilai Anda yang menang) | Izin (allow, ask, deny) dan, dari agent-core, sandbox Bash |
-| `.env.development.example` | sekali; lalu milik Anda | Development environment template for this docs site. |
-| `.env.production.example` | sekali; lalu milik Anda | Production environment template for this docs site. |
-| `.github/CODEOWNERS` | sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
-| `.github/scripts/check-comment-blocks.sh` | selalu; sync menjaganya tetap terbaru | Caps consecutive comment runs under .github/ at 2 lines; shebangs are exempt. |
-| `.github/scripts/check-comment-style.ts` | selalu; sync menjaganya tetap terbaru | Comment standard: `//` is reserved for directives (ts-expect-error, oxlint-disable, |
-| `.github/workflows/changelog.yaml` | jika `ci-pipeline=yes`; sekali; lalu milik Anda | Generate Content |
-| `.github/workflows/ci-cd.yaml` | jika `ci-pipeline=yes`; sync menjaganya tetap terbaru | CI/CD Pipeline |
-| `.github/workflows/deepseek-review.yml` | jika `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-docs-nextra:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yaml` | selalu; sync menjaganya tetap terbaru | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
-| `.github/workflows/react-doctor.yml` | jika `react-doctor=yes`; sync menjaganya tetap terbaru | React Doctor: security, performance, correctness, accessibility, and architecture checks for React. |
-| `.husky/pre-commit` | selalu; sync menjaganya tetap terbaru | Menjalankan gate pada file yang di-stage sebelum setiap commit |
-| `.oxfmtrc.json` | sekali; lalu milik Anda | Pengaturan formatter oxfmt |
-| `.oxlintignore` | sekali; lalu milik Anda | Path yang dilewati linter |
+| `.env.development.example` | jika `profile=full`; sekali; lalu milik Anda | Development environment template for this docs site. |
+| `.env.production.example` | jika `profile=full`; sekali; lalu milik Anda | Production environment template for this docs site. |
+| `.github/CODEOWNERS` | jika `profile=full`; sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `profile=full`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `profile=full`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
+| `.github/scripts/check-comment-blocks.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Caps consecutive comment runs under .github/ at 2 lines; shebangs are exempt. |
+| `.github/scripts/check-comment-style.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Comment standard: `//` is reserved for directives (ts-expect-error, oxlint-disable, |
+| `.github/workflows/changelog.yaml` | jika `profile=full`, `ci-pipeline=yes`; sekali; lalu milik Anda | Generate Content |
+| `.github/workflows/ci-cd.yaml` | jika `profile=full`, `ci-pipeline=yes`; sync menjaganya tetap terbaru | CI/CD Pipeline |
+| `.github/workflows/deepseek-review.yml` | jika `profile=full`, `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-docs-nextra:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yaml` | jika `profile=full`; sync menjaganya tetap terbaru | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
+| `.github/workflows/react-doctor.yml` | jika `profile=full`, `react-doctor=yes`; sync menjaganya tetap terbaru | React Doctor: security, performance, correctness, accessibility, and architecture checks for React. |
+| `.husky/pre-commit` | jika `profile=full`; sync menjaganya tetap terbaru | Menjalankan gate pada file yang di-stage sebelum setiap commit |
+| `.oxfmtrc.json` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan formatter oxfmt |
+| `.oxlintignore` | jika `profile=full`; sekali; lalu milik Anda | Path yang dilewati linter |
 | `CLAUDE.md` | starter-nya, jika repo belum punya CLAUDE.md | CLAUDE.md — `&lt;Project Name&gt;` Docs |
-| `doctor.config.json` | jika `react-doctor=yes`; sekali; lalu milik Anda | Pengaturan React Doctor (dead code diserahkan ke knip) |
-| `knip.ts` | sekali; lalu milik Anda | Pengaturan dead code untuk knip |
-| `oxlint.json` | sekali; lalu milik Anda | Aturan lint oxlint; alasannya ada di .claude/docs/lint-config.md |
-| `scripts/check/audit.ts` | selalu; sync menjaganya tetap terbaru | Security audit gate — wraps `bun audit --json`. |
-| `scripts/check/gates.list` | sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
-| `scripts/next/env.ts` | selalu; sync menjaganya tetap terbaru | Environment file bootstrap and preflight. |
-| `scripts/next/run.mjs` | selalu; sync menjaganya tetap terbaru | Menjalankan binary Next.js lokal, menambahkan --no-experimental-webstorage hanya pada versi Node yang punya flag itu |
-| `wrangler.example.jsonc` | jika `ci-pipeline=yes`; sekali; lalu milik Anda | Copy to wrangler.jsonc and fill in the three placeholders; ci-cd.yaml deploys with it. |
+| `doctor.config.json` | jika `profile=full`, `react-doctor=yes`; sekali; lalu milik Anda | Pengaturan React Doctor (dead code diserahkan ke knip) |
+| `knip.ts` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan dead code untuk knip |
+| `oxlint.json` | jika `profile=full`; sekali; lalu milik Anda | Aturan lint oxlint; alasannya ada di .claude/docs/lint-config.md |
+| `scripts/check/audit.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Security audit gate — wraps `bun audit --json`. |
+| `scripts/check/gates.list` | jika `profile=full`; sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
+| `scripts/next/env.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Environment file bootstrap and preflight. |
+| `scripts/next/run.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Menjalankan binary Next.js lokal, menambahkan --no-experimental-webstorage hanya pada versi Node yang punya flag itu |
+| `wrangler.example.jsonc` | jika `profile=full`, `ci-pipeline=yes`; sekali; lalu milik Anda | Copy to wrangler.jsonc and fill in the three placeholders; ci-cd.yaml deploys with it. |
 | `CLAUDE.md` | satu blok terkelola, ditambahkan di akhir | `## Agent config kit` |
 | `.gitignore` | satu blok terkelola (12 baris) | `.env`, `.env.local`, `.env.development`, `.env.production`, `.env.*.local`, `node_modules/`, `.next/`, `out/`, `*.tsbuildinfo`, `.wrangler/`, `app-source/`, `.generation-marker` |
 | `package.json` | hanya script yang belum ada: env:init, format, fl, fl:ci, type-check, check:dead-code | `scripts` |
@@ -1296,147 +1311,151 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 </details>
 
 <details>
-<summary><strong>agent-fe-nextjs</strong>: 142 berkas</summary>
+<summary><strong>agent-fe-nextjs</strong>: 146 berkas</summary>
 
 | Berkas | Kapan setup memasangnya | Isinya (judul berkasnya) |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | sekali; lalu milik Anda | Analytics — Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | sekali; lalu milik Anda | Serena — Shared Multi-Repo Workspace Scoping |
-| `.claude/agent-config.json` | jika `i18n=yes`; sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | sekali; lalu milik Anda | Anti-Patterns Index |
-| `.claude/anti-patterns/auth-cookie-cache-outlives-revocation.md` | selalu; sync menjaganya tetap terbaru | A revoked session keeps working until its cookie cache ages out |
-| `.claude/anti-patterns/better-auth-account-endpoints-are-gated.md` | selalu; sync menjaganya tetap terbaru | Better Auth's account endpoints are gated in ways the client does not show |
-| `.claude/anti-patterns/better-auth-passkey-quirks.md` | selalu; sync menjaganya tetap terbaru | Passkeys: a dismissed prompt is an error, and user verification is not enforced |
-| `.claude/anti-patterns/bodiless-request-is-an-empty-stream.md` | selalu; sync menjaganya tetap terbaru | A bodiless request arrives as an empty stream, not `null` |
-| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | selalu; sync menjaganya tetap terbaru | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;` — build **and** test |
-| `.claude/anti-patterns/coverage-allowlist-hides-files.md` | selalu; sync menjaganya tetap terbaru | A named-file coverage allowlist cannot report what is missing from it |
-| `.claude/anti-patterns/cropper-letterboxes-and-caps-the-crop-area.md` | selalu; sync menjaganya tetap terbaru | An image cropper's crop circle will not sit flush with its stage |
-| `.claude/anti-patterns/deploy-platform-env-is-encrypted-at-rest.md` | selalu; sync menjaganya tetap terbaru | A deploy platform that stores app env encrypted: never write it with SQL |
-| `.claude/anti-patterns/dialog-inline-maxwidth-drops-ua-gutter.md` | selalu; sync menjaganya tetap terbaru | An inline `maxWidth` on `&lt;dialog&gt;` removes the browser's edge gutter |
-| `.claude/anti-patterns/fixed-popover-in-contained-ancestor-lands-offset.md` | selalu; sync menjaganya tetap terbaru | A `position: fixed` pop-up inside a contained or transformed ancestor lands offset |
-| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | selalu; sync menjaganya tetap terbaru | `git apply --check` passes, then the patch deletes the files |
-| `.claude/anti-patterns/i18n-template-key-blinds-namespace.md` | selalu; sync menjaganya tetap terbaru | One template key blinds the unused-key check for a whole namespace |
-| `.claude/anti-patterns/jsdom-min-in-inline-style-breaks-getbyrole.md` | selalu; sync menjaganya tetap terbaru | jsdom throws on `min()` in an inline style, and every `getByRole` in that tree fails |
-| `.claude/anti-patterns/lightningcss-keeps-only-the-prefixed-backdrop-filter.md` | selalu; sync menjaganya tetap terbaru | Writing both `backdrop-filter` forms can leave only the `-webkit-` one |
-| `.claude/anti-patterns/live-session-flip-skips-flow-steps.md` | selalu; sync menjaganya tetap terbaru | A live session refetch skips the auth flow's own steps |
-| `.claude/anti-patterns/max-lines-skips-blanks-and-comments.md` | selalu; sync menjaganya tetap terbaru | `wc -l` disagrees with the `max-lines` gate, and only the gate decides |
-| `.claude/anti-patterns/nextjs-page-level-shell-loading-flashes-chrome.md` | selalu; sync menjaganya tetap terbaru | A shell rendered by `page.tsx` turns every `loading.tsx` into a chrome flash |
-| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | selalu; sync menjaganya tetap terbaru | Node.js 25 — Broken localStorage breaks Next.js SSR |
-| `.claude/anti-patterns/openapi-change-needs-every-consumer-regenerated.md` | selalu; sync menjaganya tetap terbaru | A spec change breaks the consumer you are not looking at |
-| `.claude/anti-patterns/oxfmt-rewrites-generated-files.md` | selalu; sync menjaganya tetap terbaru | oxfmt rewrites generated files unless they are ignored |
-| `.claude/anti-patterns/parity-guard-compares-a-proxy.md` | selalu; sync menjaganya tetap terbaru | A parity guard that compares a proxy sees nothing |
-| `.claude/anti-patterns/promise-finally-rethrows.md` | selalu; sync menjaganya tetap terbaru | `void promise.finally(fn)` does not swallow the rejection |
-| `.claude/anti-patterns/react-compiler-memoises-tanstack-table.md` | selalu; sync menjaganya tetap terbaru | React Compiler reuses a TanStack Table subtree forever |
-| `.claude/anti-patterns/shared-git-index-across-sessions.md` | selalu; sync menjaganya tetap terbaru | One checkout, several sessions, one `.git/index` |
-| `.claude/anti-patterns/skeleton-height-drifts-from-real-row.md` | selalu; sync menjaganya tetap terbaru | A skeleton's height drifts from the component it replaces |
-| `.claude/anti-patterns/smooth-scroll-races-layout-shift.md` | selalu; sync menjaganya tetap terbaru | A smooth scroll started before a layout-shifting state change gets visually undone |
-| `.claude/anti-patterns/tailwind-raw-var-without-theme-mirror.md` | selalu; sync menjaganya tetap terbaru | A Tailwind v4 colour class can name a token that has no `@theme` mirror |
-| `.claude/anti-patterns/tolocalestring-ignores-app-locale.md` | selalu; sync menjaganya tetap terbaru | `toLocaleString()` follows the runtime locale, not the app's |
-| `.claude/anti-patterns/unlayered-css-beats-tailwind-layers.md` | selalu; sync menjaganya tetap terbaru | One unlayered rule beats every Tailwind utility |
-| `.claude/anti-patterns/unmapped-error-code-makes-the-ui-lie.md` | selalu; sync menjaganya tetap terbaru | An unmapped error code makes the UI lie about which layer failed |
-| `.claude/anti-patterns/unreachable-guard-vs-100-percent-branches.md` | selalu; sync menjaganya tetap terbaru | A guard nothing can reach, against a 100% branch threshold |
-| `.claude/anti-patterns/usemutation-result-defeats-memo.md` | selalu; sync menjaganya tetap terbaru | The `useMutation` result object defeats a measured `memo()` |
-| `.claude/anti-patterns/v8-negative-branch-counts.md` | selalu; sync menjaganya tetap terbaru | v8 coverage reports a negative branch count for an `if` whose body exits |
-| `.claude/anti-patterns/vitest-hook-return-value-is-a-teardown.md` | selalu; sync menjaganya tetap terbaru | A concise `beforeEach` arrow turns your mock into a teardown |
-| `.claude/docs/code-review-checklist.md` | selalu; sync menjaganya tetap terbaru | Code Review Checklist |
-| `.claude/docs/lint-config.md` | selalu; sync menjaganya tetap terbaru | Why the lint and format configs say what they say |
-| `.claude/docs/pre-promote-audit.md` | sekali; lalu milik Anda | Pre-Promote Quality Audit |
-| `.claude/docs/standards/dialog-content.md` | jika `dialogs=yes`; sync menjaganya tetap terbaru | DESC — Dialog Description Standard |
-| `.claude/docs/standards/file-organization.md` | selalu; sync menjaganya tetap terbaru | ORG — File Organization Standard |
-| `.claude/docs/standards/responsive.md` | jika `responsive=yes`; sync menjaganya tetap terbaru | RESP — Responsive Layout Standard |
-| `.claude/docs/standards/skeletons.md` | jika `skeletons=yes`; sync menjaganya tetap terbaru | SKEL — Loading Skeleton Standard |
-| `.claude/rules/common/error-codes.md` | selalu; sync menjaganya tetap terbaru | Error codes |
-| `.claude/rules/common/payload-contract.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
-| `.claude/rules/typescript/conventions.md` | selalu; sync menjaganya tetap terbaru | TypeScript Conventions |
-| `.claude/rules/typescript/coverage.md` | selalu; sync menjaganya tetap terbaru | COVER — Test Coverage (TypeScript) |
-| `.claude/rules/web/data-fetching.md` | selalu; sync menjaganya tetap terbaru | FETCH — No Request Waterfalls |
-| `.claude/rules/web/dialog-content.md` | jika `dialogs=yes`; sync menjaganya tetap terbaru | DESC — Dialog Description Standard |
-| `.claude/rules/web/file-organization.md` | selalu; sync menjaganya tetap terbaru | ORG — File Organization |
-| `.claude/rules/web/responsive.md` | jika `responsive=yes`; sync menjaganya tetap terbaru | RESP — Responsive Layout Standard |
-| `.claude/rules/web/security.md` | selalu; sync menjaganya tetap terbaru | Frontend Security |
-| `.claude/rules/web/separation-of-concerns.md` | selalu; sync menjaganya tetap terbaru | SOC — Separation of Concerns |
-| `.claude/rules/web/skeletons.md` | jika `skeletons=yes`; sync menjaganya tetap terbaru | SKEL — Loading Skeleton Standard |
-| `.claude/rules/web/testing.md` | selalu; sync menjaganya tetap terbaru | Frontend Testing |
-| `.claude/rules/web/ui-conventions.md` | selalu; sync menjaganya tetap terbaru | UI — Conventions |
-| `.claude/serena-errors.md` | sekali; lalu milik Anda | Serena Error Log |
+| `.claude/ANALYTICS.example.md` | jika `profile=full`; sekali; lalu milik Anda | Analytics — Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | jika `profile=full`; sekali; lalu milik Anda | Serena — Shared Multi-Repo Workspace Scoping |
+| `.claude/agent-config.json` | jika `profile=full`, `i18n=yes`; sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | jika `profile=full`; sekali; lalu milik Anda | Anti-Patterns Index |
+| `.claude/anti-patterns/auth-cookie-cache-outlives-revocation.md` | jika `profile=full`; sync menjaganya tetap terbaru | A revoked session keeps working until its cookie cache ages out |
+| `.claude/anti-patterns/better-auth-account-endpoints-are-gated.md` | jika `profile=full`; sync menjaganya tetap terbaru | Better Auth's account endpoints are gated in ways the client does not show |
+| `.claude/anti-patterns/better-auth-passkey-quirks.md` | jika `profile=full`; sync menjaganya tetap terbaru | Passkeys: a dismissed prompt is an error, and user verification is not enforced |
+| `.claude/anti-patterns/bodiless-request-is-an-empty-stream.md` | jika `profile=full`; sync menjaganya tetap terbaru | A bodiless request arrives as an empty stream, not `null` |
+| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | jika `profile=full`; sync menjaganya tetap terbaru | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;` — build **and** test |
+| `.claude/anti-patterns/coverage-allowlist-hides-files.md` | jika `profile=full`; sync menjaganya tetap terbaru | A named-file coverage allowlist cannot report what is missing from it |
+| `.claude/anti-patterns/cropper-letterboxes-and-caps-the-crop-area.md` | jika `profile=full`; sync menjaganya tetap terbaru | An image cropper's crop circle will not sit flush with its stage |
+| `.claude/anti-patterns/deploy-platform-env-is-encrypted-at-rest.md` | jika `profile=full`; sync menjaganya tetap terbaru | A deploy platform that stores app env encrypted: never write it with SQL |
+| `.claude/anti-patterns/dialog-inline-maxwidth-drops-ua-gutter.md` | jika `profile=full`; sync menjaganya tetap terbaru | An inline `maxWidth` on `&lt;dialog&gt;` removes the browser's edge gutter |
+| `.claude/anti-patterns/fixed-popover-in-contained-ancestor-lands-offset.md` | jika `profile=full`; sync menjaganya tetap terbaru | A `position: fixed` pop-up inside a contained or transformed ancestor lands offset |
+| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | jika `profile=full`; sync menjaganya tetap terbaru | `git apply --check` passes, then the patch deletes the files |
+| `.claude/anti-patterns/i18n-template-key-blinds-namespace.md` | jika `profile=full`; sync menjaganya tetap terbaru | One template key blinds the unused-key check for a whole namespace |
+| `.claude/anti-patterns/jsdom-min-in-inline-style-breaks-getbyrole.md` | jika `profile=full`; sync menjaganya tetap terbaru | jsdom throws on `min()` in an inline style, and every `getByRole` in that tree fails |
+| `.claude/anti-patterns/lightningcss-keeps-only-the-prefixed-backdrop-filter.md` | jika `profile=full`; sync menjaganya tetap terbaru | Writing both `backdrop-filter` forms can leave only the `-webkit-` one |
+| `.claude/anti-patterns/live-session-flip-skips-flow-steps.md` | jika `profile=full`; sync menjaganya tetap terbaru | A live session refetch skips the auth flow's own steps |
+| `.claude/anti-patterns/max-lines-skips-blanks-and-comments.md` | jika `profile=full`; sync menjaganya tetap terbaru | `wc -l` disagrees with the `max-lines` gate, and only the gate decides |
+| `.claude/anti-patterns/nextjs-page-level-shell-loading-flashes-chrome.md` | jika `profile=full`; sync menjaganya tetap terbaru | A shell rendered by `page.tsx` turns every `loading.tsx` into a chrome flash |
+| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | jika `profile=full`; sync menjaganya tetap terbaru | Node.js 25 — Broken localStorage breaks Next.js SSR |
+| `.claude/anti-patterns/openapi-change-needs-every-consumer-regenerated.md` | jika `profile=full`; sync menjaganya tetap terbaru | A spec change breaks the consumer you are not looking at |
+| `.claude/anti-patterns/oxfmt-rewrites-generated-files.md` | jika `profile=full`; sync menjaganya tetap terbaru | oxfmt rewrites generated files unless they are ignored |
+| `.claude/anti-patterns/parity-guard-compares-a-proxy.md` | jika `profile=full`; sync menjaganya tetap terbaru | A parity guard that compares a proxy sees nothing |
+| `.claude/anti-patterns/promise-finally-rethrows.md` | jika `profile=full`; sync menjaganya tetap terbaru | `void promise.finally(fn)` does not swallow the rejection |
+| `.claude/anti-patterns/react-compiler-memoises-tanstack-table.md` | jika `profile=full`; sync menjaganya tetap terbaru | React Compiler reuses a TanStack Table subtree forever |
+| `.claude/anti-patterns/shared-git-index-across-sessions.md` | jika `profile=full`; sync menjaganya tetap terbaru | One checkout, several sessions, one `.git/index` |
+| `.claude/anti-patterns/skeleton-height-drifts-from-real-row.md` | jika `profile=full`; sync menjaganya tetap terbaru | A skeleton's height drifts from the component it replaces |
+| `.claude/anti-patterns/smooth-scroll-races-layout-shift.md` | jika `profile=full`; sync menjaganya tetap terbaru | A smooth scroll started before a layout-shifting state change gets visually undone |
+| `.claude/anti-patterns/tailwind-raw-var-without-theme-mirror.md` | jika `profile=full`; sync menjaganya tetap terbaru | A Tailwind v4 colour class can name a token that has no `@theme` mirror |
+| `.claude/anti-patterns/tolocalestring-ignores-app-locale.md` | jika `profile=full`; sync menjaganya tetap terbaru | `toLocaleString()` follows the runtime locale, not the app's |
+| `.claude/anti-patterns/unlayered-css-beats-tailwind-layers.md` | jika `profile=full`; sync menjaganya tetap terbaru | One unlayered rule beats every Tailwind utility |
+| `.claude/anti-patterns/unmapped-error-code-makes-the-ui-lie.md` | jika `profile=full`; sync menjaganya tetap terbaru | An unmapped error code makes the UI lie about which layer failed |
+| `.claude/anti-patterns/unreachable-guard-vs-100-percent-branches.md` | jika `profile=full`; sync menjaganya tetap terbaru | A guard nothing can reach, against a 100% branch threshold |
+| `.claude/anti-patterns/usemutation-result-defeats-memo.md` | jika `profile=full`; sync menjaganya tetap terbaru | The `useMutation` result object defeats a measured `memo()` |
+| `.claude/anti-patterns/v8-negative-branch-counts.md` | jika `profile=full`; sync menjaganya tetap terbaru | v8 coverage reports a negative branch count for an `if` whose body exits |
+| `.claude/anti-patterns/vitest-hook-return-value-is-a-teardown.md` | jika `profile=full`; sync menjaganya tetap terbaru | A concise `beforeEach` arrow turns your mock into a teardown |
+| `.claude/docs/code-review-checklist.md` | jika `profile=full`; sync menjaganya tetap terbaru | Code Review Checklist |
+| `.claude/docs/lint-config.md` | jika `profile=full`; sync menjaganya tetap terbaru | Why the lint and format configs say what they say |
+| `.claude/docs/pre-promote-audit.md` | jika `profile=full`; sekali; lalu milik Anda | Pre-Promote Quality Audit |
+| `.claude/docs/standards/dialog-content.md` | jika `profile=full`, `dialogs=yes`; sync menjaganya tetap terbaru | DESC — Dialog Description Standard |
+| `.claude/docs/standards/file-organization.md` | jika `profile=full`; sync menjaganya tetap terbaru | ORG — File Organization Standard |
+| `.claude/docs/standards/responsive.md` | jika `profile=full`, `responsive=yes`; sync menjaganya tetap terbaru | RESP — Responsive Layout Standard |
+| `.claude/docs/standards/skeletons.md` | jika `profile=full`, `skeletons=yes`; sync menjaganya tetap terbaru | SKEL — Loading Skeleton Standard |
+| `.claude/rules/common/error-codes.md` | jika `profile=full`; sync menjaganya tetap terbaru | Error codes |
+| `.claude/rules/common/payload-contract.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
+| `.claude/rules/typescript/conventions.md` | jika `profile=full`; sync menjaganya tetap terbaru | TypeScript Conventions |
+| `.claude/rules/typescript/coverage.md` | jika `profile=full`; sync menjaganya tetap terbaru | COVER — Test Coverage (TypeScript) |
+| `.claude/rules/web/data-fetching.md` | jika `profile=full`; sync menjaganya tetap terbaru | FETCH — No Request Waterfalls |
+| `.claude/rules/web/dialog-content.md` | jika `profile=full`, `dialogs=yes`; sync menjaganya tetap terbaru | DESC — Dialog Description Standard |
+| `.claude/rules/web/file-organization.md` | jika `profile=full`; sync menjaganya tetap terbaru | ORG — File Organization |
+| `.claude/rules/web/responsive.md` | jika `profile=full`, `responsive=yes`; sync menjaganya tetap terbaru | RESP — Responsive Layout Standard |
+| `.claude/rules/web/security.md` | jika `profile=full`; sync menjaganya tetap terbaru | Frontend Security |
+| `.claude/rules/web/separation-of-concerns.md` | jika `profile=full`; sync menjaganya tetap terbaru | SOC — Separation of Concerns |
+| `.claude/rules/web/skeletons.md` | jika `profile=full`, `skeletons=yes`; sync menjaganya tetap terbaru | SKEL — Loading Skeleton Standard |
+| `.claude/rules/web/state-views.md` | jika `profile=full`, `state-views=yes`; sync menjaganya tetap terbaru | STATE — Empty and Error State Standard |
+| `.claude/rules/web/testing.md` | jika `profile=full`; sync menjaganya tetap terbaru | Frontend Testing |
+| `.claude/rules/web/ui-conventions.md` | jika `profile=full`; sync menjaganya tetap terbaru | UI — Conventions |
+| `.claude/serena-errors.md` | jika `profile=full`; sekali; lalu milik Anda | Serena Error Log |
 | `.claude/settings.json` | digabung ke milik Anda (hanya menambah; nilai Anda yang menang) | Izin (allow, ask, deny) dan, dari agent-core, sandbox Bash |
-| `.dockerignore` | sekali; lalu milik Anda | The build context holds only what the image builds from. |
-| `.env.development.example` | sekali; lalu milik Anda | Development environment template. |
-| `.env.production.example` | sekali; lalu milik Anda | Production environment template. |
-| `.github/CODEOWNERS` | sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
-| `.github/scripts/check-comment-blocks.sh` | selalu; sync menjaganya tetap terbaru | Caps consecutive comment runs under .github/ at 2 lines; shebangs are exempt. |
-| `.github/scripts/check-comment-style.ts` | selalu; sync menjaganya tetap terbaru | Comment standard: `//` is reserved for directives (ts-expect-error, oxlint-disable, |
-| `.github/workflows/deepseek-review.yml` | jika `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-fe-nextjs:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yaml` | selalu; sync menjaganya tetap terbaru | The pull-request quality gate for this Next.js app, installed by /agent-fe-nextjs:setup. |
-| `.github/workflows/react-doctor.yml` | jika `react-doctor-ci=yes`; sync menjaganya tetap terbaru | React Doctor: security, performance, correctness, accessibility, and architecture checks for React. |
-| `.husky/pre-commit` | selalu; sync menjaganya tetap terbaru | Menjalankan gate pada file yang di-stage sebelum setiap commit |
-| `.oxfmtrc.json` | sekali; lalu milik Anda | Pengaturan formatter oxfmt |
-| `.oxlintignore` | sekali; lalu milik Anda | Path yang dilewati linter |
-| `AGENTS.md` | sekali, jika belum ada; lalu milik Anda | AGENTS.md — &lt;Project Name&gt; |
+| `.dockerignore` | jika `profile=full`; sekali; lalu milik Anda | The build context holds only what the image builds from. |
+| `.env.development.example` | jika `profile=full`; sekali; lalu milik Anda | Development environment template. |
+| `.env.production.example` | jika `profile=full`; sekali; lalu milik Anda | Production environment template. |
+| `.github/CODEOWNERS` | jika `profile=full`; sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `profile=full`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `profile=full`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
+| `.github/scripts/check-comment-blocks.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Caps consecutive comment runs under .github/ at 2 lines; shebangs are exempt. |
+| `.github/scripts/check-comment-style.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Comment standard: `//` is reserved for directives (ts-expect-error, oxlint-disable, |
+| `.github/workflows/deepseek-review.yml` | jika `profile=full`, `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-fe-nextjs:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yaml` | jika `profile=full`; sync menjaganya tetap terbaru | The pull-request quality gate for this Next.js app, installed by /agent-fe-nextjs:setup. |
+| `.github/workflows/react-doctor.yml` | jika `profile=full`, `react-doctor-ci=yes`; sync menjaganya tetap terbaru | React Doctor: security, performance, correctness, accessibility, and architecture checks for React. |
+| `.husky/pre-commit` | jika `profile=full`; sync menjaganya tetap terbaru | Menjalankan gate pada file yang di-stage sebelum setiap commit |
+| `.oxfmtrc.json` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan formatter oxfmt |
+| `.oxlintignore` | jika `profile=full`; sekali; lalu milik Anda | Path yang dilewati linter |
+| `AGENTS.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | AGENTS.md — &lt;Project Name&gt; |
 | `CLAUDE.md` | starter-nya, jika repo belum punya CLAUDE.md | &lt;Project Name&gt; FE — Claude Code Config |
-| `DESIGN.example.md` | jika `design-docs=yes`; sekali; lalu milik Anda | Design System: &lt;Project Name&gt; |
-| `PRODUCT.example.md` | jika `design-docs=yes`; sekali; lalu milik Anda | Product |
-| `SSOT.md` | sekali, jika belum ada; lalu milik Anda | SSOT.md — `&lt;Project Name&gt;` FE |
-| `doctor.config.json` | sekali; lalu milik Anda | Pengaturan React Doctor (dead code diserahkan ke knip) |
-| `knip.ts` | sekali; lalu milik Anda | Pengaturan dead code untuk knip |
-| `oxlint.json` | sekali; lalu milik Anda | Aturan lint oxlint; alasannya ada di .claude/docs/lint-config.md |
-| `payload.config.json` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
-| `scripts/check/audit.ts` | selalu; sync menjaganya tetap terbaru | Security audit gate — wraps `bun audit --json`. |
-| `scripts/check/coverage-policy.mjs` | selalu; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/crypto-interop.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Proves this repo's payload cipher still speaks the shared wire format (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
-| `scripts/check/dialog-desc.ts` | jika `dialogs=yes`; sync menjaganya tetap terbaru | DESC — dialog description standard. |
-| `scripts/check/dockerfile.ts` | selalu; sync menjaganya tetap terbaru | The production image builds what the quality gate validated. |
-| `scripts/check/endpoints.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | The static half of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `scripts/check/error-catch.ts` | selalu; sync menjaganya tetap terbaru | No failure is swallowed without saying so (.claude/rules/common/error-codes.md). |
-| `scripts/check/error-codes.ts` | selalu; sync menjaganya tetap terbaru | Every error code the API can send has a message here (.claude/rules/common/error-codes.md). |
-| `scripts/check/gates.list` | sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
-| `scripts/check/hooks.ts` | selalu; sync menjaganya tetap terbaru | HOOK — hook folder placement (AGENTS.md Rule 30). |
-| `scripts/check/i18n-casing.ts` | jika `i18n=yes`; sync menjaganya tetap terbaru | Title Case check for the words a button shows, in every locale (.claude/rules/web/ui-conventions.md § Copy). |
-| `scripts/check/i18n.ts` | jika `i18n=yes`; sync menjaganya tetap terbaru | Checks for: 1. |
-| `scripts/check/no-reexport.ts` | selalu; sync menjaganya tetap terbaru | Refuses re-exports: a module may export only what it declares (AGENTS.md Rule 34). |
-| `scripts/check/payload-vectors.json` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
-| `scripts/check/responsive.ts` | jika `responsive=yes`; sync menjaganya tetap terbaru | RESP — responsive layout. |
-| `scripts/check/skeleton-pairs.ts` | jika `skeletons=yes`; sync menjaganya tetap terbaru | Every loading skeleton a screen renders is measured against that screen, or named as not yet. |
-| `scripts/check/skeleton-switch.sh` | jika `skeletons=yes`; sync menjaganya tetap terbaru | IS_SKELETON_SHOWN and its twin IS_LOADER_SHOWN hold wired screens on their loading state, for comparing a placeholder with the real layout; IS_ERROR_SHOWN holds wired lists on their error state. |
-| `scripts/check/soc.allow.json` | sekali; lalu milik Anda | Pengecualian yang sudah di-review untuk pemeriksa separation of concerns |
-| `scripts/check/soc.ts` | selalu; sync menjaganya tetap terbaru | SOC — refuses logic in the presentation layer (AGENTS.md Rule 32). |
-| `scripts/check/tailwind-classes.ts` | selalu; sync menjaganya tetap terbaru | Refuses a Tailwind class that is not in its canonical form (AGENTS.md Rule 33). |
-| `scripts/generate/endpoints.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Writes the generated half of the endpoint registry from the OpenAPI spec and the exemptions in payload.config.json (.claude/PAYLOAD-CONTRACT.md § Registry). |
-| `scripts/lib/openapi-endpoints.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | The payload contract's configuration, and the endpoint registry an OpenAPI document implies. |
-| `scripts/lib/payload-agreement.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | The key-agreement half of the shared payload vectors, which scripts/check/crypto-interop.ts runs beside the AES vectors (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
-| `scripts/lib/source-scan.ts` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Reading a source tree the way the payload checks need it: every TypeScript file, with comments and API prose blanked so a sentence that names a route is never read as code, and JSON compared by meaning rather than by formatting. |
-| `scripts/lib/stylesheets.ts` | jika `responsive=yes`; sync menjaganya tetap terbaru | Loading the stylesheets `scripts/check/responsive.ts` validates. |
-| `scripts/measure/waterfall.ts` | selalu; sync menjaganya tetap terbaru | `bun run measure:waterfall --path '/en/projects/42'`: one fresh load of a URL, with every API request and image it made, when each started and when it ended. |
-| `scripts/next/env.ts` | selalu; sync menjaganya tetap terbaru | Environment file bootstrap and preflight. |
-| `src/lib/api/endpoints/endpoints.generated.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Generated from `openapi.json` by `scripts/generate/endpoints.ts`. |
-| `src/lib/api/endpoints/endpoints.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Every route this app calls, and what happens to its payload (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/aes-gcm.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM through WebCrypto. |
-| `src/lib/payload/base64url.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Bytes on the wire: base64url and UTF-8, the same way in the browser, on Node and on Bun. |
-| `src/lib/payload/bridge.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The frontend server's crypto boundary, where the browser hop meets the backend hop. |
-| `src/lib/payload/client.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The browser's half of the payload contract: one agreed key per tab, and the sealing and opening the API client's transport calls around each request (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/codec.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | A JSON body into an envelope and back: the one place that decides the order of operations. |
-| `src/lib/payload/ecdh.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Key agreement for the browser hop, where there is no secret the browser could hold. |
-| `src/lib/payload/envelope.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The wire format: what an envelope is, and what its ciphertext is bound to. |
-| `src/lib/payload/errors.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The closed set of ways an envelope can fail to become a payload. |
-| `src/lib/payload/key-ring.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared keys for server-to-server hops, which never reach a browser. |
-| `src/lib/payload/mode.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The switch: whether this service enforces the payload contract. |
-| `src/lib/payload/policy.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The endpoint registry's types, and the one place that decides what a policy seals. |
-| `src/testing/lib/api/endpoints/endpoints.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the endpoint registry: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/aes-gcm.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the AES-256-GCM layer: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/base64url.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for base64url and UTF-8 helpers: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/bridge.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the frontend server bridge between hops: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/client.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the browser transport calls: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/codec.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for sealing and opening JSON envelopes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/ecdh.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for browser key agreement: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/envelope.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the envelope shape, freshness and AAD builders: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/errors.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the payload error codes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/key-ring.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for pre-shared key rings: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/mode.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the strict/off switch: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/policy.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for policies and the endpoint matcher: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/vectors.test.ts` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for this copy against the shared test vectors: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `DESIGN.example.md` | jika `profile=full`, `design-docs=yes`; sekali; lalu milik Anda | Design System: &lt;Project Name&gt; |
+| `PRODUCT.example.md` | jika `profile=full`, `design-docs=yes`; sekali; lalu milik Anda | Product |
+| `SSOT.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | SSOT.md — `&lt;Project Name&gt;` FE |
+| `doctor.config.json` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan React Doctor (dead code diserahkan ke knip) |
+| `knip.ts` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan dead code untuk knip |
+| `oxlint.json` | jika `profile=full`; sekali; lalu milik Anda | Aturan lint oxlint; alasannya ada di .claude/docs/lint-config.md |
+| `payload.config.json` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
+| `scripts/check/audit.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Security audit gate — wraps `bun audit --json`. |
+| `scripts/check/coverage-policy.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/crypto-interop.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Proves this repo's payload cipher still speaks the shared wire format (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
+| `scripts/check/dialog-desc.ts` | jika `profile=full`, `dialogs=yes`; sync menjaganya tetap terbaru | DESC — dialog description standard. |
+| `scripts/check/dockerfile.ts` | jika `profile=full`; sync menjaganya tetap terbaru | The production image builds what the quality gate validated. |
+| `scripts/check/endpoints.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | The static half of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `scripts/check/error-catch.ts` | jika `profile=full`; sync menjaganya tetap terbaru | No failure is swallowed without saying so (.claude/rules/common/error-codes.md). |
+| `scripts/check/error-codes.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Every error code the API can send has a message here (.claude/rules/common/error-codes.md). |
+| `scripts/check/gates.list` | jika `profile=full`; sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
+| `scripts/check/hooks.ts` | jika `profile=full`; sync menjaganya tetap terbaru | HOOK — hook folder placement (AGENTS.md Rule 30). |
+| `scripts/check/i18n-casing.ts` | jika `profile=full`, `i18n=yes`; sync menjaganya tetap terbaru | Title Case check for the words a button shows, in every locale (.claude/rules/web/ui-conventions.md § Copy). |
+| `scripts/check/i18n.ts` | jika `profile=full`, `i18n=yes`; sync menjaganya tetap terbaru | Checks for: 1. |
+| `scripts/check/no-reexport.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Refuses re-exports: a module may export only what it declares (AGENTS.md Rule 34). |
+| `scripts/check/payload-vectors.json` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
+| `scripts/check/responsive.ts` | jika `profile=full`, `responsive=yes`; sync menjaganya tetap terbaru | RESP — responsive layout. |
+| `scripts/check/skeleton-pairs.ts` | jika `profile=full`, `skeletons=yes`; sync menjaganya tetap terbaru | Every loading skeleton a screen renders is measured against that screen, or named as not yet. |
+| `scripts/check/skeleton-switch.sh` | jika `profile=full`, `skeletons=yes`; sync menjaganya tetap terbaru | IS_SKELETON_SHOWN and its twin IS_LOADER_SHOWN hold wired screens on their loading state, for comparing a placeholder with the real layout; IS_ERROR_SHOWN holds wired lists on their error state. |
+| `scripts/check/soc.allow.json` | jika `profile=full`; sekali; lalu milik Anda | Pengecualian yang sudah di-review untuk pemeriksa separation of concerns |
+| `scripts/check/soc.ts` | jika `profile=full`; sync menjaganya tetap terbaru | SOC — refuses logic in the presentation layer (AGENTS.md Rule 32). |
+| `scripts/check/tailwind-classes.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Refuses a Tailwind class that is not in its canonical form (AGENTS.md Rule 33). |
+| `scripts/generate/endpoints.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Writes the generated half of the endpoint registry from the OpenAPI spec and the exemptions in payload.config.json (.claude/PAYLOAD-CONTRACT.md § Registry). |
+| `scripts/lib/openapi-endpoints.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | The payload contract's configuration, and the endpoint registry an OpenAPI document implies. |
+| `scripts/lib/payload-agreement.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | The key-agreement half of the shared payload vectors, which scripts/check/crypto-interop.ts runs beside the AES vectors (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
+| `scripts/lib/source-scan.ts` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Reading a source tree the way the payload checks need it: every TypeScript file, with comments and API prose blanked so a sentence that names a route is never read as code, and JSON compared by meaning rather than by formatting. |
+| `scripts/lib/stylesheets.ts` | jika `profile=full`, `responsive=yes`; sync menjaganya tetap terbaru | Loading the stylesheets `scripts/check/responsive.ts` validates. |
+| `scripts/measure/waterfall.ts` | jika `profile=full`; sync menjaganya tetap terbaru | `bun run measure:waterfall --path '/en/projects/42'`: one fresh load of a URL, with every API request and image it made, when each started and when it ended. |
+| `scripts/next/env.ts` | jika `profile=full`; sync menjaganya tetap terbaru | Environment file bootstrap and preflight. |
+| `src/components/ui/state-art.tsx` | jika `profile=full`, `state-views=yes`; sekali; lalu milik Anda | Tiga gambar garis awal untuk blok state: belum ada data, tanpa hasil, permintaan gagal |
+| `src/components/ui/state-view.tsx` | jika `profile=full`, `state-views=yes`; sekali; lalu milik Anda | Blok yang ditampilkan halaman kosong, tanpa hasil, atau gagal: gambar, judul, langkah berikutnya, dan jalan keluar |
+| `src/lib/api/endpoints/endpoints.generated.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Generated from `openapi.json` by `scripts/generate/endpoints.ts`. |
+| `src/lib/api/endpoints/endpoints.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Every route this app calls, and what happens to its payload (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/aes-gcm.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM through WebCrypto. |
+| `src/lib/payload/base64url.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Bytes on the wire: base64url and UTF-8, the same way in the browser, on Node and on Bun. |
+| `src/lib/payload/bridge.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The frontend server's crypto boundary, where the browser hop meets the backend hop. |
+| `src/lib/payload/client.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The browser's half of the payload contract: one agreed key per tab, and the sealing and opening the API client's transport calls around each request (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/codec.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | A JSON body into an envelope and back: the one place that decides the order of operations. |
+| `src/lib/payload/ecdh.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Key agreement for the browser hop, where there is no secret the browser could hold. |
+| `src/lib/payload/envelope.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The wire format: what an envelope is, and what its ciphertext is bound to. |
+| `src/lib/payload/errors.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The closed set of ways an envelope can fail to become a payload. |
+| `src/lib/payload/key-ring.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Pre-shared keys for server-to-server hops, which never reach a browser. |
+| `src/lib/payload/mode.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The switch: whether this service enforces the payload contract. |
+| `src/lib/payload/policy.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The endpoint registry's types, and the one place that decides what a policy seals. |
+| `src/testing/components/ui/state-view.test.tsx` | jika `profile=full`, `state-views=yes`; sekali; lalu milik Anda | Unit tests for the state block: how each kind is announced, and what it draws and leaves out. |
+| `src/testing/lib/api/endpoints/endpoints.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the endpoint registry: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/aes-gcm.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the AES-256-GCM layer: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/base64url.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for base64url and UTF-8 helpers: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/bridge.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the frontend server bridge between hops: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/client.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the browser transport calls: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/codec.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for sealing and opening JSON envelopes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/ecdh.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for browser key agreement: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/envelope.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the envelope shape, freshness and AAD builders: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/errors.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the payload error codes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/key-ring.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for pre-shared key rings: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/mode.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for the strict/off switch: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/policy.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for policies and the endpoint matcher: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/vectors.test.ts` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Unit tests for this copy against the shared test vectors: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
 | `CLAUDE.md` | satu blok terkelola, ditambahkan di akhir | `## Agent config kit` |
 | `.gitignore` | satu blok terkelola (13 baris) | `*.tsbuildinfo`, `.env`, `.env.*.local`, `.env.development`, `.env.local`, `.env.production`, `.env.test`, `.envrc`, `.next/`, `.serena/`, `coverage/`, `next-env.d.ts`, `node_modules/` |
 | `package.json` | hanya script yang belum ada: format, format:check, lint, fl, fl:ci, type-check, test, test:coverage, env:init, env:check, check:dead-code, check:hooks, check:reexport, check:soc, check:tailwind, check:error-codes, check:error-catch, check:i18n, check:dialog-desc, check:responsive, check:skeleton-switch, measure:waterfall, check:skeleton-pairs, check:dockerfile, check:endpoints, check:crypto-interop, generate:endpoints | `scripts` |
@@ -1450,65 +1469,65 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 
 | Berkas | Kapan setup memasangnya | Isinya (judul berkasnya) |
 | --- | --- | --- |
-| `.claude/agent-config.json` | jika `i18n=yes`; sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | sekali; lalu milik Anda | Anti-Patterns Index |
-| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | selalu; sync menjaganya tetap terbaru | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;` — build **and** test |
-| `.claude/anti-patterns/export-keeps-building-without-headers-proxy-or-post.md` | selalu; sync menjaganya tetap terbaru | A static export builds green without its headers, proxy or form endpoint |
-| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | selalu; sync menjaganya tetap terbaru | `git apply --check` passes, then the patch deletes the files |
-| `.claude/anti-patterns/hash-csp-goes-stale-on-every-build.md` | selalu; sync menjaganya tetap terbaru | A hash-based CSP pasted once breaks the next build |
-| `.claude/anti-patterns/in-memory-rate-limit-on-serverless.md` | selalu; sync menjaganya tetap terbaru | A rate limit kept in memory does not limit a serverless endpoint |
-| `.claude/anti-patterns/lightningcss-keeps-only-the-prefixed-backdrop-filter.md` | selalu; sync menjaganya tetap terbaru | Writing both `backdrop-filter` forms can leave only the `-webkit-` one |
-| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | selalu; sync menjaganya tetap terbaru | Node.js 25 — Broken localStorage breaks Next.js SSR |
-| `.claude/anti-patterns/opengraph-image-has-no-extension-in-export.md` | selalu; sync menjaganya tetap terbaru | A generated share image lands in `out/` without a file extension |
-| `.claude/anti-patterns/page-opengraph-drops-the-site-share-image.md` | selalu; sync menjaganya tetap terbaru | A page's own `openGraph` drops the site's share image |
-| `.claude/anti-patterns/shared-git-index-across-sessions.md` | selalu; sync menjaganya tetap terbaru | One checkout, several sessions, one `.git/index` |
-| `.claude/anti-patterns/smooth-scroll-races-layout-shift.md` | selalu; sync menjaganya tetap terbaru | A smooth scroll started before a layout-shifting state change gets visually undone |
-| `.claude/anti-patterns/unlayered-css-beats-tailwind-layers.md` | selalu; sync menjaganya tetap terbaru | One unlayered rule beats every Tailwind utility |
-| `.claude/docs/lint-config.md` | selalu; sync menjaganya tetap terbaru | Why the lint and format configs say what they say |
-| `.claude/rules/typescript/conventions.md` | selalu; sync menjaganya tetap terbaru | TypeScript conventions for a static site |
-| `.claude/rules/web/analytics-consent.md` | selalu; sync menjaganya tetap terbaru | Analytics and consent |
-| `.claude/rules/web/design-quality.md` | selalu; sync menjaganya tetap terbaru | Design quality for a marketing site |
-| `.claude/rules/web/forms-on-static-hosting.md` | selalu; sync menjaganya tetap terbaru | Forms on a static site |
-| `.claude/rules/web/heavy-hero.md` | selalu; sync menjaganya tetap terbaru | A heavy hero without a slow page |
-| `.claude/rules/web/i18n.md` | jika `i18n=yes`; sync menjaganya tetap terbaru | Languages on a static site (next-intl) |
-| `.claude/rules/web/no-app-machinery.md` | selalu; sync menjaganya tetap terbaru | No app machinery on a static site |
-| `.claude/rules/web/performance.md` | selalu; sync menjaganya tetap terbaru | Performance: Core Web Vitals and budgets |
-| `.claude/rules/web/responsive.md` | selalu; sync menjaganya tetap terbaru | Responsive layout |
-| `.claude/rules/web/security.md` | selalu; sync menjaganya tetap terbaru | Security for a static site |
-| `.claude/rules/web/seo.md` | selalu; sync menjaganya tetap terbaru | Search and sharing metadata |
-| `.claude/rules/web/static-export.md` | selalu; sync menjaganya tetap terbaru | Keep the site static |
+| `.claude/agent-config.json` | jika `profile=full`, `i18n=yes`; sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | jika `profile=full`; sekali; lalu milik Anda | Anti-Patterns Index |
+| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | jika `profile=full`; sync menjaganya tetap terbaru | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;` — build **and** test |
+| `.claude/anti-patterns/export-keeps-building-without-headers-proxy-or-post.md` | jika `profile=full`; sync menjaganya tetap terbaru | A static export builds green without its headers, proxy or form endpoint |
+| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | jika `profile=full`; sync menjaganya tetap terbaru | `git apply --check` passes, then the patch deletes the files |
+| `.claude/anti-patterns/hash-csp-goes-stale-on-every-build.md` | jika `profile=full`; sync menjaganya tetap terbaru | A hash-based CSP pasted once breaks the next build |
+| `.claude/anti-patterns/in-memory-rate-limit-on-serverless.md` | jika `profile=full`; sync menjaganya tetap terbaru | A rate limit kept in memory does not limit a serverless endpoint |
+| `.claude/anti-patterns/lightningcss-keeps-only-the-prefixed-backdrop-filter.md` | jika `profile=full`; sync menjaganya tetap terbaru | Writing both `backdrop-filter` forms can leave only the `-webkit-` one |
+| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | jika `profile=full`; sync menjaganya tetap terbaru | Node.js 25 — Broken localStorage breaks Next.js SSR |
+| `.claude/anti-patterns/opengraph-image-has-no-extension-in-export.md` | jika `profile=full`; sync menjaganya tetap terbaru | A generated share image lands in `out/` without a file extension |
+| `.claude/anti-patterns/page-opengraph-drops-the-site-share-image.md` | jika `profile=full`; sync menjaganya tetap terbaru | A page's own `openGraph` drops the site's share image |
+| `.claude/anti-patterns/shared-git-index-across-sessions.md` | jika `profile=full`; sync menjaganya tetap terbaru | One checkout, several sessions, one `.git/index` |
+| `.claude/anti-patterns/smooth-scroll-races-layout-shift.md` | jika `profile=full`; sync menjaganya tetap terbaru | A smooth scroll started before a layout-shifting state change gets visually undone |
+| `.claude/anti-patterns/unlayered-css-beats-tailwind-layers.md` | jika `profile=full`; sync menjaganya tetap terbaru | One unlayered rule beats every Tailwind utility |
+| `.claude/docs/lint-config.md` | jika `profile=full`; sync menjaganya tetap terbaru | Why the lint and format configs say what they say |
+| `.claude/rules/typescript/conventions.md` | jika `profile=full`; sync menjaganya tetap terbaru | TypeScript conventions for a static site |
+| `.claude/rules/web/analytics-consent.md` | jika `profile=full`; sync menjaganya tetap terbaru | Analytics and consent |
+| `.claude/rules/web/design-quality.md` | jika `profile=full`; sync menjaganya tetap terbaru | Design quality for a marketing site |
+| `.claude/rules/web/forms-on-static-hosting.md` | jika `profile=full`; sync menjaganya tetap terbaru | Forms on a static site |
+| `.claude/rules/web/heavy-hero.md` | jika `profile=full`; sync menjaganya tetap terbaru | A heavy hero without a slow page |
+| `.claude/rules/web/i18n.md` | jika `profile=full`, `i18n=yes`; sync menjaganya tetap terbaru | Languages on a static site (next-intl) |
+| `.claude/rules/web/no-app-machinery.md` | jika `profile=full`; sync menjaganya tetap terbaru | No app machinery on a static site |
+| `.claude/rules/web/performance.md` | jika `profile=full`; sync menjaganya tetap terbaru | Performance: Core Web Vitals and budgets |
+| `.claude/rules/web/responsive.md` | jika `profile=full`; sync menjaganya tetap terbaru | Responsive layout |
+| `.claude/rules/web/security.md` | jika `profile=full`; sync menjaganya tetap terbaru | Security for a static site |
+| `.claude/rules/web/seo.md` | jika `profile=full`; sync menjaganya tetap terbaru | Search and sharing metadata |
+| `.claude/rules/web/static-export.md` | jika `profile=full`; sync menjaganya tetap terbaru | Keep the site static |
 | `.claude/settings.json` | digabung ke milik Anda (hanya menambah; nilai Anda yang menang) | Izin (allow, ask, deny) dan, dari agent-core, sandbox Bash |
-| `.env.example` | sekali; lalu milik Anda | Copy to .env.local for local builds, and set the same names in the host's build environment. |
-| `.github/CODEOWNERS` | sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/workflows/deepseek-review.yml` | jika `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-fe-nextjs-static:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yaml` | jika `ci-gate=yes`; sync menjaganya tetap terbaru | The pull-request quality gate for this static site, installed by /agent-fe-nextjs-static:setup. |
-| `.github/workflows/react-doctor.yml` | jika `react-doctor=yes`; sync menjaganya tetap terbaru | React Doctor: security, performance, correctness, accessibility and architecture findings for the site's React code, as review comments on the changed lines, one summary comment and a commit status. |
-| `.husky/pre-commit` | selalu; sync menjaganya tetap terbaru | Menjalankan gate pada file yang di-stage sebelum setiap commit |
-| `.oxfmtrc.json` | sekali; lalu milik Anda | Pengaturan formatter oxfmt |
-| `AGENTS.md` | sekali, jika belum ada; lalu milik Anda | AGENTS.md — &lt;Site Name&gt; |
+| `.env.example` | jika `profile=full`; sekali; lalu milik Anda | Copy to .env.local for local builds, and set the same names in the host's build environment. |
+| `.github/CODEOWNERS` | jika `profile=full`; sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/workflows/deepseek-review.yml` | jika `profile=full`, `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-fe-nextjs-static:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yaml` | jika `profile=full`, `ci-gate=yes`; sync menjaganya tetap terbaru | The pull-request quality gate for this static site, installed by /agent-fe-nextjs-static:setup. |
+| `.github/workflows/react-doctor.yml` | jika `profile=full`, `react-doctor=yes`; sync menjaganya tetap terbaru | React Doctor: security, performance, correctness, accessibility and architecture findings for the site's React code, as review comments on the changed lines, one summary comment and a commit status. |
+| `.husky/pre-commit` | jika `profile=full`; sync menjaganya tetap terbaru | Menjalankan gate pada file yang di-stage sebelum setiap commit |
+| `.oxfmtrc.json` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan formatter oxfmt |
+| `AGENTS.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | AGENTS.md — &lt;Site Name&gt; |
 | `CLAUDE.md` | starter-nya, jika repo belum punya CLAUDE.md | &lt;Site Name&gt; — Claude Code Config |
-| `SSOT.md` | sekali, jika belum ada; lalu milik Anda | SSOT.md — &lt;Site Name&gt; |
-| `doctor.config.json` | jika `react-doctor=yes`; sync menjaganya tetap terbaru | Pengaturan React Doctor (dead code diserahkan ke knip) |
-| `knip.json` | sekali; lalu milik Anda | Pengaturan dead code untuk knip |
-| `lighthouserc.json` | jika `lighthouse=yes`; sekali; lalu milik Anda | Anggaran Lighthouse CI: LCP, CLS, dan TBT |
-| `oxlint.json` | sekali; lalu milik Anda | Aturan lint oxlint; alasannya ada di .claude/docs/lint-config.md |
-| `public/_headers` | jika `headers=yes`; sekali; lalu milik Anda | Response headers for every page, in the _headers format several static hosts read: a path pattern line, then indented "Name: value" lines. |
-| `scripts/check/a11y.mjs` | selalu; sync menjaganya tetap terbaru | Accessibility of the built pages in a real browser. |
-| `scripts/check/broken-links.mjs` | selalu; sync menjaganya tetap terbaru | Internal links and assets of the built pages resolve: every same-site href/src/srcset (links, images, scripts, stylesheets, icons, media) names a file in the build, and every #fragment names an id on its target page. |
-| `scripts/check/bundle-budget.mjs` | selalu; sync menjaganya tetap terbaru | First-load weight of every built page: the JavaScript it runs (same-site &lt;script src&gt; files plus inline scripts) and the CSS it loads (stylesheets plus inline &lt;style&gt;), gzipped at level 6 the way most hosts send them. |
-| `scripts/check/font-budget.mjs` | selalu; sync menjaganya tetap terbaru | Font budget: at most fonts.maxFamilies families (default 2), self-hosted (no third-party font requests), with the file count, total size, static weights and formats kept in check. |
-| `scripts/check/gates.list` | sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
-| `scripts/check/image-budget.mjs` | selalu; sync menjaganya tetap terbaru | Images and other public/ assets. |
-| `scripts/check/jsonld.mjs` | selalu; sync menjaganya tetap terbaru | Structured data in the built pages: every &lt;script type="application/ld+json"&gt; parses as JSON, names schema.org as its @context, gives every node a @type, carries the minimum properties this kit asks of common types, and uses absolute URLs. |
-| `scripts/check/lib/site.mjs` | selalu; sync menjaganya tetap terbaru | Shared helpers for the static-site checks in scripts/check/ (installed by agent-fe-nextjs-static). |
-| `scripts/check/metadata.mjs` | selalu; sync menjaganya tetap terbaru | Per-route metadata of the built pages: &lt;html lang&gt;, viewport, a unique title and description, an absolute self-canonical on the production origin, and reciprocal hreflang alternates with x-default. |
-| `scripts/check/og-image.mjs` | selalu; sync menjaganya tetap terbaru | Share cards of the built pages: every indexable page has og:title and an og:image that is an absolute URL on the production origin, exists in the build, is PNG/JPEG/GIF/WebP, is at least the configured size (1200x630 by default) and under the byte budget, and matches any declared og:image:width/height. |
-| `scripts/check/security-headers.mjs` | selalu; sync menjaganya tetap terbaru | Security headers for static hosting. |
-| `scripts/check/serve.mjs` | selalu; sync menjaganya tetap terbaru | Serves the built site on 127.0.0.1 the way a static host would, for the checks that need a browser: a11y.mjs, and Lighthouse CI through lighthouserc.json. |
-| `scripts/check/site-audit.mjs` | selalu; sync menjaganya tetap terbaru | Runs every static-site check against the built site and prints one table: the post-build gate (CI after `next build`, /agent-fe-nextjs-static:seo-audit and :launch-checklist). |
-| `scripts/check/site.config.json` | sekali; lalu milik Anda | URL situs, mode, dan anggaran yang dibaca pemeriksa situs |
-| `scripts/check/sitemap-robots.mjs` | selalu; sync menjaganya tetap terbaru | robots.txt and the sitemap of the built site. |
-| `scripts/check/static-export.mjs` | selalu; sync menjaganya tetap terbaru | Keeps a static site static, from the source (no build needed; fast enough for pre-commit). |
+| `SSOT.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | SSOT.md — &lt;Site Name&gt; |
+| `doctor.config.json` | jika `profile=full`, `react-doctor=yes`; sync menjaganya tetap terbaru | Pengaturan React Doctor (dead code diserahkan ke knip) |
+| `knip.json` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan dead code untuk knip |
+| `lighthouserc.json` | jika `profile=full`, `lighthouse=yes`; sekali; lalu milik Anda | Anggaran Lighthouse CI: LCP, CLS, dan TBT |
+| `oxlint.json` | jika `profile=full`; sekali; lalu milik Anda | Aturan lint oxlint; alasannya ada di .claude/docs/lint-config.md |
+| `public/_headers` | jika `profile=full`, `headers=yes`; sekali; lalu milik Anda | Response headers for every page, in the _headers format several static hosts read: a path pattern line, then indented "Name: value" lines. |
+| `scripts/check/a11y.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Accessibility of the built pages in a real browser. |
+| `scripts/check/broken-links.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Internal links and assets of the built pages resolve: every same-site href/src/srcset (links, images, scripts, stylesheets, icons, media) names a file in the build, and every #fragment names an id on its target page. |
+| `scripts/check/bundle-budget.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | First-load weight of every built page: the JavaScript it runs (same-site &lt;script src&gt; files plus inline scripts) and the CSS it loads (stylesheets plus inline &lt;style&gt;), gzipped at level 6 the way most hosts send them. |
+| `scripts/check/font-budget.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Font budget: at most fonts.maxFamilies families (default 2), self-hosted (no third-party font requests), with the file count, total size, static weights and formats kept in check. |
+| `scripts/check/gates.list` | jika `profile=full`; sekali; lalu milik Anda | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
+| `scripts/check/image-budget.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Images and other public/ assets. |
+| `scripts/check/jsonld.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Structured data in the built pages: every &lt;script type="application/ld+json"&gt; parses as JSON, names schema.org as its @context, gives every node a @type, carries the minimum properties this kit asks of common types, and uses absolute URLs. |
+| `scripts/check/lib/site.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Shared helpers for the static-site checks in scripts/check/ (installed by agent-fe-nextjs-static). |
+| `scripts/check/metadata.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Per-route metadata of the built pages: &lt;html lang&gt;, viewport, a unique title and description, an absolute self-canonical on the production origin, and reciprocal hreflang alternates with x-default. |
+| `scripts/check/og-image.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Share cards of the built pages: every indexable page has og:title and an og:image that is an absolute URL on the production origin, exists in the build, is PNG/JPEG/GIF/WebP, is at least the configured size (1200x630 by default) and under the byte budget, and matches any declared og:image:width/height. |
+| `scripts/check/security-headers.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Security headers for static hosting. |
+| `scripts/check/serve.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Serves the built site on 127.0.0.1 the way a static host would, for the checks that need a browser: a11y.mjs, and Lighthouse CI through lighthouserc.json. |
+| `scripts/check/site-audit.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Runs every static-site check against the built site and prints one table: the post-build gate (CI after `next build`, /agent-fe-nextjs-static:seo-audit and :launch-checklist). |
+| `scripts/check/site.config.json` | jika `profile=full`; sekali; lalu milik Anda | URL situs, mode, dan anggaran yang dibaca pemeriksa situs |
+| `scripts/check/sitemap-robots.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | robots.txt and the sitemap of the built site. |
+| `scripts/check/static-export.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Keeps a static site static, from the source (no build needed; fast enough for pre-commit). |
 | `CLAUDE.md` | satu blok terkelola, ditambahkan di akhir | `## Agent config kit` |
 | `.gitignore` | satu blok terkelola (5 baris) | `.next/`, `out/`, `node_modules/`, `*.tsbuildinfo`, `.lighthouseci/` |
 | `package.json` | hanya script yang belum ada: format, format:check, lint, fl:ci, type-check, check:dead-code, check:static, check:site, check:bundle, check:a11y, check:lighthouse, serve:build | `scripts` |
@@ -1536,102 +1555,102 @@ membuatnya sekali dan sync tidak pernah membandingkannya lagi.
 
 | Berkas | Kapan setup memasangnya | Isinya (judul berkasnya) |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | jika `analytics=yes`; sekali; lalu milik Anda | Analytics: Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | jika `serena-workspace=yes`; sekali; lalu milik Anda | Serena: Shared Multi-Repo Workspace Scoping |
-| `.claude/agent-config.json` | sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | sekali; lalu milik Anda | Anti-Patterns Index |
-| `.claude/anti-patterns/closed-openapi-enum-throws-on-new-code.md` | selalu; sync menjaganya tetap terbaru | A closed OpenAPI enum turns a new error code into a decoding failure |
-| `.claude/anti-patterns/file-length-counts-comments-by-default.md` | selalu; sync menjaganya tetap terbaru | `file_length` counts blank and comment lines unless told not to |
-| `.claude/anti-patterns/formatted-ignores-environment-locale.md` | selalu; sync menjaganya tetap terbaru | `value.formatted()` and `String(format:)` ignore the screen's locale |
-| `.claude/anti-patterns/full-accessibility-audit-outlasts-hosted-runner.md` | selalu; sync menjaganya tetap terbaru | A full accessibility audit outlasts a hosted macOS runner |
-| `.claude/anti-patterns/macos-latest-is-a-different-xcode.md` | selalu; sync menjaganya tetap terbaru | `macos-latest` builds with a different Xcode than yours |
-| `.claude/anti-patterns/nested-swiftlint-config-replaces-root.md` | selalu; sync menjaganya tetap terbaru | A nested `.swiftlint.yml` silently replaces the root rules for its folder |
-| `.claude/anti-patterns/package-text-reads-main-bundle.md` | selalu; sync menjaganya tetap terbaru | Text inside a Swift package reads the app's catalog |
-| `.claude/anti-patterns/periphery-reads-a-stale-index.md` | selalu; sync menjaganya tetap terbaru | Periphery reads a stale index on a developer's Mac |
-| `.claude/anti-patterns/preconcurrency-warnings-escape-werror.md` | selalu; sync menjaganya tetap terbaru | Some concurrency warnings stay warnings with warnings as errors |
-| `.claude/anti-patterns/state-macro-changes-init-semantics.md` | selalu; sync menjaganya tetap terbaru | `@State` builds its initial value once with Xcode 27, on every view init before |
-| `.claude/anti-patterns/string-literal-in-ternary-is-not-extracted.md` | selalu; sync menjaganya tetap terbaru | A string literal in a ternary or a tuple is not extracted |
-| `.claude/anti-patterns/swiftlint-analyze-sees-zero-files.md` | selalu; sync menjaganya tetap terbaru | `swiftlint analyze` passes because it analyzed nothing |
-| `.claude/anti-patterns/text-string-is-never-localized.md` | selalu; sync menjaganya tetap terbaru | `Text(someString)` is never localized |
-| `.claude/anti-patterns/xccov-omits-package-files.md` | selalu; sync menjaganya tetap terbaru | Xcode's coverage report leaves Swift package files out |
-| `.claude/anti-patterns/xcodebuild-never-syncs-string-catalog.md` | selalu; sync menjaganya tetap terbaru | `xcodebuild` never updates the String Catalog |
-| `.claude/mcp/xcode.example.json` | selalu; sync menjaganya tetap terbaru | Jembatan MCP Xcode (xcrun mcpbridge), dimuat untuk satu sesi dengan --mcp-config selagi Xcode terbuka |
-| `.claude/rules/common/error-codes.md` | selalu; sync menjaganya tetap terbaru | Error codes: the app side of the API contract |
-| `.claude/rules/common/payload-contract.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
-| `.claude/rules/ios/packages.md` | selalu; sync menjaganya tetap terbaru | The logic package: Domain, APIClient, Features |
-| `.claude/rules/ios/payload.md` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Sealed bodies: the app's half of the payload contract |
-| `.claude/rules/ios/strings.md` | selalu; sync menjaganya tetap terbaru | Text, String Catalogs and locale |
-| `.claude/rules/ios/swiftui.md` | selalu; sync menjaganya tetap terbaru | The app target: composition root and views |
-| `.claude/rules/ios/testing.md` | selalu; sync menjaganya tetap terbaru | Tests |
-| `.claude/rules/swift/coverage.md` | selalu; sync menjaganya tetap terbaru | Coverage of the Swift logic package |
+| `.claude/ANALYTICS.example.md` | jika `profile=full`, `analytics=yes`; sekali; lalu milik Anda | Analytics: Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | jika `profile=full`, `serena-workspace=yes`; sekali; lalu milik Anda | Serena: Shared Multi-Repo Workspace Scoping |
+| `.claude/agent-config.json` | jika `profile=lite` / `profile=full`; sekali; lalu milik Anda | Pengaturan hook untuk stack ini, seperti generatedPaths atau migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | jika `profile=full`; sekali; lalu milik Anda | Anti-Patterns Index |
+| `.claude/anti-patterns/closed-openapi-enum-throws-on-new-code.md` | jika `profile=full`; sync menjaganya tetap terbaru | A closed OpenAPI enum turns a new error code into a decoding failure |
+| `.claude/anti-patterns/file-length-counts-comments-by-default.md` | jika `profile=full`; sync menjaganya tetap terbaru | `file_length` counts blank and comment lines unless told not to |
+| `.claude/anti-patterns/formatted-ignores-environment-locale.md` | jika `profile=full`; sync menjaganya tetap terbaru | `value.formatted()` and `String(format:)` ignore the screen's locale |
+| `.claude/anti-patterns/full-accessibility-audit-outlasts-hosted-runner.md` | jika `profile=full`; sync menjaganya tetap terbaru | A full accessibility audit outlasts a hosted macOS runner |
+| `.claude/anti-patterns/macos-latest-is-a-different-xcode.md` | jika `profile=full`; sync menjaganya tetap terbaru | `macos-latest` builds with a different Xcode than yours |
+| `.claude/anti-patterns/nested-swiftlint-config-replaces-root.md` | jika `profile=full`; sync menjaganya tetap terbaru | A nested `.swiftlint.yml` silently replaces the root rules for its folder |
+| `.claude/anti-patterns/package-text-reads-main-bundle.md` | jika `profile=full`; sync menjaganya tetap terbaru | Text inside a Swift package reads the app's catalog |
+| `.claude/anti-patterns/periphery-reads-a-stale-index.md` | jika `profile=full`; sync menjaganya tetap terbaru | Periphery reads a stale index on a developer's Mac |
+| `.claude/anti-patterns/preconcurrency-warnings-escape-werror.md` | jika `profile=full`; sync menjaganya tetap terbaru | Some concurrency warnings stay warnings with warnings as errors |
+| `.claude/anti-patterns/state-macro-changes-init-semantics.md` | jika `profile=full`; sync menjaganya tetap terbaru | `@State` builds its initial value once with Xcode 27, on every view init before |
+| `.claude/anti-patterns/string-literal-in-ternary-is-not-extracted.md` | jika `profile=full`; sync menjaganya tetap terbaru | A string literal in a ternary or a tuple is not extracted |
+| `.claude/anti-patterns/swiftlint-analyze-sees-zero-files.md` | jika `profile=full`; sync menjaganya tetap terbaru | `swiftlint analyze` passes because it analyzed nothing |
+| `.claude/anti-patterns/text-string-is-never-localized.md` | jika `profile=full`; sync menjaganya tetap terbaru | `Text(someString)` is never localized |
+| `.claude/anti-patterns/xccov-omits-package-files.md` | jika `profile=full`; sync menjaganya tetap terbaru | Xcode's coverage report leaves Swift package files out |
+| `.claude/anti-patterns/xcodebuild-never-syncs-string-catalog.md` | jika `profile=full`; sync menjaganya tetap terbaru | `xcodebuild` never updates the String Catalog |
+| `.claude/mcp/xcode.example.json` | jika `profile=full`; sync menjaganya tetap terbaru | Jembatan MCP Xcode (xcrun mcpbridge), dimuat untuk satu sesi dengan --mcp-config selagi Xcode terbuka |
+| `.claude/rules/common/error-codes.md` | jika `profile=full`; sync menjaganya tetap terbaru | Error codes: the app side of the API contract |
+| `.claude/rules/common/payload-contract.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Payload Contract (short form) |
+| `.claude/rules/ios/packages.md` | jika `profile=full`; sync menjaganya tetap terbaru | The logic package: Domain, APIClient, Features |
+| `.claude/rules/ios/payload.md` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Sealed bodies: the app's half of the payload contract |
+| `.claude/rules/ios/strings.md` | jika `profile=full`; sync menjaganya tetap terbaru | Text, String Catalogs and locale |
+| `.claude/rules/ios/swiftui.md` | jika `profile=full`; sync menjaganya tetap terbaru | The app target: composition root and views |
+| `.claude/rules/ios/testing.md` | jika `profile=full`; sync menjaganya tetap terbaru | Tests |
+| `.claude/rules/swift/coverage.md` | jika `profile=full`; sync menjaganya tetap terbaru | Coverage of the Swift logic package |
 | `.claude/settings.json` | digabung ke milik Anda (hanya menambah; nilai Anda yang menang) | Izin (allow, ask, deny) dan, dari agent-core, sandbox Bash |
-| `.env.ci.example` | sekali; lalu milik Anda | The dummy variables the unit tests need in CI, as KEY=VALUE lines; never a real secret. |
-| `.githooks/pre-commit` | sekali; lalu milik Anda | The pre-commit gate: the lines of scripts/check/gates.list the staged files need. |
-| `.github/CODEOWNERS` | sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
-| `.github/workflows/deepseek-review.yml` | jika `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-ios-swiftui:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yml` | jika `ci-gate=yes`; sync menjaganya tetap terbaru | The pull-request quality gate for this iOS app, installed by /agent-ios-swiftui:setup. |
-| `.periphery.yml` | sekali; lalu milik Anda | Periphery's settings for the dead-code check (AGENTS.md Rule 27). |
-| `.swift-format` | sekali; lalu milik Anda | Pengaturan swift-format: indentasi 4 spasi, baris 120 karakter |
-| `.swift-format-ignore` | sekali; lalu milik Anda | Paths swift-format leaves alone, in .gitignore syntax (Xcode's swift-format reads this file). |
-| `.swiftlint.yml` | sekali; lalu milik Anda | SwiftLint for this app (agent-ios-swiftui; AGENTS.md cites each rule by number). |
-| `AGENTS.md` | sekali, jika belum ada; lalu milik Anda | AGENTS.md: &lt;Project Name&gt; iOS app |
-| `App/PrivacyInfo.xcprivacy` | sekali; lalu milik Anda | Privacy manifest app: data yang dikumpulkan dan alasan untuk setiap required-reason API |
+| `.env.ci.example` | jika `profile=full`; sekali; lalu milik Anda | The dummy variables the unit tests need in CI, as KEY=VALUE lines; never a real secret. |
+| `.githooks/pre-commit` | jika `profile=full`; sekali; lalu milik Anda | The pre-commit gate: the lines of scripts/check/gates.list the staged files need. |
+| `.github/CODEOWNERS` | jika `profile=full`; sekali; lalu milik Anda | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | jika `profile=full`, `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk pekerjaan yang masuk ke dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | jika `profile=full`, `pr-templates=yes`; sekali; lalu milik Anda | Template pull request untuk promosi dev ke prod |
+| `.github/workflows/deepseek-review.yml` | jika `profile=full`, `deepseek-review=yes`; sync menjaganya tetap terbaru | An AI review of each pull request by DeepSeek, installed by /agent-ios-swiftui:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yml` | jika `profile=full`, `ci-gate=yes`; sync menjaganya tetap terbaru | The pull-request quality gate for this iOS app, installed by /agent-ios-swiftui:setup. |
+| `.periphery.yml` | jika `profile=full`; sekali; lalu milik Anda | Periphery's settings for the dead-code check (AGENTS.md Rule 27). |
+| `.swift-format` | jika `profile=full`; sekali; lalu milik Anda | Pengaturan swift-format: indentasi 4 spasi, baris 120 karakter |
+| `.swift-format-ignore` | jika `profile=full`; sekali; lalu milik Anda | Paths swift-format leaves alone, in .gitignore syntax (Xcode's swift-format reads this file). |
+| `.swiftlint.yml` | jika `profile=full`; sekali; lalu milik Anda | SwiftLint for this app (agent-ios-swiftui; AGENTS.md cites each rule by number). |
+| `AGENTS.md` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | AGENTS.md: &lt;Project Name&gt; iOS app |
+| `App/PrivacyInfo.xcprivacy` | jika `profile=full`; sekali; lalu milik Anda | Privacy manifest app: data yang dikumpulkan dan alasan untuk setiap required-reason API |
 | `CLAUDE.md` | starter-nya, jika repo belum punya CLAUDE.md | &lt;Project Name&gt; |
-| `Config/Base.xcconfig` | sekali; lalu milik Anda | Build settings every target of the app project shares (AGENTS.md Rules 19, 20 and 28). |
-| `Config/Debug.xcconfig` | sekali; lalu milik Anda | The Debug configuration: Base.xcconfig plus what a debug build needs. |
-| `Config/Release.xcconfig` | sekali; lalu milik Anda | The Release configuration: Base.xcconfig plus what a shipped build needs. |
-| `Packages/AppCore/Package.swift` | sekali, jika belum ada; lalu milik Anda | swift-tools-version: 6.2 The app's logic, tested by `swift test` on the Mac without a simulator (AGENTS.md Rules 1, 2, 21 and 22; .claude/rules/ios/packages.md). |
-| `Packages/AppCore/Sources/APIClient/AppProblem.swift` | sekali; lalu milik Anda | A problem detail (RFC 9457) as this app reads it. |
-| `Packages/AppCore/Sources/APIClient/PayloadBase64URL.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Bytes as an envelope and the x-payload-epk header carry them: unpadded base64url, the encoding every implementation of the payload contract writes (.claude/PAYLOAD-CONTRACT.md § Wire format). |
-| `Packages/AppCore/Sources/APIClient/PayloadCipher.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM through CryptoKit, a 12-byte nonce fresh for every seal and the 16-byte tag appended to the ciphertext (.claude/PAYLOAD-CONTRACT.md § Wire format). |
-| `Packages/AppCore/Sources/APIClient/PayloadCodec.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | A JSON body into an envelope and back: the one place that decides the order of operations. |
-| `Packages/AppCore/Sources/APIClient/PayloadEnvelope.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The wire format of the payload contract: what an envelope is, and what its ciphertext is bound to. |
-| `Packages/AppCore/Sources/APIClient/PayloadError.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The closed set of ways a sealed exchange fails, as this app sees it (.claude/PAYLOAD-CONTRACT.md § Refusals and error codes). |
-| `Packages/AppCore/Sources/APIClient/PayloadKeyAgreement.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Key agreement for this app's hop. |
-| `Packages/AppCore/Sources/APIClient/PayloadMiddleware.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The only place this app seals and opens bodies (AGENTS.md Rules 29 and 30): a middleware of the generated client, last in its list so it runs innermost, next to the transport. |
-| `Packages/AppCore/Sources/APIClient/PayloadProblem.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The one error mapper of the APIClient's calls (AGENTS.md Rules 12 and 32): whatever a call of the generated client throws reaches the screens as an AppProblem, and a payload failure as the problem of its ENVELOPE_* code, the same one a refusal from the server names. |
-| `Packages/AppCore/Sources/APIClient/PayloadRegistry.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The registry's types: every operation of the generated client is one entry with its pattern and its policy, keyed by the operation ID the client passes to its middlewares (AGENTS.md Rule 29). |
-| `Packages/AppCore/Sources/APIClient/PayloadSession.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | This app's half of the payload handshake (.claude/PAYLOAD-CONTRACT.md § Hops): one key agreed per session from `GET` on the registry's handshake, held in memory only and never in the Keychain, and never pinned: the server may rotate its key pair, and an installed app follows by agreeing again (AGENTS.md Rule 31). |
-| `Packages/AppCore/Sources/APIClient/openapi-generator-config.yaml` | sekali; lalu milik Anda | swift-openapi-generator's settings for the APIClient target. |
-| `Packages/AppCore/Tests/APIClientTests/AppProblemTests.swift` | sekali; lalu milik Anda | AppProblem through its public surface: decoding, the code it resolves, and what a screen shows. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadBase64URLTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | PayloadBase64URL: unpadded base64url out, and the lenient reading the other implementations share. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadCipherTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | PayloadCipher: a fresh nonce per seal, the tag appended, and one refusal for every way opening fails. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadCodecTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | PayloadCodec: JSON in, an envelope out, and the order in which opening refuses. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadEnvelopeTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | PayloadEnvelope: the shape it reads and writes, the AAD it binds, and the freshness window. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadErrorTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | PayloadCode and PayloadError: the five wire codes, and the one that drops the agreed key. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadKeyAgreementTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | PayloadKeyAgreement beyond the shared vectors: the labels it uses, and keys that are no points. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadMiddlewareResponseTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | PayloadMiddleware's answers against the fake server: what it opens, which plaintext it accepts, the refusals it throws, and when the session agrees a new key. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadMiddlewareTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | PayloadMiddleware's requests against the fake server: which operations it seals, which it lets pass, and the envelope a server opens. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadProblemTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | AppProblem(failure:), the one error mapper: what a screen gets for whatever a call threw. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadRegistryTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | PayloadRegistry: what each policy seals, and the generated registry's shape. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadSessionTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | PayloadSession against a handshake at the transport boundary: one handshake per session, a failed one forgotten, the answers it refuses, and `off` honoured only where a build allows it. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadTestServer.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The server's half of the payload contract, faked at the transport boundary for the session and middleware tests: its own P-256 key pair, the handshake, and the opening and sealing a backend does. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadVectorFile.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | scripts/check/payload-vectors.json as PayloadVectorsTests reads it: the shapes of its sections, and JSON compared by meaning. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadVectorsTests.swift` | jika `payload-encryption=yes`; sekali; lalu milik Anda | The shared vectors (AGENTS.md Rule 33): scripts/check/payload-vectors.json is the same file in every repo that speaks the payload contract, and this cipher, its AAD and its key agreement must agree with it byte for byte. |
-| `payload.config.json` | jika `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
-| `scripts/check/ci-env.sh` | selalu; sync menjaganya tetap terbaru | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
-| `scripts/check/coverage-exempt.txt` | sekali; lalu milik Anda | Files the coverage report leaves out (AGENTS.md Rule 22; .claude/rules/swift/coverage.md). |
-| `scripts/check/coverage-per-file.mjs` | selalu; sync menjaganya tetap terbaru | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
-| `scripts/check/coverage-policy.mjs` | selalu; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/coverage.sh` | selalu; sync menjaganya tetap terbaru | Coverage of the logic packages, file by file (AGENTS.md Rule 22; .claude/rules/swift/coverage.md). |
-| `scripts/check/error-codes.sh` | selalu; sync menjaganya tetap terbaru | The app's error codes agree with the backend's spec (AGENTS.md Rule 12; .claude/rules/common/error-codes.md). |
-| `scripts/check/gates.list` | sekali; lalu milik Anda | This repo's gates. |
-| `scripts/check/i18n-catalog.json` | jika `locales=en,id`; sekali; lalu milik Anda | Locale yang wajib dimiliki setiap key String Catalog, dibaca i18n-catalog.mjs |
-| `scripts/check/i18n-catalog.mjs` | selalu; sync menjaganya tetap terbaru | The String Catalog gate, the iOS side of the kit's check:i18n (AGENTS.md Rules 6 and 7; .claude/rules/ios/strings.md). |
-| `scripts/check/lint-suppressions.sh` | selalu; sync menjaganya tetap terbaru | Every suppression says why, and the ones nothing can prove stale are not allowed at all (AGENTS.md Rule 17). |
-| `scripts/check/package-graph.json` | sekali; lalu milik Anda | Lapisan paket logika dan plugin build-tool yang diizinkan, dibaca package-graph.sh |
-| `scripts/check/package-graph.sh` | selalu; sync menjaganya tetap terbaru | The logic packages keep the shape the rules describe (AGENTS.md Rules 1, 2, 21 and 22; .claude/rules/ios/packages.md). |
-| `scripts/check/payload-registry.mjs` | selalu; sync menjaganya tetap terbaru | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
-| `scripts/check/payload-vectors.json` | jika `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
-| `scripts/check/privacy-manifest.sh` | selalu; sync menjaganya tetap terbaru | The privacy manifest names a reason for every required-reason API the app's code uses (AGENTS.md Rule 25). |
-| `scripts/check/xcode-settings.sh` | selalu; sync menjaganya tetap terbaru | The Xcode project's build settings live in Config/*.xcconfig, and say what the rules need (AGENTS.md Rules 19, 20 and 28; .claude/rules/ios/swiftui.md). |
-| `scripts/generate/payload-registry.mjs` | selalu; sync menjaganya tetap terbaru | Writes the payload registry from the OpenAPI document and payload.config.json. |
-| `scripts/ios/api-client.sh` | selalu; sync menjaganya tetap terbaru | Regenerates the API client from the backend's spec copy (AGENTS.md Rule 11). |
-| `scripts/ios/app.sh` | selalu; sync menjaganya tetap terbaru | Builds and tests the app target for the simulator, and never signs (CODE_SIGNING_ALLOWED=NO). |
-| `scripts/lib/payload-registry.mjs` | selalu; sync menjaganya tetap terbaru | The payload registry's shared half for the Go, Rust and Swift stacks. |
+| `Config/Base.xcconfig` | jika `profile=full`; sekali; lalu milik Anda | Build settings every target of the app project shares (AGENTS.md Rules 19, 20 and 28). |
+| `Config/Debug.xcconfig` | jika `profile=full`; sekali; lalu milik Anda | The Debug configuration: Base.xcconfig plus what a debug build needs. |
+| `Config/Release.xcconfig` | jika `profile=full`; sekali; lalu milik Anda | The Release configuration: Base.xcconfig plus what a shipped build needs. |
+| `Packages/AppCore/Package.swift` | jika `profile=full`; sekali, jika belum ada; lalu milik Anda | swift-tools-version: 6.2 The app's logic, tested by `swift test` on the Mac without a simulator (AGENTS.md Rules 1, 2, 21 and 22; .claude/rules/ios/packages.md). |
+| `Packages/AppCore/Sources/APIClient/AppProblem.swift` | jika `profile=full`; sekali; lalu milik Anda | A problem detail (RFC 9457) as this app reads it. |
+| `Packages/AppCore/Sources/APIClient/PayloadBase64URL.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Bytes as an envelope and the x-payload-epk header carry them: unpadded base64url, the encoding every implementation of the payload contract writes (.claude/PAYLOAD-CONTRACT.md § Wire format). |
+| `Packages/AppCore/Sources/APIClient/PayloadCipher.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The one cipher on the wire: AES-256-GCM through CryptoKit, a 12-byte nonce fresh for every seal and the 16-byte tag appended to the ciphertext (.claude/PAYLOAD-CONTRACT.md § Wire format). |
+| `Packages/AppCore/Sources/APIClient/PayloadCodec.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | A JSON body into an envelope and back: the one place that decides the order of operations. |
+| `Packages/AppCore/Sources/APIClient/PayloadEnvelope.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The wire format of the payload contract: what an envelope is, and what its ciphertext is bound to. |
+| `Packages/AppCore/Sources/APIClient/PayloadError.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The closed set of ways a sealed exchange fails, as this app sees it (.claude/PAYLOAD-CONTRACT.md § Refusals and error codes). |
+| `Packages/AppCore/Sources/APIClient/PayloadKeyAgreement.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Key agreement for this app's hop. |
+| `Packages/AppCore/Sources/APIClient/PayloadMiddleware.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The only place this app seals and opens bodies (AGENTS.md Rules 29 and 30): a middleware of the generated client, last in its list so it runs innermost, next to the transport. |
+| `Packages/AppCore/Sources/APIClient/PayloadProblem.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The one error mapper of the APIClient's calls (AGENTS.md Rules 12 and 32): whatever a call of the generated client throws reaches the screens as an AppProblem, and a payload failure as the problem of its ENVELOPE_* code, the same one a refusal from the server names. |
+| `Packages/AppCore/Sources/APIClient/PayloadRegistry.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The registry's types: every operation of the generated client is one entry with its pattern and its policy, keyed by the operation ID the client passes to its middlewares (AGENTS.md Rule 29). |
+| `Packages/AppCore/Sources/APIClient/PayloadSession.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | This app's half of the payload handshake (.claude/PAYLOAD-CONTRACT.md § Hops): one key agreed per session from `GET` on the registry's handshake, held in memory only and never in the Keychain, and never pinned: the server may rotate its key pair, and an installed app follows by agreeing again (AGENTS.md Rule 31). |
+| `Packages/AppCore/Sources/APIClient/openapi-generator-config.yaml` | jika `profile=full`; sekali; lalu milik Anda | swift-openapi-generator's settings for the APIClient target. |
+| `Packages/AppCore/Tests/APIClientTests/AppProblemTests.swift` | jika `profile=full`; sekali; lalu milik Anda | AppProblem through its public surface: decoding, the code it resolves, and what a screen shows. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadBase64URLTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | PayloadBase64URL: unpadded base64url out, and the lenient reading the other implementations share. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadCipherTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | PayloadCipher: a fresh nonce per seal, the tag appended, and one refusal for every way opening fails. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadCodecTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | PayloadCodec: JSON in, an envelope out, and the order in which opening refuses. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadEnvelopeTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | PayloadEnvelope: the shape it reads and writes, the AAD it binds, and the freshness window. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadErrorTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | PayloadCode and PayloadError: the five wire codes, and the one that drops the agreed key. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadKeyAgreementTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | PayloadKeyAgreement beyond the shared vectors: the labels it uses, and keys that are no points. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadMiddlewareResponseTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | PayloadMiddleware's answers against the fake server: what it opens, which plaintext it accepts, the refusals it throws, and when the session agrees a new key. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadMiddlewareTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | PayloadMiddleware's requests against the fake server: which operations it seals, which it lets pass, and the envelope a server opens. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadProblemTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | AppProblem(failure:), the one error mapper: what a screen gets for whatever a call threw. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadRegistryTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | PayloadRegistry: what each policy seals, and the generated registry's shape. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadSessionTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | PayloadSession against a handshake at the transport boundary: one handshake per session, a failed one forgotten, the answers it refuses, and `off` honoured only where a build allows it. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadTestServer.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The server's half of the payload contract, faked at the transport boundary for the session and middleware tests: its own P-256 key pair, the handshake, and the opening and sealing a backend does. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadVectorFile.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | scripts/check/payload-vectors.json as PayloadVectorsTests reads it: the shapes of its sections, and JSON compared by meaning. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadVectorsTests.swift` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | The shared vectors (AGENTS.md Rule 33): scripts/check/payload-vectors.json is the same file in every repo that speaks the payload contract, and this cipher, its AAD and its key agreement must agree with it byte for byte. |
+| `payload.config.json` | jika `profile=full`, `payload-encryption=yes`; sekali; lalu milik Anda | Sakelar kontrak payload (strict, di-commit), pengecualian rute beserta alasannya, dan repo peer yang ikut diperiksa |
+| `scripts/check/ci-env.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
+| `scripts/check/coverage-exempt.txt` | jika `profile=full`; sekali; lalu milik Anda | Files the coverage report leaves out (AGENTS.md Rule 22; .claude/rules/swift/coverage.md). |
+| `scripts/check/coverage-per-file.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
+| `scripts/check/coverage-policy.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/coverage.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Coverage of the logic packages, file by file (AGENTS.md Rule 22; .claude/rules/swift/coverage.md). |
+| `scripts/check/error-codes.sh` | jika `profile=full`; sync menjaganya tetap terbaru | The app's error codes agree with the backend's spec (AGENTS.md Rule 12; .claude/rules/common/error-codes.md). |
+| `scripts/check/gates.list` | jika `profile=full`; sekali; lalu milik Anda | This repo's gates. |
+| `scripts/check/i18n-catalog.json` | jika `profile=full`, `locales=en,id`; sekali; lalu milik Anda | Locale yang wajib dimiliki setiap key String Catalog, dibaca i18n-catalog.mjs |
+| `scripts/check/i18n-catalog.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | The String Catalog gate, the iOS side of the kit's check:i18n (AGENTS.md Rules 6 and 7; .claude/rules/ios/strings.md). |
+| `scripts/check/lint-suppressions.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Every suppression says why, and the ones nothing can prove stale are not allowed at all (AGENTS.md Rule 17). |
+| `scripts/check/package-graph.json` | jika `profile=full`; sekali; lalu milik Anda | Lapisan paket logika dan plugin build-tool yang diizinkan, dibaca package-graph.sh |
+| `scripts/check/package-graph.sh` | jika `profile=full`; sync menjaganya tetap terbaru | The logic packages keep the shape the rules describe (AGENTS.md Rules 1, 2, 21 and 22; .claude/rules/ios/packages.md). |
+| `scripts/check/payload-registry.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
+| `scripts/check/payload-vectors.json` | jika `profile=full`, `payload-encryption=yes`; sync menjaganya tetap terbaru | Vektor uji bersama yang wajib dibuka dan ditolak setiap implementasi envelope, termasuk kesepakatan kuncinya; tidak pernah dibuat ulang agar lolos |
+| `scripts/check/privacy-manifest.sh` | jika `profile=full`; sync menjaganya tetap terbaru | The privacy manifest names a reason for every required-reason API the app's code uses (AGENTS.md Rule 25). |
+| `scripts/check/xcode-settings.sh` | jika `profile=full`; sync menjaganya tetap terbaru | The Xcode project's build settings live in Config/*.xcconfig, and say what the rules need (AGENTS.md Rules 19, 20 and 28; .claude/rules/ios/swiftui.md). |
+| `scripts/generate/payload-registry.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | Writes the payload registry from the OpenAPI document and payload.config.json. |
+| `scripts/ios/api-client.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Regenerates the API client from the backend's spec copy (AGENTS.md Rule 11). |
+| `scripts/ios/app.sh` | jika `profile=full`; sync menjaganya tetap terbaru | Builds and tests the app target for the simulator, and never signs (CODE_SIGNING_ALLOWED=NO). |
+| `scripts/lib/payload-registry.mjs` | jika `profile=full`; sync menjaganya tetap terbaru | The payload registry's shared half for the Go, Rust and Swift stacks. |
 | `CLAUDE.md` | satu blok terkelola, ditambahkan di akhir | `## Agent config kit` |
 | `.gitignore` | satu blok terkelola (12 baris) | `.serena/`, `.skillspector/`, `.env`, `.env.*`, `!.env.example`, `!.env.*.example`, `.build/`, `.swiftpm/`, `/coverage`, `DerivedData/`, `xcuserdata/`, `*.xcresult` |
 
@@ -1965,6 +1984,27 @@ Tambahkan plugin stack Anda di sebelahnya, misalnya `"agent-fe-nextjs@agent-conf
 atau jalankan `claude plugin install agent-fe-nextjs@agent-config-kit --scope project`, yang menulis
 baris itu.
 
+## Agent lain
+
+Guard kit ini adalah hook Claude Code, dan skrip yang sama bisa menilai tool call dari empat agent
+lain. Sebuah jembatan menerjemahkan payload hook tiap agent menjadi payload yang dikirim Claude
+Code, menjalankan hook yang dipasang plugin kit, lalu menjawab dengan protokol agent itu sendiri.
+Jadi penolakannya adalah baris `BLOCKED:` yang sama di mana pun
+([ADR 0008](docs/adr/0008-one-guard-engine-many-agents.md)).
+
+| Agent | Konfigurasi hook | Penolakan dikirim sebagai | Hook umpan balik |
+| --- | --- | --- | --- |
+| Codex CLI | `.codex/hooks.json` | `permissionDecision: deny` | ya |
+| Cursor | `.cursor/hooks.json` | `permission: deny` | ya |
+| Antigravity | `.agents/hooks.json` | `decision: deny` | tidak: PostToolUse-nya tidak mengembalikan apa pun ke model |
+| Gemini CLI | `.gemini/settings.json` | exit 2, alasannya di stderr | ya |
+
+Keempatnya mendapat guard, `AGENTS.md`, dan gate; aturan, perintah, agent review, dan skill tetap
+milik Claude Code. Jembatan ini diuji dengan payload yang dijelaskan dokumentasi tiap agent dan
+belum dijalankan dari awal sampai akhir di keempat agent itu. [docs/agents.md](docs/agents.md)
+(berbahasa Inggris) memuat langkah pemasangan, apa yang didapat tiap agent, dan di mana kit berada
+ketika sebuah orchestrator menjalankan subagent (di repo, di bawah semuanya).
+
 ## Cocok dipakai bersama: RTK dan Ponytail
 
 Dua tool yang mungkin sudah Anda pakai. Keduanya opsional dan Anda pasang sendiri: kit ini tidak
@@ -2140,9 +2180,9 @@ checkout sama sekali, dan strip melakukan checkout branch produksi tanpa menyimp
   crash atau timeout akan meloloskan panggilan. Karena itu setiap guard menolak apa yang tidak bisa
   diperiksanya (input rusak, python3 tidak ada, proses menggantung), dan setiap hook umpan balik
   diam saat gagal.
-- **Setiap aturan dibuktikan dua arah.** 860 baris probe menyatakan apa yang wajib diblokir
-  safety-check (578) dan apa yang wajib diloloskan (282); harness probe milik kit menjalankan 2.318
-  probe terhadap skrip plugin; 2.006 tes bats mencakup hook, mesin setup, pemeriksa stack, dan skrip
+- **Setiap aturan dibuktikan dua arah.** 885 baris probe menyatakan apa yang wajib diblokir
+  safety-check (594) dan apa yang wajib diloloskan (291); harness probe milik kit menjalankan 2.388
+  probe terhadap skrip plugin; 2.099 tes bats mencakup hook, mesin setup, pemeriksa stack, dan skrip
   CI, di macOS (bash 3.2) dan Ubuntu. Silakan audit: [tests/hooks/](tests/hooks/safety-probes.bats),
   [tests/setup/](tests/setup/check.bats).
 - **Tidak ada yang dipasang diam-diam.** Setup menampilkan draf, baru menulis setelah **go**, tidak
@@ -2174,12 +2214,33 @@ Diukur di Apple M5 dengan `/bin/bash` 3.2 macOS dan python3 3.14, median dari 25
 
 Formatter atau linter yang dijalankan post-edit menambah waktunya sendiri (timeout 60 detik).
 
+**Dalam token.** Permintaan pertama dari sesi satu giliran, Claude Sonnet, Claude Code 2.1.332,
+agent-core dan agent-fe-nextjs, diukur pada 1 Desember 2026:
+
+| Repo | Token | Tambahan |
+| --- | --- | --- |
+| Repo kosong, tanpa plugin | 33.095 | tidak ada |
+| Kedua plugin terpasang, tanpa setup | 34.319 | +1.224 |
+| lite, sandbox mati | 34.947 | +1.852 |
+| lite, sandbox nyala | 39.699 | +6.604 |
+| full, sandbox mati | 39.585 | +6.490 |
+| full, sandbox nyala (jawaban yang disarankan sampai v1.6.2) | 44.308 | +11.213 |
+
+Baris sandbox adalah instruksi sandbox milik Claude Code sendiri, sekitar 4.740 token, yang
+dinyalakan `sandbox=yes` di kedua profil. Satu halaman yang dibangun dari satu prompt memakan sekitar
+tiga kali token dengan full dibanding tanpa kit, dan tidak lebih banyak dengan lite; tampilan
+halamannya sama saja. [docs/measured.md](docs/measured.md) (berbahasa Inggris) memuat seluruh uji dan
+batasannya.
+
 ## Keterbatasan
 
 - **Plugin tidak bisa membawa izin atau `.claude/rules/`.** Itulah alasan setup ada: ia memasangnya
   ke repo Anda setelah dry run ([ADR 0001](docs/adr/0001-plugins-cannot-carry-permissions.md)).
 - **claude.ai dan Cowork tidak memasang plugin yang punya folder `bin/`.** Mesin setup agent-core ada
   di `bin/`, jadi kit ini membutuhkan Claude Code itu sendiri (CLI atau ekstensi IDE).
+- **Agent lain mendapat guard, bukan plugin.** Codex, Cursor, Antigravity, dan Gemini CLI
+  menjalankan hook guard lewat jembatan dan membaca `AGENTS.md` sendiri; aturan, perintah, agent
+  review, dan skill adalah komponen Claude Code ([docs/agents.md](docs/agents.md)).
 - **Prasyarat:** bash 3.2 atau lebih baru, git, python3 3.8 atau lebih baru (analyzer perintah,
   db-guard, dan setup membutuhkannya), dan jq (opsional). Tanpa python3, safety-check hanya memakai
   aturan teks sederhana dan db-guard menolak setiap panggilan ke tool SQL produksi (tool MCP lain

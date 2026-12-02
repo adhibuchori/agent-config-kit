@@ -35,6 +35,11 @@ What each finding means:
 
 ## Without `--check`
 
+**Changing the profile.** When the user asks to move this repo to another profile (lite to full,
+or back), add `--answer profile=full` (or `profile=lite`) to the `plan` and to the `apply` below.
+The draft then lists what the new profile adds; a file it leaves out stays on disk and is only
+dropped from the lock.
+
 1. Draft:
 
    ```bash

@@ -1244,6 +1244,14 @@
     "src/platform/middleware_tests.rs": {
       "en": "Unit tests of the layers: every bare error status becomes a problem with a code",
       "id": "Unit test layer: setiap status error polos menjadi problem dengan kode"
+    },
+    "src/components/ui/state-view.tsx": {
+      "en": "The block an empty, no-match or failed screen shows: a picture, a title, what to do next and a way out",
+      "id": "Blok yang ditampilkan halaman kosong, tanpa hasil, atau gagal: gambar, judul, langkah berikutnya, dan jalan keluar"
+    },
+    "src/components/ui/state-art.tsx": {
+      "en": "The three line drawings a state block starts from: nothing yet, no match, a failed request",
+      "id": "Tiga gambar garis awal untuk blok state: belum ada data, tanpa hasil, permintaan gagal"
     }
   }
 }

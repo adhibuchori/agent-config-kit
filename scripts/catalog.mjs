@@ -352,7 +352,10 @@ for (const p of plugins) {
       const questions = existsSync(setupPath) ? readJson(setupPath).questions ?? [] : [];
       for (const f of readdirSync(wdir).filter((f) => /\.ya?ml$/.test(f)).sort()) {
         const dest = `.github/workflows/${f}`;
-        const optional = questions.some((q) => Object.values(q.install ?? {}).flat().some((g) => globRe(g).test(dest)));
+        /* The profile question gates every file, so it says nothing about one workflow. */
+        const optional = questions
+          .filter((q) => q.id !== 'profile')
+          .some((q) => Object.values(q.install ?? {}).flat().some((g) => globRe(g).test(dest)));
         workflows.push({ kind: 'workflow', name: f.replace(/\.ya?ml$/, ''), invoke: dest, optional });
       }
     }

@@ -3,6 +3,22 @@
   "conflictsWith": ["agent-ai-fastapi", "agent-be-axum", "agent-be-go", "agent-be-hono", "agent-docs-nextra", "agent-fe-nextjs-static", "agent-ios-swiftui"],
   "questions": [
     {
+      "id": "profile",
+      "ask": "How much of the kit should this repo get: lite or full?",
+      "why": "The same question agent-core asks, for this plugin's files. lite installs no files of this plugin and one short CLAUDE.md section, so the plugin's guard runs and nothing else loads. full adds its rules, traps, check scripts, lint and test config, CI callers and starters. Move up later with /agent-fe-nextjs:sync --answer profile=full.",
+      "choices": ["lite", "full"],
+      "recommended": "lite",
+      "legacy": "full",
+      "detect": "a repo that already has its own CLAUDE.md, rules and CI usually wants lite; a new repo that should follow the kit's workflow wants full",
+      "install": {
+        "lite": [],
+        "full": ["**"]
+      },
+      "scripts": {"full": ["*"]},
+      "snippets": {"full": ["**"]},
+      "fragment": {"lite": "claude-md.lite.md"}
+    },
+    {
       "id": "i18n",
       "ask": "Does this app ship more than one language through next-intl?",
       "why": "Yes installs the translation checks (key parity between catalogues, casing) and .claude/agent-config.json with localePairs, so post-edit tells the agent when one catalogue changed and its partner did not. A single-language app does not need them; check:i18n then prints a skip line and passes.",
@@ -45,6 +61,22 @@
       }
     },
     {
+      "id": "state-views",
+      "ask": "Adopt the empty and error state standard: one StateView block (a picture, a title, what to do next and a way out) wherever a list or a screen can come back empty or fail?",
+      "why": "Left alone, an agent ends an empty list or a failed request in one grey sentence. Yes installs the rule and seeds a StateView component with three line drawings (nothing yet, no match, the request failed) that you restyle or replace with your own illustrations. An app that fetches nothing answers no.",
+      "choices": ["yes", "no"],
+      "recommended": "yes",
+      "detect": "the app fetches lists or has screens that can come back empty: a query hook, a fetch in a hook, an error.tsx or a not-found.tsx",
+      "install": {
+        "yes": [
+          ".claude/rules/web/state-views.md",
+          "src/components/ui/state-view.tsx",
+          "src/components/ui/state-art.tsx",
+          "src/testing/components/ui/state-view.test.tsx"
+        ]
+      }
+    },
+    {
       "id": "skeletons",
       "ask": "Does the app draw loading skeletons that must match the screen they stand in for?",
       "why": "Yes installs the skeleton rule, its standard and check:skeleton-switch, which fails when the preview switch that shows a skeleton on purpose is left on. The agent-fe-nextjs:skeleton skill works from those files. An app without skeletons answers no.",
@@ -81,7 +113,7 @@
     {
       "id": "design-docs",
       "ask": "Will you use the impeccable design skill (installed separately, by reference) and want its PRODUCT.md and DESIGN.md templates?",
-      "why": "Adds PRODUCT.example.md and DESIGN.example.md at the repo root, the product and visual-system files that skill reads. They are templates to fill in and rename; without the skill they are clutter.",
+      "why": "Adds PRODUCT.example.md and DESIGN.example.md at the repo root, the product and visual-system files that skill reads. They are templates to fill in and rename; without the skill they are clutter. The skill itself is yours to add, by reference: `npx skills add pbakaus/impeccable` writes it under .claude/skills/ with a hash in skills-lock.json. Once it is there, web/ui-conventions.md has the agent start new UI through it.",
       "choices": ["yes", "no"],
       "recommended": "no",
       "detect": "skills-lock.json or .claude/skills/ names impeccable, or PRODUCT.md or DESIGN.md exists",
@@ -133,6 +165,8 @@
     "payload.config.json",
     "scripts/check/gates.list",
     "scripts/check/soc.allow.json",
+    "src/components/ui/state-*.tsx",
+    "src/testing/components/ui/state-view.test.tsx",
     "src/lib/api/endpoints/**",
     "src/lib/payload/**",
     "src/testing/lib/api/endpoints/**",

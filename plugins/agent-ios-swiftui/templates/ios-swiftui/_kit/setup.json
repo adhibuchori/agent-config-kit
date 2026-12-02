@@ -3,6 +3,20 @@
   "conflictsWith": ["agent-ai-fastapi", "agent-be-axum", "agent-be-go", "agent-be-hono", "agent-docs-nextra", "agent-fe-nextjs", "agent-fe-nextjs-static"],
   "questions": [
     {
+      "id": "profile",
+      "ask": "How much of the kit should this repo get: lite or full?",
+      "why": "The same question agent-core asks, for this plugin's files. lite installs only the guard config (.claude/agent-config.json) and one short CLAUDE.md section, so the plugin's guard runs and nothing else loads. full adds its rules, traps, check scripts, lint and test config, CI callers and starters. Move up later with /agent-ios-swiftui:sync --answer profile=full.",
+      "choices": ["lite", "full"],
+      "recommended": "lite",
+      "legacy": "full",
+      "detect": "a repo that already has its own CLAUDE.md, rules and CI usually wants lite; a new repo that should follow the kit's workflow wants full",
+      "install": {
+        "lite": [".claude/agent-config.json"],
+        "full": ["**"]
+      },
+      "fragment": {"lite": "claude-md.lite.md"}
+    },
+    {
       "id": "ci-gate",
       "ask": "Run agent-config-kit's iOS quality gate on every pull request (.github/workflows/quality-gate.yml)?",
       "why": "Installs a small caller of the kit's ios-swiftui-quality-gate workflow, pinned to one commit: a Linux job runs SwiftLint, the catalog, error-code, suppression and privacy checks, secrets and the skill scan first; only when it passes does a macOS job with Xcode 27 run the whole gate list, the simulator build with a zero-warning count, the tests and the accessibility audit, the String Catalog check against the build, dead code, client drift and the coverage floor. Read-only token, no secrets, and no signing. It needs GitHub Actions; macOS minutes cost about ten times Linux ones on a private repository. An existing quality-gate.yml is kept either way.",

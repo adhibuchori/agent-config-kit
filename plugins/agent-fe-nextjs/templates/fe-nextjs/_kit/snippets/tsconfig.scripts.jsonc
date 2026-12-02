@@ -1,6 +1,7 @@
-// The checks under scripts/ run on Bun and use its globals. Either keep them out of the app's type
-// check by adding "scripts" to "exclude", or install @types/bun (bun add -d @types/bun) and add
-// "bun" to "compilerOptions.types", so `tsc --noEmit` type-checks the app rather than the tooling.
+// The checks under scripts/ and .github/scripts/ run on Bun and use its globals, and knip.ts
+// imports knip. Until those tools are installed, `next build` and `tsc --noEmit` fail on them.
+// Either keep the tooling out of the app's type check by adding these three to "exclude", or
+// install what it imports (bun add -d @types/bun knip) and add "bun" to "compilerOptions.types".
 {
-  "exclude": ["node_modules", "scripts"]
+  "exclude": ["node_modules", "scripts", ".github", "knip.ts"]
 }

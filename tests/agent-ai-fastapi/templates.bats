@@ -20,7 +20,7 @@ template_paths() {
   [ "$output" = "ai-fastapi" ]
   run jq -r 'keys - ["stack","conflictsWith","questions","seed","snippets","gitignore","packageScripts"] | length' "$f"
   [ "$output" = "0" ]
-  run jq -r '[.questions[] | keys - ["id","ask","why","choices","recommended","detect","install","settings"]] | flatten | length' "$f"
+  run jq -r '[.questions[] | keys - ["id","ask","why","choices","recommended","detect","install","settings","scripts","snippets","legacy","fragment"]] | flatten | length' "$f"
   [ "$output" = "0" ]
   run jq -r '[.questions[] | . as $q | select(($q.choices | index($q.recommended)) == null) | .id] | join(",")' "$f"
   [ "$status" -eq 0 ]

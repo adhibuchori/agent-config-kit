@@ -125,7 +125,7 @@ def matches(glob):
     return [f for f in files if r.match(f)]
 ids = set()
 for q in d["questions"]:
-    assert set(q) <= {"id", "ask", "why", "choices", "recommended", "detect", "install", "settings"}, q
+    assert set(q) <= {"id", "ask", "why", "choices", "recommended", "detect", "install", "settings", "scripts", "snippets", "legacy", "fragment"}, q
     assert q["id"] not in ids; ids.add(q["id"])
     assert q["recommended"] in q["choices"] and q["ask"] and q["why"] and q["detect"], q["id"]
     for choice, globs in q.get("install", {}).items():

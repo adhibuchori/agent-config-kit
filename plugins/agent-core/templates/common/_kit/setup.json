@@ -3,6 +3,19 @@
   "conflictsWith": [],
   "questions": [
     {
+      "id": "profile",
+      "ask": "How much of the kit should this repo get: lite or full?",
+      "why": "lite installs the guards' side only: the permissions, the .env and unlock helpers, the pull-request readiness check and a short CLAUDE.md block. Nothing else is loaded into a session, so it adds the least context, and a guard costs no tokens until it refuses a command. full adds the rules, the check scripts and gates, the CI callers and the CLAUDE.md, AGENTS.md and SSOT.md starters: the whole workflow, with more context in every session. Move up later with /agent-core:sync --answer profile=full.",
+      "choices": ["lite", "full"],
+      "recommended": "lite",
+      "legacy": "full",
+      "detect": "a repo that already has its own CLAUDE.md, rules and CI usually wants lite; a new repo that should follow the kit's workflow wants full",
+      "install": {
+        "lite": [".claude/agent-config.example.json", "docs/unlock.md", "scripts/env/*", "scripts/ops/unlock.sh", "scripts/ops/pr-ready.sh"],
+        "full": ["**"]
+      }
+    },
+    {
       "id": "language",
       "ask": "Which languages does this repo's code use?",
       "why": "Installs the type and dead-code rules for those languages (they load only while Claude edits such files), and for TypeScript the double-assertion check. both means TypeScript and Python; go, rust and swift each stand alone.",
@@ -21,7 +34,7 @@
     {
       "id": "sandbox",
       "ask": "Turn on Claude Code's Bash sandbox for this repo?",
-      "why": "The operating system then stops every command Claude runs from reading real .env files or writing an unlock token, whatever the command line says; the hooks alone only read command text. Linux and WSL2 need bubblewrap and socat; where the sandbox cannot start, Claude Code warns and runs without it.",
+      "why": "The operating system then stops every command Claude runs from reading real .env files or writing an unlock token, whatever the command line says; the hooks alone only read command text. Linux and WSL2 need bubblewrap and socat; where the sandbox cannot start, Claude Code warns and runs without it. Two costs to know: Claude Code adds its own sandbox instructions to every session (about 4,700 tokens, measured on Claude Code 2.1.332), and a command that binds a local port or downloads something, such as a Next.js build, is stopped until you approve it or run it yourself with `!`.",
       "choices": ["yes", "no"],
       "recommended": "yes",
       "detect": ".claude/settings.json already has a sandbox key: yours is kept either way",

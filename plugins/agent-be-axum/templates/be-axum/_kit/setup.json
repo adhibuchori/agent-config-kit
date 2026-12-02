@@ -3,6 +3,21 @@
   "conflictsWith": ["agent-ai-fastapi", "agent-be-go", "agent-be-hono", "agent-docs-nextra", "agent-fe-nextjs", "agent-fe-nextjs-static", "agent-ios-swiftui"],
   "questions": [
     {
+      "id": "profile",
+      "ask": "How much of the kit should this repo get: lite or full?",
+      "why": "The same question agent-core asks, for this plugin's files. lite installs only the guard config (.claude/agent-config.json) and one short CLAUDE.md section, so the plugin's guard runs and nothing else loads. full adds its rules, traps, check scripts, lint and test config, CI callers and starters. Move up later with /agent-be-axum:sync --answer profile=full.",
+      "choices": ["lite", "full"],
+      "recommended": "lite",
+      "legacy": "full",
+      "detect": "a repo that already has its own CLAUDE.md, rules and CI usually wants lite; a new repo that should follow the kit's workflow wants full",
+      "install": {
+        "lite": [".claude/agent-config.json"],
+        "full": ["**"]
+      },
+      "snippets": {"full": ["**"]},
+      "fragment": {"lite": "claude-md.lite.md"}
+    },
+    {
       "id": "migrations",
       "ask": "Does this service own its database schema, so its sqlx migrations live in migrations/ here?",
       "why": "Yes writes .claude/agent-config.json, which keeps migrations/ append-only once a protected branch has a file (migration-guard; edit a migration freely until it merges) and has generated-guard refuse hand edits to .sqlx and openapi.json, plus .squawk.toml, the migration linter's settings for the quality gate, and db/roles.sql: the roles app_owner (the migrator), app_rw (the service, its timeouts on the role) and agent_ro, which the quality gate creates before the tests. Answer no when another repo owns the schema: no migration file is guarded then, and generated-guard falls back to its defaults (openapi.json); add .sqlx to generatedPaths yourself if you commit a query cache.",

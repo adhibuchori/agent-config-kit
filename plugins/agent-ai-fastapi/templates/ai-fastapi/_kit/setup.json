@@ -3,6 +3,21 @@
   "conflictsWith": ["agent-be-axum", "agent-be-go", "agent-be-hono", "agent-docs-nextra", "agent-fe-nextjs", "agent-fe-nextjs-static", "agent-ios-swiftui"],
   "questions": [
     {
+      "id": "profile",
+      "ask": "How much of the kit should this repo get: lite or full?",
+      "why": "The same question agent-core asks, for this plugin's files. lite installs no files of this plugin and one short CLAUDE.md section, so the plugin's guard runs and nothing else loads. full adds its rules, traps, check scripts, lint and test config, CI callers and starters. Move up later with /agent-ai-fastapi:sync --answer profile=full.",
+      "choices": ["lite", "full"],
+      "recommended": "lite",
+      "legacy": "full",
+      "detect": "a repo that already has its own CLAUDE.md, rules and CI usually wants lite; a new repo that should follow the kit's workflow wants full",
+      "install": {
+        "lite": [],
+        "full": ["**"]
+      },
+      "snippets": {"full": ["**"]},
+      "fragment": {"lite": "claude-md.lite.md"}
+    },
+    {
       "id": "pipeline",
       "ask": "Does this service own its database schema and run Alembic migrations here (the pipeline shape)?",
       "why": "Yes adds .claude/examples/pipeline/: rules for pipeline stages, Alembic and pipeline tests, and the AGENTS.md, SSOT.md, pyproject.toml and gate changes to adopt by hand. Nothing there loads until you copy it into .claude/rules/. A service that reads a schema another repo owns, or has no database, answers no. The migration-guard hook is wired either way and stays inert until a migrations folder exists.",

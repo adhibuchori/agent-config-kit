@@ -42,6 +42,7 @@ your team does: plan, review, commit, open a PR, merge.
 - [What gets blocked, and how to turn it off](#what-gets-blocked-and-how-to-turn-it-off)
 - [Unlocking .env and the production database](#unlocking-env-and-the-production-database)
 - [Team setup](#team-setup)
+- [Other agents](#other-agents)
 - [Works well with: RTK and Ponytail](#works-well-with-rtk-and-ponytail)
 - [CI/CD at a glance](#cicd-at-a-glance)
 - [CI: reusable workflows](#ci-reusable-workflows)
@@ -297,6 +298,20 @@ flowchart TD
 `claude plugin update <plugin>@agent-config-kit`, restart Claude Code, and run `/<plugin>:sync` in
 each repo.
 <!-- install:end -->
+
+### Lite or full
+
+Setup's first question is the **profile**.
+
+| Profile | What setup installs | Repo text added to every session |
+| --- | --- | --- |
+| **lite** (recommended) | The permissions, the `.env` and unlock helpers, the pull-request readiness check and one short `CLAUDE.md` block. The guards run; nothing else is loaded. | about 630 tokens |
+| **full** | Everything on this page: the rules, traps, check scripts and gates, lint config, CI callers and the `CLAUDE.md`, `AGENTS.md` and `SSOT.md` starters. | about 5,270 tokens, and more as rules load |
+
+A guard costs no tokens until it refuses a command. Start with lite when the repo already has its
+own conventions or you want only the guards, and move up after a draft with
+`/<plugin>:sync --answer profile=full`. A repo set up before this question existed counts as full.
+The figures are measured: [Cost and overhead](#cost-and-overhead).
 
 **What you will see.** Setup's draft for a small Next.js app starts like this (real output,
 shortened with `…`):
@@ -727,49 +742,49 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 
 | File | When setup installs it | What it is |
 | --- | --- | --- |
-| `.claude/CI-RUNNERS.example.md` | always; sync keeps it current | CI Runners — Two Pools Behind Repository Variables |
-| `.claude/DATABASE.example.md` | always; sync keeps it current | Postgres — MCP Access for Debugging |
-| `.claude/OPERATIONS.example.md` | always; sync keeps it current | Operations — Hooks, GitHub and CI, Reviews, MCP, Deploys, Access |
-| `.claude/agent-config.example.json` | always; sync keeps it current | Every hook setting with its default; copy the keys you change to agent-config.json |
-| `.claude/mcp/cloudflare.example.json` | always; sync keeps it current | An on-demand Cloudflare MCP server, loaded for one session with --mcp-config |
-| `.claude/mcp/deploy-platform.example.json` | always; sync keeps it current | An on-demand deploy-platform MCP server to fill in and pin |
-| `.claude/mcp/vps-provider.example.json` | always; sync keeps it current | An on-demand VPS-provider MCP server to fill in and pin |
-| `.claude/rules/common/folder-shape.md` | always; sync keeps it current | SHAPE — Folder Shape |
-| `.claude/rules/common/working-agreements.md` | once; then yours | Working Agreements |
-| `.claude/rules/go/dead-code.md` | with `language=go`; sync keeps it current | Dead code (Go) |
-| `.claude/rules/go/types.md` | with `language=go`; sync keeps it current | Checked types (Go) |
-| `.claude/rules/python/dead-code.md` | with `language=python` / `language=both`; sync keeps it current | Dead code (Python) |
-| `.claude/rules/python/types.md` | with `language=python` / `language=both`; sync keeps it current | No `Any` (Python) |
-| `.claude/rules/rust/dead-code.md` | with `language=rust`; sync keeps it current | Dead code (Rust) |
-| `.claude/rules/rust/types.md` | with `language=rust`; sync keeps it current | No casts, no `unsafe` (Rust) |
-| `.claude/rules/swift/dead-code.md` | with `language=swift`; sync keeps it current | Dead code (Swift) |
-| `.claude/rules/swift/types.md` | with `language=swift`; sync keeps it current | No forced types (Swift) |
-| `.claude/rules/typescript/dead-code.md` | with `language=typescript` / `language=both`; sync keeps it current | Dead code (TypeScript) |
-| `.claude/rules/typescript/types.md` | with `language=typescript` / `language=both`; sync keeps it current | No `any` (TypeScript) |
+| `.claude/CI-RUNNERS.example.md` | with `profile=full`; sync keeps it current | CI Runners — Two Pools Behind Repository Variables |
+| `.claude/DATABASE.example.md` | with `profile=full`; sync keeps it current | Postgres — MCP Access for Debugging |
+| `.claude/OPERATIONS.example.md` | with `profile=full`; sync keeps it current | Operations — Hooks, GitHub and CI, Reviews, MCP, Deploys, Access |
+| `.claude/agent-config.example.json` | with `profile=lite` / `profile=full`; sync keeps it current | Every hook setting with its default; copy the keys you change to agent-config.json |
+| `.claude/mcp/cloudflare.example.json` | with `profile=full`; sync keeps it current | An on-demand Cloudflare MCP server, loaded for one session with --mcp-config |
+| `.claude/mcp/deploy-platform.example.json` | with `profile=full`; sync keeps it current | An on-demand deploy-platform MCP server to fill in and pin |
+| `.claude/mcp/vps-provider.example.json` | with `profile=full`; sync keeps it current | An on-demand VPS-provider MCP server to fill in and pin |
+| `.claude/rules/common/folder-shape.md` | with `profile=full`; sync keeps it current | SHAPE — Folder Shape |
+| `.claude/rules/common/working-agreements.md` | with `profile=full`; once; then yours | Working Agreements |
+| `.claude/rules/go/dead-code.md` | with `profile=full`, `language=go`; sync keeps it current | Dead code (Go) |
+| `.claude/rules/go/types.md` | with `profile=full`, `language=go`; sync keeps it current | Checked types (Go) |
+| `.claude/rules/python/dead-code.md` | with `profile=full`, `language=python` / `language=both`; sync keeps it current | Dead code (Python) |
+| `.claude/rules/python/types.md` | with `profile=full`, `language=python` / `language=both`; sync keeps it current | No `Any` (Python) |
+| `.claude/rules/rust/dead-code.md` | with `profile=full`, `language=rust`; sync keeps it current | Dead code (Rust) |
+| `.claude/rules/rust/types.md` | with `profile=full`, `language=rust`; sync keeps it current | No casts, no `unsafe` (Rust) |
+| `.claude/rules/swift/dead-code.md` | with `profile=full`, `language=swift`; sync keeps it current | Dead code (Swift) |
+| `.claude/rules/swift/types.md` | with `profile=full`, `language=swift`; sync keeps it current | No forced types (Swift) |
+| `.claude/rules/typescript/dead-code.md` | with `profile=full`, `language=typescript` / `language=both`; sync keeps it current | Dead code (TypeScript) |
+| `.claude/rules/typescript/types.md` | with `profile=full`, `language=typescript` / `language=both`; sync keeps it current | No `any` (TypeScript) |
 | `.claude/settings.json` | merged into yours (additive; your values win) | Permissions (allow, ask, deny) and, from agent-core, the Bash sandbox |
-| `.github/workflows/codeql.yml` | always; sync keeps it current | CodeQL: code scanning on pull requests, advanced setup. |
-| `.github/workflows/dependency-review.yml` | always; sync keeps it current | Dependency Review: fails a pull request that adds or bumps a dependency with a known vulnerability of high or critical severity. |
-| `.github/workflows/workflows-lint.yml` | always; sync keeps it current | Workflows Lint: static checks for GitHub Actions files. |
-| `.gitleaks.toml` | once; then yours | Gitleaks configuration, installed once by /agent-core:setup and yours from then on. |
-| `.mcp.json` | with `mcp=yes`; once; then yours | Project MCP servers, each pinned: Serena, GitHub, Context7, read-only databases |
-| `.skillspector-baseline.yaml` | once; then yours | SkillSpector triage record for scripts/check/skills.sh. |
-| `docs/unlock.md` | always; sync keeps it current | Unlocking secrets and database writes |
-| `scripts/check/ai-config.sh` | always; sync keeps it current | The AI-config checks that pre-commit and the CI quality gate share, so a docs-only commit meets them before CI does. |
-| `scripts/check/double-assertion.sh` | with `language=typescript` / `language=both`; sync keeps it current | Refuses a TypeScript double assertion through `unknown` (`x as unknown as T`), which switches off the compiler's overlap check. |
-| `scripts/check/folder-shape.mjs` | always; sync keeps it current | SHAPE — folder shape. |
-| `scripts/check/gates.sh` | always; sync keeps it current | Runs this repo's gates from scripts/check/gates.list: one log per gate, a table at the end, and the tail of every failure. |
-| `scripts/check/hook-probes.sh` | always; sync keeps it current | Proves the Claude Code hooks block what they must and let through what they must: every probe is fed to its hook the way Claude Code does it, JSON on stdin, and judged by exit code and output. |
-| `scripts/check/hook-probes.tsv` | always; sync keeps it current | Probes for .claude/hooks/safety-check.sh, run by scripts/check/hook-probes.sh. |
-| `scripts/check/secrets.sh` | always; sync keeps it current | Scans the staged changes for secrets before they become a commit: `gitleaks git --staged` (what `gitleaks protect --staged` was) with this repo's .gitleaks.toml. |
-| `scripts/check/skills.sh` | always; sync keeps it current | Scans skills, slash commands, subagents and hooks with NVIDIA SkillSpector, pinned to one commit. |
-| `scripts/check/terms.config.json` | once; then yours | The words this repo refuses, with a reason each, and the exact phrases allowed |
-| `scripts/check/terms.mjs` | always; sync keeps it current | Terms guard: the words a project has decided not to use about itself. |
-| `scripts/env/envfile.py` | always; sync keeps it current | Reads and writes one .env key for show.sh and set.sh, values masked |
-| `scripts/env/set.sh` | always; sync keeps it current | Sets one key of a .env file to the value on stdin, while the user has unlocked env (scripts/ops/unlock.sh env). |
-| `scripts/env/show.sh` | always; sync keeps it current | Lists the keys of a .env file with every secret value masked, then the keys that differ from its template (.env.&lt;target&gt;.example). |
-| `scripts/ops/pr-ready.sh` | always; sync keeps it current | Says whether a pull request can be merged, in one read: its checks, GitHub's mergeability, the review threads nobody resolved, and whether its head is the branch its base expects. |
-| `scripts/ops/unlock.sh` | always; sync keeps it current | Opens one of the locks the hooks keep shut, for a few minutes, or shows or closes them |
-| `scripts/sync/workflows.sh` | always; sync keeps it current | Mirrors _workflow-source/ into .agent/workflows/ and .claude/commands/. |
+| `.github/workflows/codeql.yml` | with `profile=full`; sync keeps it current | CodeQL: code scanning on pull requests, advanced setup. |
+| `.github/workflows/dependency-review.yml` | with `profile=full`; sync keeps it current | Dependency Review: fails a pull request that adds or bumps a dependency with a known vulnerability of high or critical severity. |
+| `.github/workflows/workflows-lint.yml` | with `profile=full`; sync keeps it current | Workflows Lint: static checks for GitHub Actions files. |
+| `.gitleaks.toml` | with `profile=full`; once; then yours | Gitleaks configuration, installed once by /agent-core:setup and yours from then on. |
+| `.mcp.json` | with `profile=full`, `mcp=yes`; once; then yours | Project MCP servers, each pinned: Serena, GitHub, Context7, read-only databases |
+| `.skillspector-baseline.yaml` | with `profile=full`; once; then yours | SkillSpector triage record for scripts/check/skills.sh. |
+| `docs/unlock.md` | with `profile=lite` / `profile=full`; sync keeps it current | Unlocking secrets and database writes |
+| `scripts/check/ai-config.sh` | with `profile=full`; sync keeps it current | The AI-config checks that pre-commit and the CI quality gate share, so a docs-only commit meets them before CI does. |
+| `scripts/check/double-assertion.sh` | with `profile=full`, `language=typescript` / `language=both`; sync keeps it current | Refuses a TypeScript double assertion through `unknown` (`x as unknown as T`), which switches off the compiler's overlap check. |
+| `scripts/check/folder-shape.mjs` | with `profile=full`; sync keeps it current | SHAPE — folder shape. |
+| `scripts/check/gates.sh` | with `profile=full`; sync keeps it current | Runs this repo's gates from scripts/check/gates.list: one log per gate, a table at the end, and the tail of every failure. |
+| `scripts/check/hook-probes.sh` | with `profile=full`; sync keeps it current | Proves the Claude Code hooks block what they must and let through what they must: every probe is fed to its hook the way Claude Code does it, JSON on stdin, and judged by exit code and output. |
+| `scripts/check/hook-probes.tsv` | with `profile=full`; sync keeps it current | Probes for .claude/hooks/safety-check.sh, run by scripts/check/hook-probes.sh. |
+| `scripts/check/secrets.sh` | with `profile=full`; sync keeps it current | Scans the staged changes for secrets before they become a commit: `gitleaks git --staged` (what `gitleaks protect --staged` was) with this repo's .gitleaks.toml. |
+| `scripts/check/skills.sh` | with `profile=full`; sync keeps it current | Scans skills, slash commands, subagents and hooks with NVIDIA SkillSpector, pinned to one commit. |
+| `scripts/check/terms.config.json` | with `profile=full`; once; then yours | The words this repo refuses, with a reason each, and the exact phrases allowed |
+| `scripts/check/terms.mjs` | with `profile=full`; sync keeps it current | Terms guard: the words a project has decided not to use about itself. |
+| `scripts/env/envfile.py` | with `profile=lite` / `profile=full`; sync keeps it current | Reads and writes one .env key for show.sh and set.sh, values masked |
+| `scripts/env/set.sh` | with `profile=lite` / `profile=full`; sync keeps it current | Sets one key of a .env file to the value on stdin, while the user has unlocked env (scripts/ops/unlock.sh env). |
+| `scripts/env/show.sh` | with `profile=lite` / `profile=full`; sync keeps it current | Lists the keys of a .env file with every secret value masked, then the keys that differ from its template (.env.&lt;target&gt;.example). |
+| `scripts/ops/pr-ready.sh` | with `profile=lite` / `profile=full`; sync keeps it current | Says whether a pull request can be merged, in one read: its checks, GitHub's mergeability, the review threads nobody resolved, and whether its head is the branch its base expects. |
+| `scripts/ops/unlock.sh` | with `profile=lite` / `profile=full`; sync keeps it current | Opens one of the locks the hooks keep shut, for a few minutes, or shows or closes them |
+| `scripts/sync/workflows.sh` | with `profile=full`; sync keeps it current | Mirrors _workflow-source/ into .agent/workflows/ and .claude/commands/. |
 | `CLAUDE.md` | one managed block, appended | `## Agent config kit` |
 | `.gitignore` | one managed block (3 lines) | `.claude/state/`, `.claude/settings.local.json`, `.claude/session-logs/` |
 | `package.json` | missing scripts only: unlock | `scripts` |
@@ -782,63 +797,63 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 
 | File | When setup installs it | What it is |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | with `analytics=yes`; once; then yours | Analytics — Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | with `serena-workspace=yes`; once; then yours | Serena — Multi-Repo Workspace Scoping |
-| `.claude/anti-patterns/INDEX.md` | once; then yours | Anti-Patterns Index |
-| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | always; sync keeps it current | A check whose scanner matches nothing reports success |
-| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | always; sync keeps it current | `git apply --check` passes, then the patch deletes the files |
-| `.claude/anti-patterns/hooks-read-env-vars-never-set.md` | always; sync keeps it current | A hook that reads `CLAUDE_TOOL_INPUT_*` never fires |
-| `.claude/anti-patterns/hooks-silent-noop-on-macos.md` | always; sync keeps it current | Hooks that silently do nothing on macOS |
-| `.claude/anti-patterns/pythonpath-breaks-mypy-plugin.md` | always; sync keeps it current | Inherited `PYTHONPATH` breaks mypy's pydantic plugin |
-| `.claude/anti-patterns/shared-git-index-across-sessions.md` | always; sync keeps it current | One checkout, several sessions, one `.git/index` |
-| `.claude/docs/code-review-checklist.md` | once; then yours | Code Review Checklist |
-| `.claude/examples/pipeline/README.md` | with `pipeline=yes`; once; then yours | Pipeline shape — a service that owns its schema |
-| `.claude/examples/pipeline/alembic.md` | with `pipeline=yes`; once; then yours | Alembic and the Schema |
-| `.claude/examples/pipeline/pipeline-testing.md` | with `pipeline=yes`; once; then yours | Testing the Pipeline |
-| `.claude/examples/pipeline/pipeline.md` | with `pipeline=yes`; once; then yours | Pipeline Patterns |
-| `.claude/rules/backend/fastapi.md` | always; sync keeps it current | FastAPI Patterns |
-| `.claude/rules/backend/performance.md` | always; sync keeps it current | Performance |
-| `.claude/rules/backend/providers.md` | always; sync keeps it current | Providers — the wrapping-API layer |
-| `.claude/rules/backend/testing.md` | always; sync keeps it current | Testing Conventions |
-| `.claude/rules/common/coding-style.md` | always; sync keeps it current | Coding Style |
-| `.claude/rules/common/patterns.md` | always; sync keeps it current | Common Patterns |
-| `.claude/rules/common/payload-contract.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
-| `.claude/rules/common/testing.md` | always; sync keeps it current | Testing Requirements |
-| `.claude/rules/python/coverage.md` | always; sync keeps it current | COVER — Test Coverage (Python) |
+| `.claude/ANALYTICS.example.md` | with `profile=full`, `analytics=yes`; once; then yours | Analytics — Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | with `profile=full`, `serena-workspace=yes`; once; then yours | Serena — Multi-Repo Workspace Scoping |
+| `.claude/anti-patterns/INDEX.md` | with `profile=full`; once; then yours | Anti-Patterns Index |
+| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | with `profile=full`; sync keeps it current | A check whose scanner matches nothing reports success |
+| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | with `profile=full`; sync keeps it current | `git apply --check` passes, then the patch deletes the files |
+| `.claude/anti-patterns/hooks-read-env-vars-never-set.md` | with `profile=full`; sync keeps it current | A hook that reads `CLAUDE_TOOL_INPUT_*` never fires |
+| `.claude/anti-patterns/hooks-silent-noop-on-macos.md` | with `profile=full`; sync keeps it current | Hooks that silently do nothing on macOS |
+| `.claude/anti-patterns/pythonpath-breaks-mypy-plugin.md` | with `profile=full`; sync keeps it current | Inherited `PYTHONPATH` breaks mypy's pydantic plugin |
+| `.claude/anti-patterns/shared-git-index-across-sessions.md` | with `profile=full`; sync keeps it current | One checkout, several sessions, one `.git/index` |
+| `.claude/docs/code-review-checklist.md` | with `profile=full`; once; then yours | Code Review Checklist |
+| `.claude/examples/pipeline/README.md` | with `profile=full`, `pipeline=yes`; once; then yours | Pipeline shape — a service that owns its schema |
+| `.claude/examples/pipeline/alembic.md` | with `profile=full`, `pipeline=yes`; once; then yours | Alembic and the Schema |
+| `.claude/examples/pipeline/pipeline-testing.md` | with `profile=full`, `pipeline=yes`; once; then yours | Testing the Pipeline |
+| `.claude/examples/pipeline/pipeline.md` | with `profile=full`, `pipeline=yes`; once; then yours | Pipeline Patterns |
+| `.claude/rules/backend/fastapi.md` | with `profile=full`; sync keeps it current | FastAPI Patterns |
+| `.claude/rules/backend/performance.md` | with `profile=full`; sync keeps it current | Performance |
+| `.claude/rules/backend/providers.md` | with `profile=full`; sync keeps it current | Providers — the wrapping-API layer |
+| `.claude/rules/backend/testing.md` | with `profile=full`; sync keeps it current | Testing Conventions |
+| `.claude/rules/common/coding-style.md` | with `profile=full`; sync keeps it current | Coding Style |
+| `.claude/rules/common/patterns.md` | with `profile=full`; sync keeps it current | Common Patterns |
+| `.claude/rules/common/payload-contract.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
+| `.claude/rules/common/testing.md` | with `profile=full`; sync keeps it current | Testing Requirements |
+| `.claude/rules/python/coverage.md` | with `profile=full`; sync keeps it current | COVER — Test Coverage (Python) |
 | `.claude/settings.json` | merged into yours (additive; your values win) | Permissions (allow, ask, deny) and, from agent-core, the Bash sandbox |
-| `.dockerignore` | once; then yours | The Docker build context. |
-| `.github/CODEOWNERS` | once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `pr-templates=yes`; once; then yours | The pull-request template for work going into dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `pr-templates=yes`; once; then yours | The pull-request template for a dev to prod promotion |
-| `.github/workflows/deepseek-review.yml` | with `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-ai-fastapi:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yml` | with `ci-gate=yes`; sync keeps it current | Quality Gate for a FastAPI + LLM service: every pull request into a protected branch runs the FastAPI gate that agent-config-kit ships as a reusable workflow (ai-fastapi-quality-gate.yml; its header lists the checks). |
-| `.pre-commit-config.yaml` | once; then yours | The commit gate. |
-| `AGENTS.md` | once, if missing; then yours | AGENTS.md — &lt;repo-name&gt; |
+| `.dockerignore` | with `profile=full`; once; then yours | The Docker build context. |
+| `.github/CODEOWNERS` | with `profile=full`; once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `profile=full`, `pr-templates=yes`; once; then yours | The pull-request template for work going into dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `profile=full`, `pr-templates=yes`; once; then yours | The pull-request template for a dev to prod promotion |
+| `.github/workflows/deepseek-review.yml` | with `profile=full`, `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-ai-fastapi:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yml` | with `profile=full`, `ci-gate=yes`; sync keeps it current | Quality Gate for a FastAPI + LLM service: every pull request into a protected branch runs the FastAPI gate that agent-config-kit ships as a reusable workflow (ai-fastapi-quality-gate.yml; its header lists the checks). |
+| `.pre-commit-config.yaml` | with `profile=full`; once; then yours | The commit gate. |
+| `AGENTS.md` | with `profile=full`; once, if missing; then yours | AGENTS.md — &lt;repo-name&gt; |
 | `CLAUDE.md` | the starter, when the repo has no CLAUDE.md | &lt;Project Name&gt; — Claude Code Config |
-| `SSOT.md` | once, if missing; then yours | SSOT.md — &lt;repo-name&gt; |
-| `payload.config.json` | with `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
-| `pyproject.toml` | once, if missing; then yours | Python project and tool settings: ruff, mypy, pytest, coverage, vulture |
-| `scripts/check/coverage-policy.mjs` | always; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/gates.list` | once; then yours | This repo's gates. |
-| `scripts/check/payload-vectors.json` | with `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
-| `scripts/vulture/whitelist.py` | once; then yours | Names vulture must not report as dead code |
-| `src/app/core/payload/__init__.py` | with `payload-encryption=yes`; once; then yours | The payload contract package. |
-| `src/app/core/payload/codec.py` | with `payload-encryption=yes`; once; then yours | Sealing and opening JSON envelopes with AES-256-GCM. |
-| `src/app/core/payload/envelope.py` | with `payload-encryption=yes`; once; then yours | The envelope format, freshness and AAD builders. |
-| `src/app/core/payload/errors.py` | with `payload-encryption=yes`; once; then yours | The payload error codes. |
-| `src/app/core/payload/keys.py` | with `payload-encryption=yes`; once; then yours | Pre-shared key rings for server-to-server hops. |
-| `src/app/core/payload/middleware.py` | with `payload-encryption=yes`; once; then yours | The payload contract as plain ASGI middleware. |
-| `src/app/core/payload/mode.py` | with `payload-encryption=yes`; once; then yours | The strict/off switch of the payload contract. |
-| `src/app/core/payload/policy.py` | with `payload-encryption=yes`; once; then yours | The route registry types and the policy decisions. |
-| `tests/unit/core/payload/__init__.py` | with `payload-encryption=yes`; once; then yours | Tests for the payload contract; a package so their module names never collide. |
-| `tests/unit/core/payload/test_codec.py` | with `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.codec: part of the payload contract. |
-| `tests/unit/core/payload/test_envelope.py` | with `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.envelope: part of the payload contract. |
-| `tests/unit/core/payload/test_keys.py` | with `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.keys: part of the payload contract. |
-| `tests/unit/core/payload/test_middleware.py` | with `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.middleware: part of the payload contract. |
-| `tests/unit/core/payload/test_mode.py` | with `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.mode: part of the payload contract. |
-| `tests/unit/core/payload/test_policy.py` | with `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.policy: part of the payload contract. |
-| `tests/unit/core/payload/test_vectors.py` | with `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.vectors: part of the payload contract. |
+| `SSOT.md` | with `profile=full`; once, if missing; then yours | SSOT.md — &lt;repo-name&gt; |
+| `payload.config.json` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
+| `pyproject.toml` | with `profile=full`; once, if missing; then yours | Python project and tool settings: ruff, mypy, pytest, coverage, vulture |
+| `scripts/check/coverage-policy.mjs` | with `profile=full`; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/gates.list` | with `profile=full`; once; then yours | This repo's gates. |
+| `scripts/check/payload-vectors.json` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
+| `scripts/vulture/whitelist.py` | with `profile=full`; once; then yours | Names vulture must not report as dead code |
+| `src/app/core/payload/__init__.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract package. |
+| `src/app/core/payload/codec.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | Sealing and opening JSON envelopes with AES-256-GCM. |
+| `src/app/core/payload/envelope.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | The envelope format, freshness and AAD builders. |
+| `src/app/core/payload/errors.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload error codes. |
+| `src/app/core/payload/keys.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | Pre-shared key rings for server-to-server hops. |
+| `src/app/core/payload/middleware.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract as plain ASGI middleware. |
+| `src/app/core/payload/mode.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | The strict/off switch of the payload contract. |
+| `src/app/core/payload/policy.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | The route registry types and the policy decisions. |
+| `tests/unit/core/payload/__init__.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for the payload contract; a package so their module names never collide. |
+| `tests/unit/core/payload/test_codec.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.codec: part of the payload contract. |
+| `tests/unit/core/payload/test_envelope.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.envelope: part of the payload contract. |
+| `tests/unit/core/payload/test_keys.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.keys: part of the payload contract. |
+| `tests/unit/core/payload/test_middleware.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.middleware: part of the payload contract. |
+| `tests/unit/core/payload/test_mode.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.mode: part of the payload contract. |
+| `tests/unit/core/payload/test_policy.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.policy: part of the payload contract. |
+| `tests/unit/core/payload/test_vectors.py` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for app.core.payload.vectors: part of the payload contract. |
 | `CLAUDE.md` | one managed block, appended | `## Agent config kit` |
 | `.gitignore` | one managed block (18 lines) | `.serena/`, `.skillspector/`, `.env`, `.env.*`, `!.env.example`, `!.env.*.example`, `.venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `.import_linter_cache/`, `.coverage`, `htmlcov/`, `dist/`, `build/`, `*.egg-info/` |
 | `pyproject.toml` | by hand: the draft names `_kit/snippets/pyproject.tools.toml` | |
@@ -850,127 +865,127 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 
 | File | When setup installs it | What it is |
 | --- | --- | --- |
-| `.cargo/config.toml` | once; then yours | Cargo reads this on every call in the repo, so the hook, the gates, CI and every laptop agree. |
-| `.claude/ANALYTICS.example.md` | with `analytics=yes`; sync keeps it current | Analytics — Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | with `serena-workspace=yes`; sync keeps it current | Serena — Multi-Repo Workspace Scoping |
-| `.claude/agent-config.json` | with `migrations=yes`; once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | once; then yours | Anti-Patterns Index |
-| `.claude/anti-patterns/axum-json-rejection-echoes-input.md` | always; sync keeps it current | axum's `Json` rejection quotes the value the client sent |
-| `.claude/anti-patterns/cached-plan-after-schema-change.md` | always; sync keeps it current | `cached plan must not change result type` after a migration |
-| `.claude/anti-patterns/cic-inside-transaction.md` | always; sync keeps it current | `CREATE INDEX CONCURRENTLY` inside a transaction |
-| `.claude/anti-patterns/cic-retry-keeps-invalid-index.md` | always; sync keeps it current | A retried `CREATE INDEX CONCURRENTLY IF NOT EXISTS` keeps an INVALID index |
-| `.claude/anti-patterns/ddl-without-lock-timeout.md` | always; sync keeps it current | DDL without `lock_timeout` stalls every query on the table |
-| `.claude/anti-patterns/default-privileges-without-for-role.md` | always; sync keeps it current | `ALTER DEFAULT PRIVILEGES` without `FOR ROLE` |
-| `.claude/anti-patterns/enum-value-used-in-same-transaction.md` | always; sync keeps it current | A new enum value used in the transaction that added it |
-| `.claude/anti-patterns/inner-allow-escapes-allow-attributes.md` | always; sync keeps it current | `#![allow(...)]` passes clippy's `allow_attributes` and never goes stale |
-| `.claude/anti-patterns/panic-abort-kills-catchpanic.md` | always; sync keeps it current | `panic = "abort"` turns CatchPanicLayer off in production, and no test notices |
-| `.claude/anti-patterns/pgbouncer-rejects-startup-parameters.md` | always; sync keeps it current | PgBouncer refuses timeouts sent as startup parameters |
-| `.claude/anti-patterns/read-only-default-is-not-a-boundary.md` | always; sync keeps it current | A read-only default is not a read-only role |
-| `.claude/anti-patterns/request-id-trusts-client.md` | always; sync keeps it current | `SetRequestIdLayer` keeps whatever `x-request-id` the client sent |
-| `.claude/anti-patterns/serde-accepts-unknown-fields.md` | always; sync keeps it current | serde accepts fields the type does not have |
-| `.claude/anti-patterns/session-state-behind-transaction-pooler.md` | always; sync keeps it current | Session state behind a transaction pooler |
-| `.claude/anti-patterns/sqlx-applies-older-migration-silently.md` | always; sync keeps it current | sqlx applies a migration older than the newest applied one, out of order |
-| `.claude/anti-patterns/sqlx-macros-read-ancestor-env.md` | always; sync keeps it current | sqlx's macros read `.env` files from every parent folder at compile time |
-| `.claude/anti-patterns/sqlx-persistent-false-behind-pooler.md` | always; sync keeps it current | `.persistent(false)` behind a transaction pooler returns another client's rows |
-| `.claude/anti-patterns/timeoutlayer-new-answers-408.md` | always; sync keeps it current | `TimeoutLayer::new` answers 408, and it is deprecated |
-| `.claude/anti-patterns/unindexed-foreign-keys.md` | always; sync keeps it current | Foreign keys without an index |
-| `.claude/anti-patterns/utoipa-route-bypasses-spec.md` | always; sync keeps it current | A route added with `.route()` is served but missing from `openapi.json` |
-| `.claude/rules/backend/payload.md` | with `payload-encryption=yes`; sync keeps it current | Payload contract in Rust (Rules 30 to 34) |
-| `.claude/rules/backend/postgres.md` | always; sync keeps it current | PostgreSQL |
-| `.claude/rules/backend/rust-service.md` | always; sync keeps it current | Rust + Axum service |
-| `.claude/rules/backend/testing.md` | always; sync keeps it current | Testing (Rule 25, Rule 26) |
-| `.claude/rules/common/error-codes.md` | always; sync keeps it current | Error codes (Rules 6 to 9) |
-| `.claude/rules/common/payload-contract.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
-| `.claude/rules/rust/coverage.md` | always; sync keeps it current | COVER: coverage in Rust (Rule 25) |
+| `.cargo/config.toml` | with `profile=full`; once; then yours | Cargo reads this on every call in the repo, so the hook, the gates, CI and every laptop agree. |
+| `.claude/ANALYTICS.example.md` | with `profile=full`, `analytics=yes`; sync keeps it current | Analytics — Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | with `profile=full`, `serena-workspace=yes`; sync keeps it current | Serena — Multi-Repo Workspace Scoping |
+| `.claude/agent-config.json` | with `profile=lite` / `profile=full`, `migrations=yes`; once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | with `profile=full`; once; then yours | Anti-Patterns Index |
+| `.claude/anti-patterns/axum-json-rejection-echoes-input.md` | with `profile=full`; sync keeps it current | axum's `Json` rejection quotes the value the client sent |
+| `.claude/anti-patterns/cached-plan-after-schema-change.md` | with `profile=full`; sync keeps it current | `cached plan must not change result type` after a migration |
+| `.claude/anti-patterns/cic-inside-transaction.md` | with `profile=full`; sync keeps it current | `CREATE INDEX CONCURRENTLY` inside a transaction |
+| `.claude/anti-patterns/cic-retry-keeps-invalid-index.md` | with `profile=full`; sync keeps it current | A retried `CREATE INDEX CONCURRENTLY IF NOT EXISTS` keeps an INVALID index |
+| `.claude/anti-patterns/ddl-without-lock-timeout.md` | with `profile=full`; sync keeps it current | DDL without `lock_timeout` stalls every query on the table |
+| `.claude/anti-patterns/default-privileges-without-for-role.md` | with `profile=full`; sync keeps it current | `ALTER DEFAULT PRIVILEGES` without `FOR ROLE` |
+| `.claude/anti-patterns/enum-value-used-in-same-transaction.md` | with `profile=full`; sync keeps it current | A new enum value used in the transaction that added it |
+| `.claude/anti-patterns/inner-allow-escapes-allow-attributes.md` | with `profile=full`; sync keeps it current | `#![allow(...)]` passes clippy's `allow_attributes` and never goes stale |
+| `.claude/anti-patterns/panic-abort-kills-catchpanic.md` | with `profile=full`; sync keeps it current | `panic = "abort"` turns CatchPanicLayer off in production, and no test notices |
+| `.claude/anti-patterns/pgbouncer-rejects-startup-parameters.md` | with `profile=full`; sync keeps it current | PgBouncer refuses timeouts sent as startup parameters |
+| `.claude/anti-patterns/read-only-default-is-not-a-boundary.md` | with `profile=full`; sync keeps it current | A read-only default is not a read-only role |
+| `.claude/anti-patterns/request-id-trusts-client.md` | with `profile=full`; sync keeps it current | `SetRequestIdLayer` keeps whatever `x-request-id` the client sent |
+| `.claude/anti-patterns/serde-accepts-unknown-fields.md` | with `profile=full`; sync keeps it current | serde accepts fields the type does not have |
+| `.claude/anti-patterns/session-state-behind-transaction-pooler.md` | with `profile=full`; sync keeps it current | Session state behind a transaction pooler |
+| `.claude/anti-patterns/sqlx-applies-older-migration-silently.md` | with `profile=full`; sync keeps it current | sqlx applies a migration older than the newest applied one, out of order |
+| `.claude/anti-patterns/sqlx-macros-read-ancestor-env.md` | with `profile=full`; sync keeps it current | sqlx's macros read `.env` files from every parent folder at compile time |
+| `.claude/anti-patterns/sqlx-persistent-false-behind-pooler.md` | with `profile=full`; sync keeps it current | `.persistent(false)` behind a transaction pooler returns another client's rows |
+| `.claude/anti-patterns/timeoutlayer-new-answers-408.md` | with `profile=full`; sync keeps it current | `TimeoutLayer::new` answers 408, and it is deprecated |
+| `.claude/anti-patterns/unindexed-foreign-keys.md` | with `profile=full`; sync keeps it current | Foreign keys without an index |
+| `.claude/anti-patterns/utoipa-route-bypasses-spec.md` | with `profile=full`; sync keeps it current | A route added with `.route()` is served but missing from `openapi.json` |
+| `.claude/rules/backend/payload.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload contract in Rust (Rules 30 to 34) |
+| `.claude/rules/backend/postgres.md` | with `profile=full`; sync keeps it current | PostgreSQL |
+| `.claude/rules/backend/rust-service.md` | with `profile=full`; sync keeps it current | Rust + Axum service |
+| `.claude/rules/backend/testing.md` | with `profile=full`; sync keeps it current | Testing (Rule 25, Rule 26) |
+| `.claude/rules/common/error-codes.md` | with `profile=full`; sync keeps it current | Error codes (Rules 6 to 9) |
+| `.claude/rules/common/payload-contract.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
+| `.claude/rules/rust/coverage.md` | with `profile=full`; sync keeps it current | COVER: coverage in Rust (Rule 25) |
 | `.claude/settings.json` | merged into yours (additive; your values win) | Permissions (allow, ask, deny) and, from agent-core, the Bash sandbox |
-| `.config/nextest.toml` | once; then yours | cargo-nextest runs each test in its own process. |
-| `.env.ci.example` | once; then yours | The variables the tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
-| `.githooks/pre-commit` | once; then yours | The commit gate: the gates for what is staged, from the list CI runs. |
-| `.github/CODEOWNERS` | once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `pr-templates=yes`; once; then yours | The pull-request template for work going into dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `pr-templates=yes`; once; then yours | The pull-request template for a dev to prod promotion |
-| `.github/workflows/deepseek-review.yml` | with `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-be-axum:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yml` | with `ci-gate=yes`; sync keeps it current | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
-| `.squawk.toml` | with `migrations=yes`; once; then yours | squawk, the migration linter the quality gate runs over migrations/ (an exact release: new releases turn rules on). |
-| `AGENTS.md` | once, if missing; then yours | AGENTS.md — &lt;repo-name&gt; |
+| `.config/nextest.toml` | with `profile=full`; once; then yours | cargo-nextest runs each test in its own process. |
+| `.env.ci.example` | with `profile=full`; once; then yours | The variables the tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
+| `.githooks/pre-commit` | with `profile=full`; once; then yours | The commit gate: the gates for what is staged, from the list CI runs. |
+| `.github/CODEOWNERS` | with `profile=full`; once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `profile=full`, `pr-templates=yes`; once; then yours | The pull-request template for work going into dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `profile=full`, `pr-templates=yes`; once; then yours | The pull-request template for a dev to prod promotion |
+| `.github/workflows/deepseek-review.yml` | with `profile=full`, `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-be-axum:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yml` | with `profile=full`, `ci-gate=yes`; sync keeps it current | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
+| `.squawk.toml` | with `profile=full`, `migrations=yes`; once; then yours | squawk, the migration linter the quality gate runs over migrations/ (an exact release: new releases turn rules on). |
+| `AGENTS.md` | with `profile=full`; once, if missing; then yours | AGENTS.md — &lt;repo-name&gt; |
 | `CLAUDE.md` | the starter, when the repo has no CLAUDE.md | &lt;Project Name&gt; |
-| `Cargo.toml` | once, if missing; then yours | A new Rust + Axum service, from agent-be-axum's starter. |
-| `build.rs` | once; then yours | Rebuilds the crate when migrations/ changes. |
-| `clippy.toml` | once; then yours | Clippy's settings for this repo. |
-| `db/roles.sql` | with `migrations=yes`; once; then yours | The database roles: the migrator, the service (DML only, its timeouts) and the read-only agent role |
-| `deny.toml` | once; then yours | cargo-deny: advisories, bans, licenses and sources over the crates the build really uses. |
-| `openapi.json` | once; then yours | The OpenAPI document cargo run --bin openapi writes from the handlers; generated, never edited |
-| `payload.config.json` | with `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
-| `rust-toolchain.toml` | once; then yours | The toolchain every cargo call in this repo uses: an exact release, the same on every laptop and in CI. |
-| `rustfmt.toml` | once; then yours | rustfmt, stable options only: stable rustfmt ignores an unstable key with a warning and exit 0, so scripts/check/rustfmt.sh fails on that warning. |
-| `scripts/check/cargo-policy.sh` | always; sync keeps it current | The settings every cargo call in this repo depends on, held in place (Rules 27 to 29): - .cargo/config.toml sets [build] warnings = "deny" and [env] SQLX_OFFLINE = "true", and holds no [source], [registries], [registry] or [net] table and no runner: those would swap where crates come from or what runs the binaries, for every cargo call at once; - clippy.toml is at the root (without it clippy reads one from a parent folder); - rust-toolchain.toml pins an exact release, and Cargo.toml's rust-version, when set, names it; - Cargo.lock is tracked, and every cargo build, check, clippy, test, nextest, llvm-cov, run, doc, bench or install in gates.list, .githooks/, .github/workflows/ and a Dockerfile passes --locked (or --frozen); - [profile.release] sets overflow-checks = true, and no profile sets panic = "abort", which would end the process where CatchPanicLayer answers 500, while every test still passes. |
-| `scripts/check/ci-env.sh` | always; sync keeps it current | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
-| `scripts/check/coverage-exempt.txt` | once; then yours | Files left out of the coverage report: `&lt;glob&gt; # &lt;reason&gt;`, one per line, from the categories .claude/rules/rust/coverage.md lists. |
-| `scripts/check/coverage-per-file.mjs` | always; sync keeps it current | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
-| `scripts/check/coverage-policy.mjs` | always; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/coverage.sh` | always; sync keeps it current | COVER: every test, with coverage, then each file at 100% of its lines and functions (.claude/rules/rust/coverage.md). |
-| `scripts/check/gates.list` | once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .githooks/pre-commit. |
-| `scripts/check/migrations.sh` | always; sync keeps it current | The sqlx migrations in migrations/ (Rules 11 and 12). |
-| `scripts/check/payload-registry.mjs` | always; sync keeps it current | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
-| `scripts/check/payload-vectors.json` | with `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
-| `scripts/check/pooler.sh` | once; then yours | The pooler tier: tests/pooler runs the service's own pool through PgBouncer in transaction mode, where prepared statements, startup parameters and session settings break without an error. |
-| `scripts/check/rust-source.mjs` | always; sync keeps it current | Rust source checks that the compiler and clippy do not make, over every tracked or new *.rs file (target/ and .sqlx/ aside, and a file that says @generated in its first five lines) |
-| `scripts/check/rustfmt.sh` | always; sync keeps it current | The format gate: `cargo fmt --check` over the whole crate, read-only. |
-| `scripts/generate/payload-registry.mjs` | always; sync keeps it current | Writes the payload registry from the OpenAPI document and payload.config.json. |
-| `scripts/generate/payload-server-key.mjs` | with `payload-encryption=yes`; sync keeps it current | Writes a new P-256 key pair for the payload contract's key agreement, in the form PAYLOAD_SERVER_JWK holds it: base64url of the UTF-8 JSON {kty, crv, d, x, y}. |
-| `scripts/lib/payload-registry.mjs` | always; sync keeps it current | The payload registry's shared half for the Go, Rust and Swift stacks. |
-| `src/bin/openapi.rs` | once; then yours | Writes the `OpenAPI` document to openapi.json at the crate root: `cargo run --locked --quiet --bin openapi`. |
-| `src/lib.rs` | once; then yours | The service as a library: `main.rs`, `bin/openapi.rs` and the tests build it through [`app`] and [`openapi`]. |
-| `src/main.rs` | once; then yours | Starts the service: configuration, the startup checks, the pool, and a server that drains in bounded time on SIGTERM or Ctrl-C. |
-| `src/payload/boundary.rs` | with `payload-encryption=yes`; once; then yours | The boundary: everything the HTTP glue (`src/routes/payload.rs`) asks of the contract, with no HTTP type in it. |
-| `src/payload/boundary_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of the payload boundary: startup refusals, which sides a route seals, the exchange key, opening and sealing |
-| `src/payload/cipher.rs` | with `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM with a 96-bit nonce and the 128-bit tag appended. |
-| `src/payload/cipher_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of AES-256-GCM: a fresh nonce per seal, one refusal for every failure, a key that never prints |
-| `src/payload/code.rs` | with `payload-encryption=yes`; once; then yours | The closed set of ways an envelope can fail to become a payload (Rule 34). |
-| `src/payload/code_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of the ENVELOPE_* codes: wire names, titles and problem types from the contract table |
-| `src/payload/codec.rs` | with `payload-encryption=yes`; once; then yours | A JSON body into an envelope and back: the one place that decides the order of operations. |
-| `src/payload/codec_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of sealing and opening JSON: freshness first, base64url fields, plaintext that is not JSON |
-| `src/payload/ecdh.rs` | with `payload-encryption=yes`; once; then yours | Key agreement for public clients (a browser, an app), which can hold no secret: a bundle is readable. |
-| `src/payload/ecdh_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of the server key and the key agreement. |
-| `src/payload/encoding.rs` | with `payload-encryption=yes`; once; then yours | Bytes on the wire: every binary field of an envelope (nonce, ciphertext, a public key) travels inside JSON or a header as unpadded base64url, the characters a URL, a header parser or a log pipeline leaves alone. |
-| `src/payload/encoding_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of base64url: unpadded on the wire, standard base64 read too |
-| `src/payload/endpoints_generated.rs` | with `payload-encryption=yes`; once; then yours | @generated by scripts/generate/payload-registry.mjs. |
-| `src/payload/envelope.rs` | with `payload-encryption=yes`; once; then yours | The wire format: what an envelope is, and what its ciphertext is bound to. |
-| `src/payload/envelope_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of the envelope: version 1 only, the two-minute window, the AAD strings |
-| `src/payload/keyring.rs` | with `payload-encryption=yes`; once; then yours | Pre-shared keys for server callers, which never reach a client a person runs. |
-| `src/payload/keyring_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of the key ring: kid:base64key, rotation with _NEXT, refusals by variable name |
-| `src/payload/mod.rs` | with `payload-encryption=yes`; once; then yours | The payload contract's core (`.claude/PAYLOAD-CONTRACT.md`, Rules 30 to 34): envelopes, the cipher, key agreement, the key ring, the switch and the endpoint registry. |
-| `src/payload/mode.rs` | with `payload-encryption=yes`; once; then yours | The switch: whether this service enforces the contract (Rule 33). |
-| `src/payload/mode_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of the strict/off switch: the variable wins, a typo is refused, off never in production |
-| `src/payload/policy.rs` | with `payload-encryption=yes`; once; then yours | The registry's types, and the one place that decides what a policy seals (Rule 30). |
-| `src/payload/policy_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of the policies and the registry lookup, the generated registry included |
-| `src/payload/setup.rs` | with `payload-encryption=yes`; once; then yours | What the boundary is built from at startup, and why it refuses to start. |
-| `src/payload/setup_tests.rs` | with `payload-encryption=yes`; once; then yours | Unit tests of the startup errors: each names what to fix, never a value |
-| `src/payload/vectors_tests.rs` | with `payload-encryption=yes`; once; then yours | The shared known answers, `scripts/check/payload-vectors.json`, identical in every repo that speaks the format: this copy's AAD, cipher and key agreement against them (Rule 34). |
-| `src/platform/config.rs` | once; then yours | The one reader of the process environment (Rule 19). |
-| `src/platform/config_tests.rs` | once; then yours | Unit tests of the configuration reader |
-| `src/platform/db.rs` | once; then yours | The connection pool: every limit set on purpose, none left at its default (Rule 17). |
-| `src/platform/error.rs` | once; then yours | The error contract (Rule 6, Rule 7). |
-| `src/platform/error_tests.rs` | once; then yours | Unit tests of the error codes, the problem body and the problem-type base |
-| `src/platform/extract.rs` | once; then yours | `ValidJson&lt;T&gt;`: the one way a handler reads a JSON body (Rule 7). |
-| `src/platform/extract_tests.rs` | once; then yours | Unit tests of ValidJson: 422 by field without the value, 413 over the limit |
-| `src/platform/middleware.rs` | once; then yours | The layers every request passes, outermost first (Rule 18). |
-| `src/platform/middleware_tests.rs` | once; then yours | Unit tests of the layers: every bare error status becomes a problem with a code |
-| `src/platform/mod.rs` | once; then yours | What every domain stands on: configuration, the pool, the error contract, the JSON extractor and the layers. |
-| `src/platform/state.rs` | once; then yours | What every handler can reach: handles, never request data. |
-| `src/routes/health.rs` | once; then yours | Liveness and readiness. |
-| `src/routes/mod.rs` | once; then yours | Every route the service serves. |
-| `src/routes/paths.rs` | once; then yours | The route registry (Rule 10): every path the service serves is spelled once, here, and named by its handler's `#[utoipa::path(path = paths::...)]`. |
-| `src/routes/payload.rs` | with `payload-encryption=yes`; once; then yours | The payload contract at this service's edge (Rules 30 to 34; the wiring steps are in `src/payload/mod.rs`): the handshake a public client agrees its key through, the `ENVELOPE_*` codes in the document, the settings check `main.rs` runs, and [`seal`], which puts the layer (`payload_layer.rs`) in front of every merged route. |
-| `src/routes/payload_client_tests.rs` | with `payload-encryption=yes`; once; then yours | What the layer tests share: a router of their own behind the layer, and a client written straight against the crates (the way another implementation would), so a test passes only when the two really interoperate. |
-| `src/routes/payload_layer.rs` | with `payload-encryption=yes`; once; then yours | The payload layer, a `route_layer` over every merged route (Rules 30 and 31). |
-| `src/routes/payload_layer_tests.rs` | with `payload-encryption=yes`; once; then yours | The layer through a router of its own and the client in `payload_client_tests.rs`. |
-| `src/routes/payload_tests.rs` | with `payload-encryption=yes`; once; then yours | The contract wired into the real service: the handshake, the codes in the document, and settings that do not hold. |
-| `tests/api/main.rs` | once; then yours | Handler tier: the real router and layers through `oneshot`, the way a client meets them, with a pool that never connects (Rule 26). |
-| `tests/api/openapi.rs` | once; then yours | The contract: the committed openapi.json is what the code declares (Rule 10), and every operation declares its errors the way clients read them (Rule 8). |
-| `tests/db/main.rs` | once; then yours | Database tier: each `#[sqlx::test]` gets its own database on the server `DATABASE_URL` names, with migrations/ applied, and reaches it through the same router a client does (Rule 26). |
-| `tests/pooler/main.rs` | once; then yours | Pooler tier: the service's own pool through `PgBouncer` in transaction mode. |
+| `Cargo.toml` | with `profile=full`; once, if missing; then yours | A new Rust + Axum service, from agent-be-axum's starter. |
+| `build.rs` | with `profile=full`; once; then yours | Rebuilds the crate when migrations/ changes. |
+| `clippy.toml` | with `profile=full`; once; then yours | Clippy's settings for this repo. |
+| `db/roles.sql` | with `profile=full`, `migrations=yes`; once; then yours | The database roles: the migrator, the service (DML only, its timeouts) and the read-only agent role |
+| `deny.toml` | with `profile=full`; once; then yours | cargo-deny: advisories, bans, licenses and sources over the crates the build really uses. |
+| `openapi.json` | with `profile=full`; once; then yours | The OpenAPI document cargo run --bin openapi writes from the handlers; generated, never edited |
+| `payload.config.json` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
+| `rust-toolchain.toml` | with `profile=full`; once; then yours | The toolchain every cargo call in this repo uses: an exact release, the same on every laptop and in CI. |
+| `rustfmt.toml` | with `profile=full`; once; then yours | rustfmt, stable options only: stable rustfmt ignores an unstable key with a warning and exit 0, so scripts/check/rustfmt.sh fails on that warning. |
+| `scripts/check/cargo-policy.sh` | with `profile=full`; sync keeps it current | The settings every cargo call in this repo depends on, held in place (Rules 27 to 29): - .cargo/config.toml sets [build] warnings = "deny" and [env] SQLX_OFFLINE = "true", and holds no [source], [registries], [registry] or [net] table and no runner: those would swap where crates come from or what runs the binaries, for every cargo call at once; - clippy.toml is at the root (without it clippy reads one from a parent folder); - rust-toolchain.toml pins an exact release, and Cargo.toml's rust-version, when set, names it; - Cargo.lock is tracked, and every cargo build, check, clippy, test, nextest, llvm-cov, run, doc, bench or install in gates.list, .githooks/, .github/workflows/ and a Dockerfile passes --locked (or --frozen); - [profile.release] sets overflow-checks = true, and no profile sets panic = "abort", which would end the process where CatchPanicLayer answers 500, while every test still passes. |
+| `scripts/check/ci-env.sh` | with `profile=full`; sync keeps it current | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
+| `scripts/check/coverage-exempt.txt` | with `profile=full`; once; then yours | Files left out of the coverage report: `&lt;glob&gt; # &lt;reason&gt;`, one per line, from the categories .claude/rules/rust/coverage.md lists. |
+| `scripts/check/coverage-per-file.mjs` | with `profile=full`; sync keeps it current | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
+| `scripts/check/coverage-policy.mjs` | with `profile=full`; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/coverage.sh` | with `profile=full`; sync keeps it current | COVER: every test, with coverage, then each file at 100% of its lines and functions (.claude/rules/rust/coverage.md). |
+| `scripts/check/gates.list` | with `profile=full`; once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .githooks/pre-commit. |
+| `scripts/check/migrations.sh` | with `profile=full`; sync keeps it current | The sqlx migrations in migrations/ (Rules 11 and 12). |
+| `scripts/check/payload-registry.mjs` | with `profile=full`; sync keeps it current | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
+| `scripts/check/payload-vectors.json` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
+| `scripts/check/pooler.sh` | with `profile=full`; once; then yours | The pooler tier: tests/pooler runs the service's own pool through PgBouncer in transaction mode, where prepared statements, startup parameters and session settings break without an error. |
+| `scripts/check/rust-source.mjs` | with `profile=full`; sync keeps it current | Rust source checks that the compiler and clippy do not make, over every tracked or new *.rs file (target/ and .sqlx/ aside, and a file that says @generated in its first five lines) |
+| `scripts/check/rustfmt.sh` | with `profile=full`; sync keeps it current | The format gate: `cargo fmt --check` over the whole crate, read-only. |
+| `scripts/generate/payload-registry.mjs` | with `profile=full`; sync keeps it current | Writes the payload registry from the OpenAPI document and payload.config.json. |
+| `scripts/generate/payload-server-key.mjs` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Writes a new P-256 key pair for the payload contract's key agreement, in the form PAYLOAD_SERVER_JWK holds it: base64url of the UTF-8 JSON {kty, crv, d, x, y}. |
+| `scripts/lib/payload-registry.mjs` | with `profile=full`; sync keeps it current | The payload registry's shared half for the Go, Rust and Swift stacks. |
+| `src/bin/openapi.rs` | with `profile=full`; once; then yours | Writes the `OpenAPI` document to openapi.json at the crate root: `cargo run --locked --quiet --bin openapi`. |
+| `src/lib.rs` | with `profile=full`; once; then yours | The service as a library: `main.rs`, `bin/openapi.rs` and the tests build it through [`app`] and [`openapi`]. |
+| `src/main.rs` | with `profile=full`; once; then yours | Starts the service: configuration, the startup checks, the pool, and a server that drains in bounded time on SIGTERM or Ctrl-C. |
+| `src/payload/boundary.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The boundary: everything the HTTP glue (`src/routes/payload.rs`) asks of the contract, with no HTTP type in it. |
+| `src/payload/boundary_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of the payload boundary: startup refusals, which sides a route seals, the exchange key, opening and sealing |
+| `src/payload/cipher.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM with a 96-bit nonce and the 128-bit tag appended. |
+| `src/payload/cipher_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of AES-256-GCM: a fresh nonce per seal, one refusal for every failure, a key that never prints |
+| `src/payload/code.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The closed set of ways an envelope can fail to become a payload (Rule 34). |
+| `src/payload/code_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of the ENVELOPE_* codes: wire names, titles and problem types from the contract table |
+| `src/payload/codec.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | A JSON body into an envelope and back: the one place that decides the order of operations. |
+| `src/payload/codec_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of sealing and opening JSON: freshness first, base64url fields, plaintext that is not JSON |
+| `src/payload/ecdh.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Key agreement for public clients (a browser, an app), which can hold no secret: a bundle is readable. |
+| `src/payload/ecdh_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of the server key and the key agreement. |
+| `src/payload/encoding.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Bytes on the wire: every binary field of an envelope (nonce, ciphertext, a public key) travels inside JSON or a header as unpadded base64url, the characters a URL, a header parser or a log pipeline leaves alone. |
+| `src/payload/encoding_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of base64url: unpadded on the wire, standard base64 read too |
+| `src/payload/endpoints_generated.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | @generated by scripts/generate/payload-registry.mjs. |
+| `src/payload/envelope.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The wire format: what an envelope is, and what its ciphertext is bound to. |
+| `src/payload/envelope_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of the envelope: version 1 only, the two-minute window, the AAD strings |
+| `src/payload/keyring.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Pre-shared keys for server callers, which never reach a client a person runs. |
+| `src/payload/keyring_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of the key ring: kid:base64key, rotation with _NEXT, refusals by variable name |
+| `src/payload/mod.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract's core (`.claude/PAYLOAD-CONTRACT.md`, Rules 30 to 34): envelopes, the cipher, key agreement, the key ring, the switch and the endpoint registry. |
+| `src/payload/mode.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The switch: whether this service enforces the contract (Rule 33). |
+| `src/payload/mode_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of the strict/off switch: the variable wins, a typo is refused, off never in production |
+| `src/payload/policy.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The registry's types, and the one place that decides what a policy seals (Rule 30). |
+| `src/payload/policy_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of the policies and the registry lookup, the generated registry included |
+| `src/payload/setup.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | What the boundary is built from at startup, and why it refuses to start. |
+| `src/payload/setup_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests of the startup errors: each names what to fix, never a value |
+| `src/payload/vectors_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The shared known answers, `scripts/check/payload-vectors.json`, identical in every repo that speaks the format: this copy's AAD, cipher and key agreement against them (Rule 34). |
+| `src/platform/config.rs` | with `profile=full`; once; then yours | The one reader of the process environment (Rule 19). |
+| `src/platform/config_tests.rs` | with `profile=full`; once; then yours | Unit tests of the configuration reader |
+| `src/platform/db.rs` | with `profile=full`; once; then yours | The connection pool: every limit set on purpose, none left at its default (Rule 17). |
+| `src/platform/error.rs` | with `profile=full`; once; then yours | The error contract (Rule 6, Rule 7). |
+| `src/platform/error_tests.rs` | with `profile=full`; once; then yours | Unit tests of the error codes, the problem body and the problem-type base |
+| `src/platform/extract.rs` | with `profile=full`; once; then yours | `ValidJson&lt;T&gt;`: the one way a handler reads a JSON body (Rule 7). |
+| `src/platform/extract_tests.rs` | with `profile=full`; once; then yours | Unit tests of ValidJson: 422 by field without the value, 413 over the limit |
+| `src/platform/middleware.rs` | with `profile=full`; once; then yours | The layers every request passes, outermost first (Rule 18). |
+| `src/platform/middleware_tests.rs` | with `profile=full`; once; then yours | Unit tests of the layers: every bare error status becomes a problem with a code |
+| `src/platform/mod.rs` | with `profile=full`; once; then yours | What every domain stands on: configuration, the pool, the error contract, the JSON extractor and the layers. |
+| `src/platform/state.rs` | with `profile=full`; once; then yours | What every handler can reach: handles, never request data. |
+| `src/routes/health.rs` | with `profile=full`; once; then yours | Liveness and readiness. |
+| `src/routes/mod.rs` | with `profile=full`; once; then yours | Every route the service serves. |
+| `src/routes/paths.rs` | with `profile=full`; once; then yours | The route registry (Rule 10): every path the service serves is spelled once, here, and named by its handler's `#[utoipa::path(path = paths::...)]`. |
+| `src/routes/payload.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract at this service's edge (Rules 30 to 34; the wiring steps are in `src/payload/mod.rs`): the handshake a public client agrees its key through, the `ENVELOPE_*` codes in the document, the settings check `main.rs` runs, and [`seal`], which puts the layer (`payload_layer.rs`) in front of every merged route. |
+| `src/routes/payload_client_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | What the layer tests share: a router of their own behind the layer, and a client written straight against the crates (the way another implementation would), so a test passes only when the two really interoperate. |
+| `src/routes/payload_layer.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload layer, a `route_layer` over every merged route (Rules 30 and 31). |
+| `src/routes/payload_layer_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The layer through a router of its own and the client in `payload_client_tests.rs`. |
+| `src/routes/payload_tests.rs` | with `profile=full`, `payload-encryption=yes`; once; then yours | The contract wired into the real service: the handshake, the codes in the document, and settings that do not hold. |
+| `tests/api/main.rs` | with `profile=full`; once; then yours | Handler tier: the real router and layers through `oneshot`, the way a client meets them, with a pool that never connects (Rule 26). |
+| `tests/api/openapi.rs` | with `profile=full`; once; then yours | The contract: the committed openapi.json is what the code declares (Rule 10), and every operation declares its errors the way clients read them (Rule 8). |
+| `tests/db/main.rs` | with `profile=full`; once; then yours | Database tier: each `#[sqlx::test]` gets its own database on the server `DATABASE_URL` names, with migrations/ applied, and reaches it through the same router a client does (Rule 26). |
+| `tests/pooler/main.rs` | with `profile=full`; once; then yours | Pooler tier: the service's own pool through `PgBouncer` in transaction mode. |
 | `CLAUDE.md` | one managed block, appended | `## Agent config kit` |
 | `.gitignore` | one managed block (11 lines) | `.env`, `.env.*`, `!.env.example`, `!.env.*.example`, `.envrc`, `.serena/`, `.skillspector/`, `/coverage`, `/target`, `junit.xml`, `._*` |
 | `Cargo.toml` | by hand: the draft names `_kit/snippets/cargo.toml` | |
@@ -982,136 +997,136 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 
 | File | When setup installs it | What it is |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | with `analytics=yes`; sync keeps it current | Analytics — Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | with `serena-workspace=yes`; sync keeps it current | Serena — Multi-Repo Workspace Scoping |
-| `.claude/agent-config.json` | once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | once; then yours | Anti-Patterns Index |
-| `.claude/anti-patterns/cached-plan-after-schema-change.md` | always; sync keeps it current | `cached plan must not change result type` after a migration |
-| `.claude/anti-patterns/cic-inside-transaction.md` | always; sync keeps it current | `CREATE INDEX CONCURRENTLY` inside a transaction |
-| `.claude/anti-patterns/cic-retry-keeps-invalid-index.md` | always; sync keeps it current | A retried `CREATE INDEX CONCURRENTLY IF NOT EXISTS` keeps an INVALID index |
-| `.claude/anti-patterns/closed-error-codes-are-not-closed.md` | always; sync keeps it current | A "closed" set of error codes that is not closed |
-| `.claude/anti-patterns/ddl-without-lock-timeout.md` | always; sync keeps it current | DDL without `lock_timeout` stalls every query on the table |
-| `.claude/anti-patterns/default-privileges-without-for-role.md` | always; sync keeps it current | `ALTER DEFAULT PRIVILEGES` without `FOR ROLE` |
-| `.claude/anti-patterns/enum-value-used-in-same-transaction.md` | always; sync keeps it current | A new enum value used in the transaction that added it |
-| `.claude/anti-patterns/golangci-lint-file-mode-and-fast-only.md` | always; sync keeps it current | golangci-lint on one file, or with `--fast-only`, checks the wrong thing |
-| `.claude/anti-patterns/goose-never-detects-edited-migrations.md` | always; sync keeps it current | goose never notices an edited migration |
-| `.claude/anti-patterns/json-decoder-accepts-unknown-and-case-insensitive-keys.md` | always; sync keeps it current | `encoding/json` accepts unknown keys and matches names without case |
-| `.claude/anti-patterns/pgbouncer-rejects-startup-parameters.md` | always; sync keeps it current | PgBouncer refuses timeouts sent as startup parameters |
-| `.claude/anti-patterns/pgx-describe-exec-behind-pooler.md` | always; sync keeps it current | pgx `describe_exec` (or a cache with no pooler support) behind PgBouncer |
-| `.claude/anti-patterns/pgxpool-size-follows-cpu-count.md` | always; sync keeps it current | pgxpool's size follows the machine's CPU count |
-| `.claude/anti-patterns/read-only-default-is-not-a-boundary.md` | always; sync keeps it current | A read-only default is not a read-only role |
-| `.claude/anti-patterns/servemux-404-405-skip-problem-json.md` | always; sync keeps it current | ServeMux answers 404 and 405 in plain text |
-| `.claude/anti-patterns/session-state-behind-transaction-pooler.md` | always; sync keeps it current | Session state behind a transaction pooler |
-| `.claude/anti-patterns/unindexed-foreign-keys.md` | always; sync keeps it current | Foreign keys without an index |
-| `.claude/rules/backend/go-payload.md` | with `payload-encryption=yes`; sync keeps it current | Payload contract (Go) |
-| `.claude/rules/backend/go-service.md` | always; sync keeps it current | Go service |
-| `.claude/rules/backend/postgres.md` | always; sync keeps it current | PostgreSQL |
-| `.claude/rules/backend/testing.md` | always; sync keeps it current | Testing (Go) |
-| `.claude/rules/common/error-codes.md` | always; sync keeps it current | Error codes (Go API) |
-| `.claude/rules/common/payload-contract.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
-| `.claude/rules/go/coverage.md` | always; sync keeps it current | COVER — Test Coverage (Go) |
+| `.claude/ANALYTICS.example.md` | with `profile=full`, `analytics=yes`; sync keeps it current | Analytics — Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | with `profile=full`, `serena-workspace=yes`; sync keeps it current | Serena — Multi-Repo Workspace Scoping |
+| `.claude/agent-config.json` | with `profile=lite` / `profile=full`; once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | with `profile=full`; once; then yours | Anti-Patterns Index |
+| `.claude/anti-patterns/cached-plan-after-schema-change.md` | with `profile=full`; sync keeps it current | `cached plan must not change result type` after a migration |
+| `.claude/anti-patterns/cic-inside-transaction.md` | with `profile=full`; sync keeps it current | `CREATE INDEX CONCURRENTLY` inside a transaction |
+| `.claude/anti-patterns/cic-retry-keeps-invalid-index.md` | with `profile=full`; sync keeps it current | A retried `CREATE INDEX CONCURRENTLY IF NOT EXISTS` keeps an INVALID index |
+| `.claude/anti-patterns/closed-error-codes-are-not-closed.md` | with `profile=full`; sync keeps it current | A "closed" set of error codes that is not closed |
+| `.claude/anti-patterns/ddl-without-lock-timeout.md` | with `profile=full`; sync keeps it current | DDL without `lock_timeout` stalls every query on the table |
+| `.claude/anti-patterns/default-privileges-without-for-role.md` | with `profile=full`; sync keeps it current | `ALTER DEFAULT PRIVILEGES` without `FOR ROLE` |
+| `.claude/anti-patterns/enum-value-used-in-same-transaction.md` | with `profile=full`; sync keeps it current | A new enum value used in the transaction that added it |
+| `.claude/anti-patterns/golangci-lint-file-mode-and-fast-only.md` | with `profile=full`; sync keeps it current | golangci-lint on one file, or with `--fast-only`, checks the wrong thing |
+| `.claude/anti-patterns/goose-never-detects-edited-migrations.md` | with `profile=full`; sync keeps it current | goose never notices an edited migration |
+| `.claude/anti-patterns/json-decoder-accepts-unknown-and-case-insensitive-keys.md` | with `profile=full`; sync keeps it current | `encoding/json` accepts unknown keys and matches names without case |
+| `.claude/anti-patterns/pgbouncer-rejects-startup-parameters.md` | with `profile=full`; sync keeps it current | PgBouncer refuses timeouts sent as startup parameters |
+| `.claude/anti-patterns/pgx-describe-exec-behind-pooler.md` | with `profile=full`; sync keeps it current | pgx `describe_exec` (or a cache with no pooler support) behind PgBouncer |
+| `.claude/anti-patterns/pgxpool-size-follows-cpu-count.md` | with `profile=full`; sync keeps it current | pgxpool's size follows the machine's CPU count |
+| `.claude/anti-patterns/read-only-default-is-not-a-boundary.md` | with `profile=full`; sync keeps it current | A read-only default is not a read-only role |
+| `.claude/anti-patterns/servemux-404-405-skip-problem-json.md` | with `profile=full`; sync keeps it current | ServeMux answers 404 and 405 in plain text |
+| `.claude/anti-patterns/session-state-behind-transaction-pooler.md` | with `profile=full`; sync keeps it current | Session state behind a transaction pooler |
+| `.claude/anti-patterns/unindexed-foreign-keys.md` | with `profile=full`; sync keeps it current | Foreign keys without an index |
+| `.claude/rules/backend/go-payload.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload contract (Go) |
+| `.claude/rules/backend/go-service.md` | with `profile=full`; sync keeps it current | Go service |
+| `.claude/rules/backend/postgres.md` | with `profile=full`; sync keeps it current | PostgreSQL |
+| `.claude/rules/backend/testing.md` | with `profile=full`; sync keeps it current | Testing (Go) |
+| `.claude/rules/common/error-codes.md` | with `profile=full`; sync keeps it current | Error codes (Go API) |
+| `.claude/rules/common/payload-contract.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
+| `.claude/rules/go/coverage.md` | with `profile=full`; sync keeps it current | COVER — Test Coverage (Go) |
 | `.claude/settings.json` | merged into yours (additive; your values win) | Permissions (allow, ask, deny) and, from agent-core, the Bash sandbox |
-| `.env.ci.example` | once; then yours | The variables the tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
-| `.githooks/pre-commit` | once; then yours | The commit gate: the gates scripts/check/gates.list names for what is staged. |
-| `.github/CODEOWNERS` | once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `pr-templates=yes`; once; then yours | The pull-request template for work going into dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `pr-templates=yes`; once; then yours | The pull-request template for a dev to prod promotion |
-| `.github/workflows/deepseek-review.yml` | with `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-be-go:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yml` | with `ci-gate=yes`; sync keeps it current | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit: this repo's scripts/check/gates.list again, the coverage floor, a PostgreSQL 18 database migrated from scratch (roles, foreign-key indexes, invalid indexes, timeouts), the migrations against the base branch, squawk, govulncheck, secrets and the build. |
-| `.golangci.yml` | once; then yours | golangci-lint v2 (the version is pinned in scripts/check/tools.env): the linters and formatters scripts/check/lint.sh and the quality gate run. |
-| `.squawk.toml` | with `migrations=yes`; once; then yours | squawk, the migration linter (version pinned in scripts/check/tools.env). |
-| `AGENTS.md` | once, if missing; then yours | AGENTS.md: &lt;Project Name&gt; |
+| `.env.ci.example` | with `profile=full`; once; then yours | The variables the tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
+| `.githooks/pre-commit` | with `profile=full`; once; then yours | The commit gate: the gates scripts/check/gates.list names for what is staged. |
+| `.github/CODEOWNERS` | with `profile=full`; once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `profile=full`, `pr-templates=yes`; once; then yours | The pull-request template for work going into dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `profile=full`, `pr-templates=yes`; once; then yours | The pull-request template for a dev to prod promotion |
+| `.github/workflows/deepseek-review.yml` | with `profile=full`, `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-be-go:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yml` | with `profile=full`, `ci-gate=yes`; sync keeps it current | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit: this repo's scripts/check/gates.list again, the coverage floor, a PostgreSQL 18 database migrated from scratch (roles, foreign-key indexes, invalid indexes, timeouts), the migrations against the base branch, squawk, govulncheck, secrets and the build. |
+| `.golangci.yml` | with `profile=full`; once; then yours | golangci-lint v2 (the version is pinned in scripts/check/tools.env): the linters and formatters scripts/check/lint.sh and the quality gate run. |
+| `.squawk.toml` | with `profile=full`, `migrations=yes`; once; then yours | squawk, the migration linter (version pinned in scripts/check/tools.env). |
+| `AGENTS.md` | with `profile=full`; once, if missing; then yours | AGENTS.md: &lt;Project Name&gt; |
 | `CLAUDE.md` | the starter, when the repo has no CLAUDE.md | &lt;Project Name&gt; |
-| `api/oapi-codegen.yaml` | once; then yours | oapi-codegen's settings for the server in internal/httpapi. |
-| `api/openapi.json` | once; then yours | The contract exported for clients, generated from api/openapi.yaml |
-| `api/openapi.yaml` | once; then yours | The contract of this service: every route and every error code a client can receive. |
-| `cmd/api/main.go` | once; then yours | Command api serves the HTTP API: configuration from the environment, the problem-type check, one pool, one server with every timeout set, and a graceful shutdown on SIGINT or SIGTERM. |
-| `cmd/openapi/main.go` | once; then yours | Command openapi writes the contract clients generate from (api/openapi.json) from the spec the server embeds. |
-| `db/roles.sql` | once; then yours | The database roles: the migrator, the service (DML only, its timeouts) and the read-only agent role |
-| `go.mod` | once, if missing; then yours | The module, its Go version and the tool lines that pin the generators and checkers |
-| `go.sum` | once, if missing; then yours | The checksums of go.mod's modules |
-| `internal/apperr/codes.go` | once; then yours | Package apperr holds the closed set of error codes a client can receive and the one writer that turns an error into an RFC 9457 problem response. |
-| `internal/apperr/contract_test.go` | once; then yours | Tests that api/openapi.yaml publishes the registry: the code enum and the problem-type base. |
-| `internal/apperr/error.go` | once; then yours | The domain error: a registered code, a detail a client may see, and what only the logs see. |
-| `internal/apperr/payload_codes.go` | with `payload-encryption=yes`; once; then yours | The payload contract's refusals (.claude/PAYLOAD-CONTRACT.md § Refusals and error codes): the codes internal/httpapi answers a failed envelope with. |
-| `internal/apperr/registry_test.go` | once; then yours | Tests that every registered code is declared once, raised somewhere, and never minted elsewhere. |
-| `internal/apperr/scan_test.go` | once; then yours | The go/ast helpers the registry test reads the module with. |
-| `internal/apperr/types.go` | once; then yours | Problem types: the base every problem's type starts with, and the check main runs on it. |
-| `internal/apperr/types_test.go` | once; then yours | Tests for the problem-type base check and the type a code mints. |
-| `internal/apperr/write.go` | once; then yours | The one writer of error responses: RFC 9457 bodies with the request ID. |
-| `internal/apperr/write_test.go` | once; then yours | Tests for the problem writer: codes, statuses, the request ID, and no internal detail. |
-| `internal/config/config.go` | once; then yours | Package config reads the process configuration from the environment, once, at startup. |
-| `internal/config/config_test.go` | once; then yours | Tests for the configuration reader: defaults, every variable, and the first bad one. |
-| `internal/config/payload.go` | with `payload-encryption=yes`; once; then yours | The payload contract's variables (.claude/PAYLOAD-CONTRACT.md § Keys): read here, the only reader of the environment, and parsed by internal/payload's NewEdge. |
-| `internal/config/payload_test.go` | with `payload-encryption=yes`; once; then yours | Tests for the payload contract's variables: read as they are, and never logged. |
-| `internal/httpapi/api.gen.go` | once; then yours | Package httpapi provides primitives to interact with the openapi HTTP API. |
-| `internal/httpapi/fallback.go` | once; then yours | The 404 and 405 answers as problems, instead of ServeMux's plain text. |
-| `internal/httpapi/generate.go` | once; then yours | The generator lines: the server code and the contract clients generate from both come from api/openapi.yaml. |
-| `internal/httpapi/handler_size_test.go` | once; then yours | Tests that every handler body stays at 15 code lines or fewer. |
-| `internal/httpapi/handlers.go` | once; then yours | The handlers: one method per operation in api/openapi.yaml. |
-| `internal/httpapi/middleware.go` | once; then yours | The middleware around the routes: request ID, access log, panic recovery, body limit. |
-| `internal/httpapi/payload.go` | with `payload-encryption=yes`; once; then yours | The payload contract around the routes (.claude/PAYLOAD-CONTRACT.md): a sealed request body is opened before the validator reads it, and the answer is sealed after the handler wrote it, so no handler, service or schema ever sees an envelope. |
-| `internal/httpapi/payload_helpers_test.go` | with `payload-encryption=yes`; once; then yours | Test helpers for the payload middleware: a service edge, a client that seals as a browser or an app would, and the chain the middleware sits in. |
-| `internal/httpapi/payload_test.go` | with `payload-encryption=yes`; once; then yours | Tests for the payload middleware in the chain it sits in: sealed both ways for a client and for a server caller, what passes through, and every refusal as a plaintext problem. |
-| `internal/httpapi/payload_writer.go` | with `payload-encryption=yes`; once; then yours | The writer that holds an answer on a sealed route until it is whole, then seals or refuses it. |
-| `internal/httpapi/payload_writer_test.go` | with `payload-encryption=yes`; once; then yours | Tests for the answer on a sealed route: what is sealed, what goes out as it is, and what is refused. |
-| `internal/httpapi/router.go` | once; then yours | Package httpapi is the HTTP layer: the server oapi-codegen generates from api/openapi.yaml, the handlers that implement it, and the middleware around them. |
-| `internal/httpapi/router_test.go` | once; then yours | Tests through the whole router: routes, fallbacks, handler errors and panics. |
-| `internal/httpapi/server.go` | once; then yours | The HTTP server with every timeout set, and the export of the embedded spec. |
-| `internal/httpapi/server_test.go` | once; then yours | Tests for the server constructor and the spec export. |
-| `internal/httpapi/spec_test.go` | once; then yours | Tests that every operation in the spec declares the errors the router can answer. |
-| `internal/httpapi/unreadable_test.go` | once; then yours | Tests for the answer to a request the generated code cannot bind. |
-| `internal/httpapi/validate.go` | once; then yours | Request validation against the spec, before any handler reads the request. |
-| `internal/httpapi/validate_test.go` | once; then yours | Tests for request validation: fields, rules, unreadable and oversized bodies. |
-| `internal/logging/logging.go` | once; then yours | Package logging builds the process logger and carries the request ID through a context. |
-| `internal/logging/logging_test.go` | once; then yours | Tests for the logger and the request ID in a context. |
-| `internal/payload/base64.go` | with `payload-encryption=yes`; once; then yours | Bytes on the wire: unpadded base64url out; base64url or standard base64 in, as every copy reads it. |
-| `internal/payload/base64_test.go` | with `payload-encryption=yes`; once; then yours | Tests that the codec writes unpadded base64url and reads what every other copy reads. |
-| `internal/payload/boundary_test.go` | with `payload-encryption=yes`; once; then yours | Tests that the payload core stays behind the transport (AGENTS.md Rule 29): only internal/httpapi and cmd/ import internal/payload, so no handler, service or store ever sees an envelope, and the core itself imports no net/http. |
-| `internal/payload/cipher.go` | with `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM with a fresh 96-bit nonce per seal and the 128-bit tag after the ciphertext. |
-| `internal/payload/cipher_test.go` | with `payload-encryption=yes`; once; then yours | Tests for the cipher: AES-256 only, a fresh nonce per seal, and one refusal for every failure. |
-| `internal/payload/codec.go` | with `payload-encryption=yes`; once; then yours | A JSON body into an envelope and back: the one place that decides the order of the checks. |
-| `internal/payload/codec_test.go` | with `payload-encryption=yes`; once; then yours | Tests for sealing and opening: the round trip, and each refusal in the order the checks run. |
-| `internal/payload/ecdh.go` | with `payload-encryption=yes`; once; then yours | Key agreement for clients that can hold no shared secret: a browser, an installed app. |
-| `internal/payload/ecdh_test.go` | with `payload-encryption=yes`; once; then yours | Tests for key agreement: the server key's import, the client point's checks, and both sides deriving one key. |
-| `internal/payload/edge.go` | with `payload-encryption=yes`; once; then yours | The contract at this service's edge: the key one exchange uses, opening what a caller sealed and sealing what this service answers. |
-| `internal/payload/edge_test.go` | with `payload-encryption=yes`; once; then yours | Tests for the edge as internal/httpapi uses it: the settings it refuses, the handshake, and an exchange with a client key and with the key ring. |
-| `internal/payload/envelope.go` | with `payload-encryption=yes`; once; then yours | Package payload is the payload contract's core (.claude/PAYLOAD-CONTRACT.md): the envelope and its cipher, key agreement with browsers and apps, key rings for server callers, the strict/off switch and the endpoint registry generated from the spec. |
-| `internal/payload/envelope_test.go` | with `payload-encryption=yes`; once; then yours | Tests for the wire format: the AAD strings, the exact envelope shape, and the freshness window. |
-| `internal/payload/errors.go` | with `payload-encryption=yes`; once; then yours | The closed set of ways an envelope fails to become a body: a code for the wire, a message for the log. |
-| `internal/payload/helpers_test.go` | with `payload-encryption=yes`; once; then yours | Test material: keys from fixed labels (placeholder bytes, never a real key) and a fixed clock. |
-| `internal/payload/keyring.go` | with `payload-encryption=yes`; once; then yours | Pre-shared keys for server callers, which never reach a browser or an app. |
-| `internal/payload/keyring_test.go` | with `payload-encryption=yes`; once; then yours | Tests for the key ring: blank slots, rotation, and refusals that name the variable, never the key. |
-| `internal/payload/mode.go` | with `payload-encryption=yes`; once; then yours | The switch: whether this service enforces the contract. |
-| `internal/payload/mode_test.go` | with `payload-encryption=yes`; once; then yours | Tests for the switch: the environment wins, then the committed file, then strict; off never in production; a typo is refused instead of read as strict. |
-| `internal/payload/policy.go` | with `payload-encryption=yes`; once; then yours | The registry's types. |
-| `internal/payload/policy_test.go` | with `payload-encryption=yes`; once; then yours | Tests for the policies, the codes, and the registry accessor. |
-| `internal/payload/registry.gen.go` | with `payload-encryption=yes`; once; then yours | Code generated by scripts/generate/payload-registry.mjs. |
-| `internal/payload/vectors_test.go` | with `payload-encryption=yes`; once; then yours | Tests this copy against the shared known answers, scripts/check/payload-vectors.json: the AAD strings byte for byte, every ciphertext opened, every replay refused, and the key agreement derived from both sides. |
-| `internal/postgres/main_test.go` | once; then yours | The test database follows the branch's migrations before any test of this package runs. |
-| `internal/postgres/pool.go` | once; then yours | Package postgres owns the connection pool and the stores that adapt sqlc's queries to the interfaces the modules declare. |
-| `internal/postgres/pool_test.go` | once; then yours | Tests for the pool: its bounds, its refusals, and the role it runs as. |
-| `internal/postgres/pooler_test.go` | once; then yours | Tests of the service's pool behind a transaction pooler; only the quality gate builds them. |
-| `payload.config.json` | with `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
-| `scripts/check/ci-env.sh` | always; sync keeps it current | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
-| `scripts/check/coverage-exempt.txt` | once; then yours | Files the per-file coverage check leaves out (.claude/rules/go/coverage.md), one glob per line in a closed category: `# composition root: &lt;why&gt;` or `# generated: &lt;why&gt;`. |
-| `scripts/check/coverage-per-file.mjs` | always; sync keeps it current | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
-| `scripts/check/coverage-policy.mjs` | always; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/coverage.sh` | always; sync keeps it current | Coverage gate (Rule 25, .claude/rules/go/coverage.md): every package's tests, with the race detector, against a real PostgreSQL, then 100% of statements in every hand-written file. |
-| `scripts/check/endpoints.sh` | always; sync keeps it current | Route-literal gate (Rule 10). |
-| `scripts/check/gates.list` | once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .githooks/pre-commit. |
-| `scripts/check/generated.sh` | always; sync keeps it current | Generated-code gate. |
-| `scripts/check/lint.sh` | always; sync keeps it current | Lint gate: golangci-lint over the whole module with .golangci.yml, at the version scripts/check/tools.env pins. |
-| `scripts/check/migrations.sh` | always; sync keeps it current | Migration gate for goose SQL files in db/migrations (Rules 11 and 12). |
-| `scripts/check/payload-registry.mjs` | always; sync keeps it current | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
-| `scripts/check/payload-vectors.json` | with `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
-| `scripts/check/pooler.sh` | always; sync keeps it current | Pooler check: the service's own pool behind a transaction pooler (PgBouncer). |
-| `scripts/check/tools.env` | once; then yours | The tool versions outside go.mod that the gates and the quality gate pin. |
-| `scripts/generate/payload-registry.mjs` | always; sync keeps it current | Writes the payload registry from the OpenAPI document and payload.config.json. |
-| `scripts/generate/payload-server-key.mjs` | with `payload-encryption=yes`; sync keeps it current | Makes a new P-256 key pair for the payload contract's key agreement, in the form PAYLOAD_SERVER_JWK holds: base64url of the UTF-8 JWK text {kty, crv, d, x, y}. |
-| `scripts/lib/payload-registry.mjs` | always; sync keeps it current | The payload registry's shared half for the Go, Rust and Swift stacks. |
-| `sqlc.yaml` | once; then yours | sqlc: the Go in internal/postgres/db is generated from the SQL in db/queries, type-checked against the schema the goose migrations build (it reads them in name order and ignores their Down parts). |
+| `api/oapi-codegen.yaml` | with `profile=full`; once; then yours | oapi-codegen's settings for the server in internal/httpapi. |
+| `api/openapi.json` | with `profile=full`; once; then yours | The contract exported for clients, generated from api/openapi.yaml |
+| `api/openapi.yaml` | with `profile=full`; once; then yours | The contract of this service: every route and every error code a client can receive. |
+| `cmd/api/main.go` | with `profile=full`; once; then yours | Command api serves the HTTP API: configuration from the environment, the problem-type check, one pool, one server with every timeout set, and a graceful shutdown on SIGINT or SIGTERM. |
+| `cmd/openapi/main.go` | with `profile=full`; once; then yours | Command openapi writes the contract clients generate from (api/openapi.json) from the spec the server embeds. |
+| `db/roles.sql` | with `profile=full`; once; then yours | The database roles: the migrator, the service (DML only, its timeouts) and the read-only agent role |
+| `go.mod` | with `profile=full`; once, if missing; then yours | The module, its Go version and the tool lines that pin the generators and checkers |
+| `go.sum` | with `profile=full`; once, if missing; then yours | The checksums of go.mod's modules |
+| `internal/apperr/codes.go` | with `profile=full`; once; then yours | Package apperr holds the closed set of error codes a client can receive and the one writer that turns an error into an RFC 9457 problem response. |
+| `internal/apperr/contract_test.go` | with `profile=full`; once; then yours | Tests that api/openapi.yaml publishes the registry: the code enum and the problem-type base. |
+| `internal/apperr/error.go` | with `profile=full`; once; then yours | The domain error: a registered code, a detail a client may see, and what only the logs see. |
+| `internal/apperr/payload_codes.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract's refusals (.claude/PAYLOAD-CONTRACT.md § Refusals and error codes): the codes internal/httpapi answers a failed envelope with. |
+| `internal/apperr/registry_test.go` | with `profile=full`; once; then yours | Tests that every registered code is declared once, raised somewhere, and never minted elsewhere. |
+| `internal/apperr/scan_test.go` | with `profile=full`; once; then yours | The go/ast helpers the registry test reads the module with. |
+| `internal/apperr/types.go` | with `profile=full`; once; then yours | Problem types: the base every problem's type starts with, and the check main runs on it. |
+| `internal/apperr/types_test.go` | with `profile=full`; once; then yours | Tests for the problem-type base check and the type a code mints. |
+| `internal/apperr/write.go` | with `profile=full`; once; then yours | The one writer of error responses: RFC 9457 bodies with the request ID. |
+| `internal/apperr/write_test.go` | with `profile=full`; once; then yours | Tests for the problem writer: codes, statuses, the request ID, and no internal detail. |
+| `internal/config/config.go` | with `profile=full`; once; then yours | Package config reads the process configuration from the environment, once, at startup. |
+| `internal/config/config_test.go` | with `profile=full`; once; then yours | Tests for the configuration reader: defaults, every variable, and the first bad one. |
+| `internal/config/payload.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract's variables (.claude/PAYLOAD-CONTRACT.md § Keys): read here, the only reader of the environment, and parsed by internal/payload's NewEdge. |
+| `internal/config/payload_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for the payload contract's variables: read as they are, and never logged. |
+| `internal/httpapi/api.gen.go` | with `profile=full`; once; then yours | Package httpapi provides primitives to interact with the openapi HTTP API. |
+| `internal/httpapi/fallback.go` | with `profile=full`; once; then yours | The 404 and 405 answers as problems, instead of ServeMux's plain text. |
+| `internal/httpapi/generate.go` | with `profile=full`; once; then yours | The generator lines: the server code and the contract clients generate from both come from api/openapi.yaml. |
+| `internal/httpapi/handler_size_test.go` | with `profile=full`; once; then yours | Tests that every handler body stays at 15 code lines or fewer. |
+| `internal/httpapi/handlers.go` | with `profile=full`; once; then yours | The handlers: one method per operation in api/openapi.yaml. |
+| `internal/httpapi/middleware.go` | with `profile=full`; once; then yours | The middleware around the routes: request ID, access log, panic recovery, body limit. |
+| `internal/httpapi/payload.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract around the routes (.claude/PAYLOAD-CONTRACT.md): a sealed request body is opened before the validator reads it, and the answer is sealed after the handler wrote it, so no handler, service or schema ever sees an envelope. |
+| `internal/httpapi/payload_helpers_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Test helpers for the payload middleware: a service edge, a client that seals as a browser or an app would, and the chain the middleware sits in. |
+| `internal/httpapi/payload_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for the payload middleware in the chain it sits in: sealed both ways for a client and for a server caller, what passes through, and every refusal as a plaintext problem. |
+| `internal/httpapi/payload_writer.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | The writer that holds an answer on a sealed route until it is whole, then seals or refuses it. |
+| `internal/httpapi/payload_writer_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for the answer on a sealed route: what is sealed, what goes out as it is, and what is refused. |
+| `internal/httpapi/router.go` | with `profile=full`; once; then yours | Package httpapi is the HTTP layer: the server oapi-codegen generates from api/openapi.yaml, the handlers that implement it, and the middleware around them. |
+| `internal/httpapi/router_test.go` | with `profile=full`; once; then yours | Tests through the whole router: routes, fallbacks, handler errors and panics. |
+| `internal/httpapi/server.go` | with `profile=full`; once; then yours | The HTTP server with every timeout set, and the export of the embedded spec. |
+| `internal/httpapi/server_test.go` | with `profile=full`; once; then yours | Tests for the server constructor and the spec export. |
+| `internal/httpapi/spec_test.go` | with `profile=full`; once; then yours | Tests that every operation in the spec declares the errors the router can answer. |
+| `internal/httpapi/unreadable_test.go` | with `profile=full`; once; then yours | Tests for the answer to a request the generated code cannot bind. |
+| `internal/httpapi/validate.go` | with `profile=full`; once; then yours | Request validation against the spec, before any handler reads the request. |
+| `internal/httpapi/validate_test.go` | with `profile=full`; once; then yours | Tests for request validation: fields, rules, unreadable and oversized bodies. |
+| `internal/logging/logging.go` | with `profile=full`; once; then yours | Package logging builds the process logger and carries the request ID through a context. |
+| `internal/logging/logging_test.go` | with `profile=full`; once; then yours | Tests for the logger and the request ID in a context. |
+| `internal/payload/base64.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Bytes on the wire: unpadded base64url out; base64url or standard base64 in, as every copy reads it. |
+| `internal/payload/base64_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests that the codec writes unpadded base64url and reads what every other copy reads. |
+| `internal/payload/boundary_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests that the payload core stays behind the transport (AGENTS.md Rule 29): only internal/httpapi and cmd/ import internal/payload, so no handler, service or store ever sees an envelope, and the core itself imports no net/http. |
+| `internal/payload/cipher.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM with a fresh 96-bit nonce per seal and the 128-bit tag after the ciphertext. |
+| `internal/payload/cipher_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for the cipher: AES-256 only, a fresh nonce per seal, and one refusal for every failure. |
+| `internal/payload/codec.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | A JSON body into an envelope and back: the one place that decides the order of the checks. |
+| `internal/payload/codec_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for sealing and opening: the round trip, and each refusal in the order the checks run. |
+| `internal/payload/ecdh.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Key agreement for clients that can hold no shared secret: a browser, an installed app. |
+| `internal/payload/ecdh_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for key agreement: the server key's import, the client point's checks, and both sides deriving one key. |
+| `internal/payload/edge.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | The contract at this service's edge: the key one exchange uses, opening what a caller sealed and sealing what this service answers. |
+| `internal/payload/edge_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for the edge as internal/httpapi uses it: the settings it refuses, the handshake, and an exchange with a client key and with the key ring. |
+| `internal/payload/envelope.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Package payload is the payload contract's core (.claude/PAYLOAD-CONTRACT.md): the envelope and its cipher, key agreement with browsers and apps, key rings for server callers, the strict/off switch and the endpoint registry generated from the spec. |
+| `internal/payload/envelope_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for the wire format: the AAD strings, the exact envelope shape, and the freshness window. |
+| `internal/payload/errors.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | The closed set of ways an envelope fails to become a body: a code for the wire, a message for the log. |
+| `internal/payload/helpers_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Test material: keys from fixed labels (placeholder bytes, never a real key) and a fixed clock. |
+| `internal/payload/keyring.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Pre-shared keys for server callers, which never reach a browser or an app. |
+| `internal/payload/keyring_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for the key ring: blank slots, rotation, and refusals that name the variable, never the key. |
+| `internal/payload/mode.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | The switch: whether this service enforces the contract. |
+| `internal/payload/mode_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for the switch: the environment wins, then the committed file, then strict; off never in production; a typo is refused instead of read as strict. |
+| `internal/payload/policy.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | The registry's types. |
+| `internal/payload/policy_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests for the policies, the codes, and the registry accessor. |
+| `internal/payload/registry.gen.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Code generated by scripts/generate/payload-registry.mjs. |
+| `internal/payload/vectors_test.go` | with `profile=full`, `payload-encryption=yes`; once; then yours | Tests this copy against the shared known answers, scripts/check/payload-vectors.json: the AAD strings byte for byte, every ciphertext opened, every replay refused, and the key agreement derived from both sides. |
+| `internal/postgres/main_test.go` | with `profile=full`; once; then yours | The test database follows the branch's migrations before any test of this package runs. |
+| `internal/postgres/pool.go` | with `profile=full`; once; then yours | Package postgres owns the connection pool and the stores that adapt sqlc's queries to the interfaces the modules declare. |
+| `internal/postgres/pool_test.go` | with `profile=full`; once; then yours | Tests for the pool: its bounds, its refusals, and the role it runs as. |
+| `internal/postgres/pooler_test.go` | with `profile=full`; once; then yours | Tests of the service's pool behind a transaction pooler; only the quality gate builds them. |
+| `payload.config.json` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
+| `scripts/check/ci-env.sh` | with `profile=full`; sync keeps it current | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
+| `scripts/check/coverage-exempt.txt` | with `profile=full`; once; then yours | Files the per-file coverage check leaves out (.claude/rules/go/coverage.md), one glob per line in a closed category: `# composition root: &lt;why&gt;` or `# generated: &lt;why&gt;`. |
+| `scripts/check/coverage-per-file.mjs` | with `profile=full`; sync keeps it current | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
+| `scripts/check/coverage-policy.mjs` | with `profile=full`; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/coverage.sh` | with `profile=full`; sync keeps it current | Coverage gate (Rule 25, .claude/rules/go/coverage.md): every package's tests, with the race detector, against a real PostgreSQL, then 100% of statements in every hand-written file. |
+| `scripts/check/endpoints.sh` | with `profile=full`; sync keeps it current | Route-literal gate (Rule 10). |
+| `scripts/check/gates.list` | with `profile=full`; once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .githooks/pre-commit. |
+| `scripts/check/generated.sh` | with `profile=full`; sync keeps it current | Generated-code gate. |
+| `scripts/check/lint.sh` | with `profile=full`; sync keeps it current | Lint gate: golangci-lint over the whole module with .golangci.yml, at the version scripts/check/tools.env pins. |
+| `scripts/check/migrations.sh` | with `profile=full`; sync keeps it current | Migration gate for goose SQL files in db/migrations (Rules 11 and 12). |
+| `scripts/check/payload-registry.mjs` | with `profile=full`; sync keeps it current | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
+| `scripts/check/payload-vectors.json` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
+| `scripts/check/pooler.sh` | with `profile=full`; sync keeps it current | Pooler check: the service's own pool behind a transaction pooler (PgBouncer). |
+| `scripts/check/tools.env` | with `profile=full`; once; then yours | The tool versions outside go.mod that the gates and the quality gate pin. |
+| `scripts/generate/payload-registry.mjs` | with `profile=full`; sync keeps it current | Writes the payload registry from the OpenAPI document and payload.config.json. |
+| `scripts/generate/payload-server-key.mjs` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Makes a new P-256 key pair for the payload contract's key agreement, in the form PAYLOAD_SERVER_JWK holds: base64url of the UTF-8 JWK text {kty, crv, d, x, y}. |
+| `scripts/lib/payload-registry.mjs` | with `profile=full`; sync keeps it current | The payload registry's shared half for the Go, Rust and Swift stacks. |
+| `sqlc.yaml` | with `profile=full`; once; then yours | sqlc: the Go in internal/postgres/db is generated from the SQL in db/queries, type-checked against the schema the goose migrations build (it reads them in name order and ignores their Down parts). |
 | `CLAUDE.md` | one managed block, appended | `## Agent config kit` |
 | `.gitignore` | one managed block (10 lines) | `.env`, `.env.*`, `!.env.ci.example`, `!.env.*.example`, `.envrc`, `.serena/`, `.skillspector/`, `/bin/`, `/coverage/`, `*.test` |
 | `go.mod` | by hand: the draft names `_kit/snippets/go.mod.tools` | |
@@ -1123,98 +1138,98 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 
 | File | When setup installs it | What it is |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | with `analytics=yes`; sync keeps it current | Analytics — Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | with `serena-workspace=yes`; sync keeps it current | Serena — Multi-Repo Workspace Scoping |
-| `.claude/anti-patterns/INDEX.md` | once; then yours | Anti-Patterns Index |
-| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | always; sync keeps it current | A check whose scanner matches nothing reports success |
-| `.claude/anti-patterns/auth-cookie-cache-outlives-revocation.md` | always; sync keeps it current | A revoked session keeps working until its cookie cache ages out |
-| `.claude/anti-patterns/better-auth-account-endpoints-are-gated.md` | always; sync keeps it current | Better Auth's account endpoints are gated in ways the client does not show |
-| `.claude/anti-patterns/better-auth-list-option-replaces-defaults.md` | always; sync keeps it current | A Better Auth plugin's list option replaces its defaults, it does not extend them |
-| `.claude/anti-patterns/better-auth-passkey-quirks.md` | always; sync keeps it current | Passkeys: a dismissed prompt is an error, and user verification is not enforced |
-| `.claude/anti-patterns/better-auth-user-hook-runs-first.md` | always; sync keeps it current | better-auth runs your `hooks.after` first, then lets a plugin overwrite it |
-| `.claude/anti-patterns/bun-mock-module-is-process-wide.md` | always; sync keeps it current | `mock.module` is process-wide, and bun versions disagree on file order |
-| `.claude/anti-patterns/gateway-cancel-result-is-not-the-state.md` | always; sync keeps it current | A payment gateway's cancel result is not the state of the payment |
-| `.claude/anti-patterns/postgres-max-1-pool.md` | always; sync keeps it current | `postgres(url, { max: 1 })` outside a migration runner |
-| `.claude/anti-patterns/queue-job-id-cannot-contain-colon.md` | always; sync keeps it current | A custom BullMQ job id with a `:` in it is never queued |
-| `.claude/anti-patterns/rate-limit-double-next.md` | always; sync keeps it current | `await next()` inside a middleware's own try/catch |
-| `.claude/anti-patterns/session-rows-are-a-mirror-not-the-session.md` | always; sync keeps it current | Deleting a `session` row does not end the session |
-| `.claude/docs/code-review-checklist.md` | once; then yours | Code Review Checklist |
-| `.claude/docs/lint-config.md` | always; sync keeps it current | Why the lint and format configs say what they say |
-| `.claude/rules/backend/drizzle.md` | always; sync keeps it current | Drizzle ORM Conventions |
-| `.claude/rules/backend/hono.md` | always; sync keeps it current | Hono + `@hono/zod-openapi` Patterns |
-| `.claude/rules/backend/performance.md` | always; sync keeps it current | Backend Performance |
-| `.claude/rules/backend/testing.md` | always; sync keeps it current | Backend Testing Conventions |
-| `.claude/rules/common/error-codes.md` | always; sync keeps it current | Error codes |
-| `.claude/rules/common/patterns.md` | always; sync keeps it current | Common Patterns |
-| `.claude/rules/common/payload-contract.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
-| `.claude/rules/common/testing.md` | always; sync keeps it current | Testing Requirements |
-| `.claude/rules/typescript/coverage.md` | always; sync keeps it current | COVER — Test Coverage (TypeScript) |
+| `.claude/ANALYTICS.example.md` | with `profile=full`, `analytics=yes`; sync keeps it current | Analytics — Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | with `profile=full`, `serena-workspace=yes`; sync keeps it current | Serena — Multi-Repo Workspace Scoping |
+| `.claude/anti-patterns/INDEX.md` | with `profile=full`; once; then yours | Anti-Patterns Index |
+| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | with `profile=full`; sync keeps it current | A check whose scanner matches nothing reports success |
+| `.claude/anti-patterns/auth-cookie-cache-outlives-revocation.md` | with `profile=full`; sync keeps it current | A revoked session keeps working until its cookie cache ages out |
+| `.claude/anti-patterns/better-auth-account-endpoints-are-gated.md` | with `profile=full`; sync keeps it current | Better Auth's account endpoints are gated in ways the client does not show |
+| `.claude/anti-patterns/better-auth-list-option-replaces-defaults.md` | with `profile=full`; sync keeps it current | A Better Auth plugin's list option replaces its defaults, it does not extend them |
+| `.claude/anti-patterns/better-auth-passkey-quirks.md` | with `profile=full`; sync keeps it current | Passkeys: a dismissed prompt is an error, and user verification is not enforced |
+| `.claude/anti-patterns/better-auth-user-hook-runs-first.md` | with `profile=full`; sync keeps it current | better-auth runs your `hooks.after` first, then lets a plugin overwrite it |
+| `.claude/anti-patterns/bun-mock-module-is-process-wide.md` | with `profile=full`; sync keeps it current | `mock.module` is process-wide, and bun versions disagree on file order |
+| `.claude/anti-patterns/gateway-cancel-result-is-not-the-state.md` | with `profile=full`; sync keeps it current | A payment gateway's cancel result is not the state of the payment |
+| `.claude/anti-patterns/postgres-max-1-pool.md` | with `profile=full`; sync keeps it current | `postgres(url, { max: 1 })` outside a migration runner |
+| `.claude/anti-patterns/queue-job-id-cannot-contain-colon.md` | with `profile=full`; sync keeps it current | A custom BullMQ job id with a `:` in it is never queued |
+| `.claude/anti-patterns/rate-limit-double-next.md` | with `profile=full`; sync keeps it current | `await next()` inside a middleware's own try/catch |
+| `.claude/anti-patterns/session-rows-are-a-mirror-not-the-session.md` | with `profile=full`; sync keeps it current | Deleting a `session` row does not end the session |
+| `.claude/docs/code-review-checklist.md` | with `profile=full`; once; then yours | Code Review Checklist |
+| `.claude/docs/lint-config.md` | with `profile=full`; sync keeps it current | Why the lint and format configs say what they say |
+| `.claude/rules/backend/drizzle.md` | with `profile=full`; sync keeps it current | Drizzle ORM Conventions |
+| `.claude/rules/backend/hono.md` | with `profile=full`; sync keeps it current | Hono + `@hono/zod-openapi` Patterns |
+| `.claude/rules/backend/performance.md` | with `profile=full`; sync keeps it current | Backend Performance |
+| `.claude/rules/backend/testing.md` | with `profile=full`; sync keeps it current | Backend Testing Conventions |
+| `.claude/rules/common/error-codes.md` | with `profile=full`; sync keeps it current | Error codes |
+| `.claude/rules/common/patterns.md` | with `profile=full`; sync keeps it current | Common Patterns |
+| `.claude/rules/common/payload-contract.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
+| `.claude/rules/common/testing.md` | with `profile=full`; sync keeps it current | Testing Requirements |
+| `.claude/rules/typescript/coverage.md` | with `profile=full`; sync keeps it current | COVER — Test Coverage (TypeScript) |
 | `.claude/settings.json` | merged into yours (additive; your values win) | Permissions (allow, ask, deny) and, from agent-core, the Bash sandbox |
-| `.claude/test-preload.example.ts` | always; sync keeps it current | EXAMPLE — copy to `src/test/preload.ts` in the consuming repo and delete the clients it does not have. |
-| `.dockerignore` | once; then yours | The build context holds only what the image builds from. |
-| `.env.ci.example` | once; then yours | The variables the unit tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
-| `.github/CODEOWNERS` | once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `pr-templates=yes`; once; then yours | The pull-request template for work going into dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `pr-templates=yes`; once; then yours | The pull-request template for a dev to prod promotion |
-| `.github/workflows/deepseek-review.yml` | with `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-be-hono:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yml` | with `ci-gate=yes`; sync keeps it current | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
-| `.husky/pre-commit` | once; then yours | Runs the gates on staged files before each commit |
-| `.oxfmtrc.json` | once; then yours | Formatter settings for oxfmt |
-| `.oxlintignore` | once; then yours | Paths the linter skips |
-| `.oxlintrc.json` | once; then yours | Lint rules for oxlint; the reasons are in .claude/docs/lint-config.md |
-| `AGENTS.md` | once, if missing; then yours | AGENTS.md — &lt;Project Name&gt; BE |
+| `.claude/test-preload.example.ts` | with `profile=full`; sync keeps it current | EXAMPLE — copy to `src/test/preload.ts` in the consuming repo and delete the clients it does not have. |
+| `.dockerignore` | with `profile=full`; once; then yours | The build context holds only what the image builds from. |
+| `.env.ci.example` | with `profile=full`; once; then yours | The variables the unit tests get in CI, and locally through scripts/check/ci-env.sh: dummy values only, never a real secret. |
+| `.github/CODEOWNERS` | with `profile=full`; once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `profile=full`, `pr-templates=yes`; once; then yours | The pull-request template for work going into dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `profile=full`, `pr-templates=yes`; once; then yours | The pull-request template for a dev to prod promotion |
+| `.github/workflows/deepseek-review.yml` | with `profile=full`, `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-be-hono:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yml` | with `profile=full`, `ci-gate=yes`; sync keeps it current | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
+| `.husky/pre-commit` | with `profile=full`; once; then yours | Runs the gates on staged files before each commit |
+| `.oxfmtrc.json` | with `profile=full`; once; then yours | Formatter settings for oxfmt |
+| `.oxlintignore` | with `profile=full`; once; then yours | Paths the linter skips |
+| `.oxlintrc.json` | with `profile=full`; once; then yours | Lint rules for oxlint; the reasons are in .claude/docs/lint-config.md |
+| `AGENTS.md` | with `profile=full`; once, if missing; then yours | AGENTS.md — &lt;Project Name&gt; BE |
 | `CLAUDE.md` | the starter, when the repo has no CLAUDE.md | &lt;Project Name&gt; BE — Claude Code Config |
-| `SSOT.md` | once, if missing; then yours | SSOT.md — `&lt;repo-name&gt;` |
-| `bunfig.toml` | once; then yours | Bun's test settings, including the test preload |
-| `knip.ts` | once; then yours | Dead-code settings for knip |
-| `payload.config.json` | with `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
-| `scripts/check/ci-env.sh` | always; sync keeps it current | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
-| `scripts/check/constants.config.json` | once; then yours | Where each kind of identifier lives, for the constants check |
-| `scripts/check/constants.ts` | always; sync keeps it current | One home per identifier, enforced (AGENTS.md § G, "One home per identifier"). |
-| `scripts/check/coverage-files.mjs` | always; sync keeps it current | Every source file must be loaded by at least one test. |
-| `scripts/check/coverage-policy.mjs` | always; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/crypto-interop.ts` | with `payload-encryption=yes`; sync keeps it current | Proves this repo's payload cipher still speaks the shared wire format (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
-| `scripts/check/dockerfile.ts` | always; sync keeps it current | The production image builds what the quality gate validated. |
-| `scripts/check/endpoints.ts` | with `payload-encryption=yes`; sync keeps it current | The static half of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `scripts/check/gates.list` | once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
-| `scripts/check/index-coverage.sh` | always; sync keeps it current | Foreign-key index gate (AGENTS.md §H Rule 32). |
-| `scripts/check/migrations.sh` | always; sync keeps it current | Migration drift gate. |
-| `scripts/check/module-mocks.ts` | once; then yours | MOCK — a module replacement must not reach the files that did not ask for one. |
-| `scripts/check/openapi.ts` | always; sync keeps it current | The OpenAPI document builds, describes at least one route, publishes the Problem contract, and equals the committed openapi.json. |
-| `scripts/check/payload-vectors.json` | with `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
-| `scripts/generate/endpoints.ts` | with `payload-encryption=yes`; sync keeps it current | Writes the generated half of the endpoint registry from the OpenAPI spec and the exemptions in payload.config.json (.claude/PAYLOAD-CONTRACT.md § Registry). |
-| `scripts/generate/openapi.ts` | always; sync keeps it current | Writes the OpenAPI document the app declares to openapi.json (`bun run spec:export`). |
-| `scripts/lib/openapi-document.ts` | always; sync keeps it current | The OpenAPI document the app declares, built from `src/app.ts` without starting a server. |
-| `scripts/lib/openapi-endpoints.ts` | with `payload-encryption=yes`; sync keeps it current | The payload contract's configuration, and the endpoint registry an OpenAPI document implies. |
-| `scripts/lib/payload-agreement.ts` | with `payload-encryption=yes`; sync keeps it current | The key-agreement half of the shared payload vectors, which scripts/check/crypto-interop.ts runs beside the AES vectors (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
-| `scripts/lib/source-scan.ts` | always; sync keeps it current | Reading a source tree the way the payload checks need it: every TypeScript file, with comments and API prose blanked so a sentence that names a route is never read as code, and JSON compared by meaning rather than by formatting. |
-| `src/lib/endpoints/__tests__/endpoints.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the endpoint registry: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/endpoints/endpoints.generated.ts` | with `payload-encryption=yes`; once; then yours | Generated from `openapi.json` by `scripts/generate/endpoints.ts`. |
-| `src/lib/endpoints/endpoints.ts` | with `payload-encryption=yes`; once; then yours | Every route this service serves, and what happens to its payload (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/aes-gcm.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the AES-256-GCM layer: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/base64url.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for base64url and UTF-8 helpers: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/codec.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for sealing and opening JSON envelopes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/ecdh.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for browser key agreement: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/envelope.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the envelope shape, freshness and AAD builders: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/errors.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the payload error codes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/key-ring.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for pre-shared key rings: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/mode.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the strict/off switch: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/policy.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for policies and the endpoint matcher: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/refusal.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the payload refusal: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/__tests__/vectors.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for this copy against the shared test vectors: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/aes-gcm.ts` | with `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM through WebCrypto. |
-| `src/lib/payload/base64url.ts` | with `payload-encryption=yes`; once; then yours | Bytes on the wire: base64url and UTF-8, the same way in the browser, on Node and on Bun. |
-| `src/lib/payload/codec.ts` | with `payload-encryption=yes`; once; then yours | A JSON body into an envelope and back: the one place that decides the order of operations. |
-| `src/lib/payload/ecdh.ts` | with `payload-encryption=yes`; once; then yours | Key agreement for the browser hop, where there is no secret the browser could hold. |
-| `src/lib/payload/envelope.ts` | with `payload-encryption=yes`; once; then yours | The wire format: what an envelope is, and what its ciphertext is bound to. |
-| `src/lib/payload/errors.ts` | with `payload-encryption=yes`; once; then yours | The closed set of ways an envelope can fail to become a payload. |
-| `src/lib/payload/key-ring.ts` | with `payload-encryption=yes`; once; then yours | Pre-shared keys for server-to-server hops, which never reach a browser. |
-| `src/lib/payload/mode.ts` | with `payload-encryption=yes`; once; then yours | The switch: whether this service enforces the payload contract. |
-| `src/lib/payload/policy.ts` | with `payload-encryption=yes`; once; then yours | The endpoint registry's types, and the one place that decides what a policy seals. |
-| `src/lib/payload/refusal.ts` | with `payload-encryption=yes`; once; then yours | The plaintext answer to a payload failure: problem+json whose type is minted from the code. |
-| `src/middlewares/__tests__/payload.middleware.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the Hono payload middleware: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/middlewares/payload.middleware.ts` | with `payload-encryption=yes`; once; then yours | The payload contract at this service's edge (.claude/PAYLOAD-CONTRACT.md). |
+| `SSOT.md` | with `profile=full`; once, if missing; then yours | SSOT.md — `&lt;repo-name&gt;` |
+| `bunfig.toml` | with `profile=full`; once; then yours | Bun's test settings, including the test preload |
+| `knip.ts` | with `profile=full`; once; then yours | Dead-code settings for knip |
+| `payload.config.json` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
+| `scripts/check/ci-env.sh` | with `profile=full`; sync keeps it current | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
+| `scripts/check/constants.config.json` | with `profile=full`; once; then yours | Where each kind of identifier lives, for the constants check |
+| `scripts/check/constants.ts` | with `profile=full`; sync keeps it current | One home per identifier, enforced (AGENTS.md § G, "One home per identifier"). |
+| `scripts/check/coverage-files.mjs` | with `profile=full`; sync keeps it current | Every source file must be loaded by at least one test. |
+| `scripts/check/coverage-policy.mjs` | with `profile=full`; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/crypto-interop.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Proves this repo's payload cipher still speaks the shared wire format (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
+| `scripts/check/dockerfile.ts` | with `profile=full`; sync keeps it current | The production image builds what the quality gate validated. |
+| `scripts/check/endpoints.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | The static half of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `scripts/check/gates.list` | with `profile=full`; once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
+| `scripts/check/index-coverage.sh` | with `profile=full`; sync keeps it current | Foreign-key index gate (AGENTS.md §H Rule 32). |
+| `scripts/check/migrations.sh` | with `profile=full`; sync keeps it current | Migration drift gate. |
+| `scripts/check/module-mocks.ts` | with `profile=full`; once; then yours | MOCK — a module replacement must not reach the files that did not ask for one. |
+| `scripts/check/openapi.ts` | with `profile=full`; sync keeps it current | The OpenAPI document builds, describes at least one route, publishes the Problem contract, and equals the committed openapi.json. |
+| `scripts/check/payload-vectors.json` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
+| `scripts/generate/endpoints.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Writes the generated half of the endpoint registry from the OpenAPI spec and the exemptions in payload.config.json (.claude/PAYLOAD-CONTRACT.md § Registry). |
+| `scripts/generate/openapi.ts` | with `profile=full`; sync keeps it current | Writes the OpenAPI document the app declares to openapi.json (`bun run spec:export`). |
+| `scripts/lib/openapi-document.ts` | with `profile=full`; sync keeps it current | The OpenAPI document the app declares, built from `src/app.ts` without starting a server. |
+| `scripts/lib/openapi-endpoints.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | The payload contract's configuration, and the endpoint registry an OpenAPI document implies. |
+| `scripts/lib/payload-agreement.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | The key-agreement half of the shared payload vectors, which scripts/check/crypto-interop.ts runs beside the AES vectors (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
+| `scripts/lib/source-scan.ts` | with `profile=full`; sync keeps it current | Reading a source tree the way the payload checks need it: every TypeScript file, with comments and API prose blanked so a sentence that names a route is never read as code, and JSON compared by meaning rather than by formatting. |
+| `src/lib/endpoints/__tests__/endpoints.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the endpoint registry: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/endpoints/endpoints.generated.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Generated from `openapi.json` by `scripts/generate/endpoints.ts`. |
+| `src/lib/endpoints/endpoints.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Every route this service serves, and what happens to its payload (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/aes-gcm.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the AES-256-GCM layer: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/base64url.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for base64url and UTF-8 helpers: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/codec.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for sealing and opening JSON envelopes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/ecdh.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for browser key agreement: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/envelope.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the envelope shape, freshness and AAD builders: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/errors.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the payload error codes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/key-ring.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for pre-shared key rings: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/mode.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the strict/off switch: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/policy.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for policies and the endpoint matcher: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/refusal.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the payload refusal: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/__tests__/vectors.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for this copy against the shared test vectors: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/aes-gcm.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM through WebCrypto. |
+| `src/lib/payload/base64url.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Bytes on the wire: base64url and UTF-8, the same way in the browser, on Node and on Bun. |
+| `src/lib/payload/codec.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | A JSON body into an envelope and back: the one place that decides the order of operations. |
+| `src/lib/payload/ecdh.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Key agreement for the browser hop, where there is no secret the browser could hold. |
+| `src/lib/payload/envelope.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The wire format: what an envelope is, and what its ciphertext is bound to. |
+| `src/lib/payload/errors.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The closed set of ways an envelope can fail to become a payload. |
+| `src/lib/payload/key-ring.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Pre-shared keys for server-to-server hops, which never reach a browser. |
+| `src/lib/payload/mode.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The switch: whether this service enforces the payload contract. |
+| `src/lib/payload/policy.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The endpoint registry's types, and the one place that decides what a policy seals. |
+| `src/lib/payload/refusal.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The plaintext answer to a payload failure: problem+json whose type is minted from the code. |
+| `src/middlewares/__tests__/payload.middleware.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the Hono payload middleware: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/middlewares/payload.middleware.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract at this service's edge (.claude/PAYLOAD-CONTRACT.md). |
 | `CLAUDE.md` | one managed block, appended | `## Agent config kit` |
 | `.gitignore` | one managed block (14 lines) | `.env`, `.env.*.local`, `.env.development`, `.env.local`, `.env.production`, `.env.staging`, `.env.test`, `.envrc`, `.serena/`, `.skillspector/`, `/coverage`, `build/`, `dist/`, `node_modules/` |
 | `package.json` | missing scripts only: check:constants, check:dockerfile, check:coverage-policy, check:dead-code, check:folder-shape, check:terms, check:mocks, db:generate, fl, fl:ci, format, format:check, lint, test:coverage, type-check, check:crypto-interop, check:endpoints, check:openapi, generate:endpoints, spec:export | `scripts` |
@@ -1240,45 +1255,45 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 
 | File | When setup installs it | What it is |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | with `analytics=yes`; once; then yours | Analytics — Read API Access |
-| `.claude/agent-config.json` | with `generated-pages=yes`; once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | once; then yours | Anti-Patterns Index |
-| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | always; sync keeps it current | A check whose scanner matches nothing reports success |
-| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | always; sync keeps it current | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;`, for `build` and for `test` |
-| `.claude/anti-patterns/commit-message-skip-ci-substring.md` | always; sync keeps it current | The skip-CI marker anywhere in a commit message silences every workflow |
-| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | always; sync keeps it current | `git apply --check` passes, then the patch deletes the files |
-| `.claude/anti-patterns/max-lines-skips-blanks-and-comments.md` | always; sync keeps it current | `wc -l` disagrees with the `max-lines` rule, and only the rule decides |
-| `.claude/anti-patterns/nextra-zod-v4-bug.md` | always; sync keeps it current | Nextra 4.6.x — Zod v4 LayoutPropsSchema bug |
-| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | always; sync keeps it current | Node.js 25 — Broken localStorage breaks Next.js SSR |
-| `.claude/anti-patterns/oxfmt-rewrites-generated-files.md` | always; sync keeps it current | The formatter rewrites generated files unless it ignores them |
-| `.claude/anti-patterns/shared-git-index-across-sessions.md` | always; sync keeps it current | One checkout, several sessions, one `.git/index` |
-| `.claude/docs/code-review-checklist.md` | once; then yours | Code Review Checklist |
-| `.claude/rules/docs-site/content.md` | once; then yours | Docs site content |
+| `.claude/ANALYTICS.example.md` | with `profile=full`, `analytics=yes`; once; then yours | Analytics — Read API Access |
+| `.claude/agent-config.json` | with `profile=lite` / `profile=full`, `generated-pages=yes`; once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | with `profile=full`; once; then yours | Anti-Patterns Index |
+| `.claude/anti-patterns/a-check-that-matches-nothing-passes.md` | with `profile=full`; sync keeps it current | A check whose scanner matches nothing reports success |
+| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | with `profile=full`; sync keeps it current | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;`, for `build` and for `test` |
+| `.claude/anti-patterns/commit-message-skip-ci-substring.md` | with `profile=full`; sync keeps it current | The skip-CI marker anywhere in a commit message silences every workflow |
+| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | with `profile=full`; sync keeps it current | `git apply --check` passes, then the patch deletes the files |
+| `.claude/anti-patterns/max-lines-skips-blanks-and-comments.md` | with `profile=full`; sync keeps it current | `wc -l` disagrees with the `max-lines` rule, and only the rule decides |
+| `.claude/anti-patterns/nextra-zod-v4-bug.md` | with `profile=full`; sync keeps it current | Nextra 4.6.x — Zod v4 LayoutPropsSchema bug |
+| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | with `profile=full`; sync keeps it current | Node.js 25 — Broken localStorage breaks Next.js SSR |
+| `.claude/anti-patterns/oxfmt-rewrites-generated-files.md` | with `profile=full`; sync keeps it current | The formatter rewrites generated files unless it ignores them |
+| `.claude/anti-patterns/shared-git-index-across-sessions.md` | with `profile=full`; sync keeps it current | One checkout, several sessions, one `.git/index` |
+| `.claude/docs/code-review-checklist.md` | with `profile=full`; once; then yours | Code Review Checklist |
+| `.claude/rules/docs-site/content.md` | with `profile=full`; once; then yours | Docs site content |
 | `.claude/settings.json` | merged into yours (additive; your values win) | Permissions (allow, ask, deny) and, from agent-core, the Bash sandbox |
-| `.env.development.example` | once; then yours | Development environment template for this docs site. |
-| `.env.production.example` | once; then yours | Production environment template for this docs site. |
-| `.github/CODEOWNERS` | once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | once; then yours | The pull-request template for work going into dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | once; then yours | The pull-request template for a dev to prod promotion |
-| `.github/scripts/check-comment-blocks.sh` | always; sync keeps it current | Caps consecutive comment runs under .github/ at 2 lines; shebangs are exempt. |
-| `.github/scripts/check-comment-style.ts` | always; sync keeps it current | Comment standard: `//` is reserved for directives (ts-expect-error, oxlint-disable, |
-| `.github/workflows/changelog.yaml` | with `ci-pipeline=yes`; once; then yours | Generate Content |
-| `.github/workflows/ci-cd.yaml` | with `ci-pipeline=yes`; sync keeps it current | CI/CD Pipeline |
-| `.github/workflows/deepseek-review.yml` | with `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-docs-nextra:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yaml` | always; sync keeps it current | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
-| `.github/workflows/react-doctor.yml` | with `react-doctor=yes`; sync keeps it current | React Doctor: security, performance, correctness, accessibility, and architecture checks for React. |
-| `.husky/pre-commit` | always; sync keeps it current | Runs the gates on staged files before each commit |
-| `.oxfmtrc.json` | once; then yours | Formatter settings for oxfmt |
-| `.oxlintignore` | once; then yours | Paths the linter skips |
+| `.env.development.example` | with `profile=full`; once; then yours | Development environment template for this docs site. |
+| `.env.production.example` | with `profile=full`; once; then yours | Production environment template for this docs site. |
+| `.github/CODEOWNERS` | with `profile=full`; once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `profile=full`; once; then yours | The pull-request template for work going into dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `profile=full`; once; then yours | The pull-request template for a dev to prod promotion |
+| `.github/scripts/check-comment-blocks.sh` | with `profile=full`; sync keeps it current | Caps consecutive comment runs under .github/ at 2 lines; shebangs are exempt. |
+| `.github/scripts/check-comment-style.ts` | with `profile=full`; sync keeps it current | Comment standard: `//` is reserved for directives (ts-expect-error, oxlint-disable, |
+| `.github/workflows/changelog.yaml` | with `profile=full`, `ci-pipeline=yes`; once; then yours | Generate Content |
+| `.github/workflows/ci-cd.yaml` | with `profile=full`, `ci-pipeline=yes`; sync keeps it current | CI/CD Pipeline |
+| `.github/workflows/deepseek-review.yml` | with `profile=full`, `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-docs-nextra:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yaml` | with `profile=full`; sync keeps it current | The gate's steps live in agent-config-kit's reusable workflow, pinned to one commit. |
+| `.github/workflows/react-doctor.yml` | with `profile=full`, `react-doctor=yes`; sync keeps it current | React Doctor: security, performance, correctness, accessibility, and architecture checks for React. |
+| `.husky/pre-commit` | with `profile=full`; sync keeps it current | Runs the gates on staged files before each commit |
+| `.oxfmtrc.json` | with `profile=full`; once; then yours | Formatter settings for oxfmt |
+| `.oxlintignore` | with `profile=full`; once; then yours | Paths the linter skips |
 | `CLAUDE.md` | the starter, when the repo has no CLAUDE.md | CLAUDE.md — `&lt;Project Name&gt;` Docs |
-| `doctor.config.json` | with `react-doctor=yes`; once; then yours | React Doctor settings (dead code is left to knip) |
-| `knip.ts` | once; then yours | Dead-code settings for knip |
-| `oxlint.json` | once; then yours | Lint rules for oxlint; the reasons are in .claude/docs/lint-config.md |
-| `scripts/check/audit.ts` | always; sync keeps it current | Security audit gate — wraps `bun audit --json`. |
-| `scripts/check/gates.list` | once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
-| `scripts/next/env.ts` | always; sync keeps it current | Environment file bootstrap and preflight. |
-| `scripts/next/run.mjs` | always; sync keeps it current | Starts the local Next.js binary, adding --no-experimental-webstorage only on the Node versions that have the flag |
-| `wrangler.example.jsonc` | with `ci-pipeline=yes`; once; then yours | Copy to wrangler.jsonc and fill in the three placeholders; ci-cd.yaml deploys with it. |
+| `doctor.config.json` | with `profile=full`, `react-doctor=yes`; once; then yours | React Doctor settings (dead code is left to knip) |
+| `knip.ts` | with `profile=full`; once; then yours | Dead-code settings for knip |
+| `oxlint.json` | with `profile=full`; once; then yours | Lint rules for oxlint; the reasons are in .claude/docs/lint-config.md |
+| `scripts/check/audit.ts` | with `profile=full`; sync keeps it current | Security audit gate — wraps `bun audit --json`. |
+| `scripts/check/gates.list` | with `profile=full`; once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
+| `scripts/next/env.ts` | with `profile=full`; sync keeps it current | Environment file bootstrap and preflight. |
+| `scripts/next/run.mjs` | with `profile=full`; sync keeps it current | Starts the local Next.js binary, adding --no-experimental-webstorage only on the Node versions that have the flag |
+| `wrangler.example.jsonc` | with `profile=full`, `ci-pipeline=yes`; once; then yours | Copy to wrangler.jsonc and fill in the three placeholders; ci-cd.yaml deploys with it. |
 | `CLAUDE.md` | one managed block, appended | `## Agent config kit` |
 | `.gitignore` | one managed block (12 lines) | `.env`, `.env.local`, `.env.development`, `.env.production`, `.env.*.local`, `node_modules/`, `.next/`, `out/`, `*.tsbuildinfo`, `.wrangler/`, `app-source/`, `.generation-marker` |
 | `package.json` | missing scripts only: env:init, format, fl, fl:ci, type-check, check:dead-code | `scripts` |
@@ -1286,147 +1301,151 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 </details>
 
 <details>
-<summary><strong>agent-fe-nextjs</strong>: 142 files</summary>
+<summary><strong>agent-fe-nextjs</strong>: 146 files</summary>
 
 | File | When setup installs it | What it is |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | once; then yours | Analytics — Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | once; then yours | Serena — Shared Multi-Repo Workspace Scoping |
-| `.claude/agent-config.json` | with `i18n=yes`; once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | once; then yours | Anti-Patterns Index |
-| `.claude/anti-patterns/auth-cookie-cache-outlives-revocation.md` | always; sync keeps it current | A revoked session keeps working until its cookie cache ages out |
-| `.claude/anti-patterns/better-auth-account-endpoints-are-gated.md` | always; sync keeps it current | Better Auth's account endpoints are gated in ways the client does not show |
-| `.claude/anti-patterns/better-auth-passkey-quirks.md` | always; sync keeps it current | Passkeys: a dismissed prompt is an error, and user verification is not enforced |
-| `.claude/anti-patterns/bodiless-request-is-an-empty-stream.md` | always; sync keeps it current | A bodiless request arrives as an empty stream, not `null` |
-| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | always; sync keeps it current | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;` — build **and** test |
-| `.claude/anti-patterns/coverage-allowlist-hides-files.md` | always; sync keeps it current | A named-file coverage allowlist cannot report what is missing from it |
-| `.claude/anti-patterns/cropper-letterboxes-and-caps-the-crop-area.md` | always; sync keeps it current | An image cropper's crop circle will not sit flush with its stage |
-| `.claude/anti-patterns/deploy-platform-env-is-encrypted-at-rest.md` | always; sync keeps it current | A deploy platform that stores app env encrypted: never write it with SQL |
-| `.claude/anti-patterns/dialog-inline-maxwidth-drops-ua-gutter.md` | always; sync keeps it current | An inline `maxWidth` on `&lt;dialog&gt;` removes the browser's edge gutter |
-| `.claude/anti-patterns/fixed-popover-in-contained-ancestor-lands-offset.md` | always; sync keeps it current | A `position: fixed` pop-up inside a contained or transformed ancestor lands offset |
-| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | always; sync keeps it current | `git apply --check` passes, then the patch deletes the files |
-| `.claude/anti-patterns/i18n-template-key-blinds-namespace.md` | always; sync keeps it current | One template key blinds the unused-key check for a whole namespace |
-| `.claude/anti-patterns/jsdom-min-in-inline-style-breaks-getbyrole.md` | always; sync keeps it current | jsdom throws on `min()` in an inline style, and every `getByRole` in that tree fails |
-| `.claude/anti-patterns/lightningcss-keeps-only-the-prefixed-backdrop-filter.md` | always; sync keeps it current | Writing both `backdrop-filter` forms can leave only the `-webkit-` one |
-| `.claude/anti-patterns/live-session-flip-skips-flow-steps.md` | always; sync keeps it current | A live session refetch skips the auth flow's own steps |
-| `.claude/anti-patterns/max-lines-skips-blanks-and-comments.md` | always; sync keeps it current | `wc -l` disagrees with the `max-lines` gate, and only the gate decides |
-| `.claude/anti-patterns/nextjs-page-level-shell-loading-flashes-chrome.md` | always; sync keeps it current | A shell rendered by `page.tsx` turns every `loading.tsx` into a chrome flash |
-| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | always; sync keeps it current | Node.js 25 — Broken localStorage breaks Next.js SSR |
-| `.claude/anti-patterns/openapi-change-needs-every-consumer-regenerated.md` | always; sync keeps it current | A spec change breaks the consumer you are not looking at |
-| `.claude/anti-patterns/oxfmt-rewrites-generated-files.md` | always; sync keeps it current | oxfmt rewrites generated files unless they are ignored |
-| `.claude/anti-patterns/parity-guard-compares-a-proxy.md` | always; sync keeps it current | A parity guard that compares a proxy sees nothing |
-| `.claude/anti-patterns/promise-finally-rethrows.md` | always; sync keeps it current | `void promise.finally(fn)` does not swallow the rejection |
-| `.claude/anti-patterns/react-compiler-memoises-tanstack-table.md` | always; sync keeps it current | React Compiler reuses a TanStack Table subtree forever |
-| `.claude/anti-patterns/shared-git-index-across-sessions.md` | always; sync keeps it current | One checkout, several sessions, one `.git/index` |
-| `.claude/anti-patterns/skeleton-height-drifts-from-real-row.md` | always; sync keeps it current | A skeleton's height drifts from the component it replaces |
-| `.claude/anti-patterns/smooth-scroll-races-layout-shift.md` | always; sync keeps it current | A smooth scroll started before a layout-shifting state change gets visually undone |
-| `.claude/anti-patterns/tailwind-raw-var-without-theme-mirror.md` | always; sync keeps it current | A Tailwind v4 colour class can name a token that has no `@theme` mirror |
-| `.claude/anti-patterns/tolocalestring-ignores-app-locale.md` | always; sync keeps it current | `toLocaleString()` follows the runtime locale, not the app's |
-| `.claude/anti-patterns/unlayered-css-beats-tailwind-layers.md` | always; sync keeps it current | One unlayered rule beats every Tailwind utility |
-| `.claude/anti-patterns/unmapped-error-code-makes-the-ui-lie.md` | always; sync keeps it current | An unmapped error code makes the UI lie about which layer failed |
-| `.claude/anti-patterns/unreachable-guard-vs-100-percent-branches.md` | always; sync keeps it current | A guard nothing can reach, against a 100% branch threshold |
-| `.claude/anti-patterns/usemutation-result-defeats-memo.md` | always; sync keeps it current | The `useMutation` result object defeats a measured `memo()` |
-| `.claude/anti-patterns/v8-negative-branch-counts.md` | always; sync keeps it current | v8 coverage reports a negative branch count for an `if` whose body exits |
-| `.claude/anti-patterns/vitest-hook-return-value-is-a-teardown.md` | always; sync keeps it current | A concise `beforeEach` arrow turns your mock into a teardown |
-| `.claude/docs/code-review-checklist.md` | always; sync keeps it current | Code Review Checklist |
-| `.claude/docs/lint-config.md` | always; sync keeps it current | Why the lint and format configs say what they say |
-| `.claude/docs/pre-promote-audit.md` | once; then yours | Pre-Promote Quality Audit |
-| `.claude/docs/standards/dialog-content.md` | with `dialogs=yes`; sync keeps it current | DESC — Dialog Description Standard |
-| `.claude/docs/standards/file-organization.md` | always; sync keeps it current | ORG — File Organization Standard |
-| `.claude/docs/standards/responsive.md` | with `responsive=yes`; sync keeps it current | RESP — Responsive Layout Standard |
-| `.claude/docs/standards/skeletons.md` | with `skeletons=yes`; sync keeps it current | SKEL — Loading Skeleton Standard |
-| `.claude/rules/common/error-codes.md` | always; sync keeps it current | Error codes |
-| `.claude/rules/common/payload-contract.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
-| `.claude/rules/typescript/conventions.md` | always; sync keeps it current | TypeScript Conventions |
-| `.claude/rules/typescript/coverage.md` | always; sync keeps it current | COVER — Test Coverage (TypeScript) |
-| `.claude/rules/web/data-fetching.md` | always; sync keeps it current | FETCH — No Request Waterfalls |
-| `.claude/rules/web/dialog-content.md` | with `dialogs=yes`; sync keeps it current | DESC — Dialog Description Standard |
-| `.claude/rules/web/file-organization.md` | always; sync keeps it current | ORG — File Organization |
-| `.claude/rules/web/responsive.md` | with `responsive=yes`; sync keeps it current | RESP — Responsive Layout Standard |
-| `.claude/rules/web/security.md` | always; sync keeps it current | Frontend Security |
-| `.claude/rules/web/separation-of-concerns.md` | always; sync keeps it current | SOC — Separation of Concerns |
-| `.claude/rules/web/skeletons.md` | with `skeletons=yes`; sync keeps it current | SKEL — Loading Skeleton Standard |
-| `.claude/rules/web/testing.md` | always; sync keeps it current | Frontend Testing |
-| `.claude/rules/web/ui-conventions.md` | always; sync keeps it current | UI — Conventions |
-| `.claude/serena-errors.md` | once; then yours | Serena Error Log |
+| `.claude/ANALYTICS.example.md` | with `profile=full`; once; then yours | Analytics — Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | with `profile=full`; once; then yours | Serena — Shared Multi-Repo Workspace Scoping |
+| `.claude/agent-config.json` | with `profile=full`, `i18n=yes`; once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | with `profile=full`; once; then yours | Anti-Patterns Index |
+| `.claude/anti-patterns/auth-cookie-cache-outlives-revocation.md` | with `profile=full`; sync keeps it current | A revoked session keeps working until its cookie cache ages out |
+| `.claude/anti-patterns/better-auth-account-endpoints-are-gated.md` | with `profile=full`; sync keeps it current | Better Auth's account endpoints are gated in ways the client does not show |
+| `.claude/anti-patterns/better-auth-passkey-quirks.md` | with `profile=full`; sync keeps it current | Passkeys: a dismissed prompt is an error, and user verification is not enforced |
+| `.claude/anti-patterns/bodiless-request-is-an-empty-stream.md` | with `profile=full`; sync keeps it current | A bodiless request arrives as an empty stream, not `null` |
+| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | with `profile=full`; sync keeps it current | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;` — build **and** test |
+| `.claude/anti-patterns/coverage-allowlist-hides-files.md` | with `profile=full`; sync keeps it current | A named-file coverage allowlist cannot report what is missing from it |
+| `.claude/anti-patterns/cropper-letterboxes-and-caps-the-crop-area.md` | with `profile=full`; sync keeps it current | An image cropper's crop circle will not sit flush with its stage |
+| `.claude/anti-patterns/deploy-platform-env-is-encrypted-at-rest.md` | with `profile=full`; sync keeps it current | A deploy platform that stores app env encrypted: never write it with SQL |
+| `.claude/anti-patterns/dialog-inline-maxwidth-drops-ua-gutter.md` | with `profile=full`; sync keeps it current | An inline `maxWidth` on `&lt;dialog&gt;` removes the browser's edge gutter |
+| `.claude/anti-patterns/fixed-popover-in-contained-ancestor-lands-offset.md` | with `profile=full`; sync keeps it current | A `position: fixed` pop-up inside a contained or transformed ancestor lands offset |
+| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | with `profile=full`; sync keeps it current | `git apply --check` passes, then the patch deletes the files |
+| `.claude/anti-patterns/i18n-template-key-blinds-namespace.md` | with `profile=full`; sync keeps it current | One template key blinds the unused-key check for a whole namespace |
+| `.claude/anti-patterns/jsdom-min-in-inline-style-breaks-getbyrole.md` | with `profile=full`; sync keeps it current | jsdom throws on `min()` in an inline style, and every `getByRole` in that tree fails |
+| `.claude/anti-patterns/lightningcss-keeps-only-the-prefixed-backdrop-filter.md` | with `profile=full`; sync keeps it current | Writing both `backdrop-filter` forms can leave only the `-webkit-` one |
+| `.claude/anti-patterns/live-session-flip-skips-flow-steps.md` | with `profile=full`; sync keeps it current | A live session refetch skips the auth flow's own steps |
+| `.claude/anti-patterns/max-lines-skips-blanks-and-comments.md` | with `profile=full`; sync keeps it current | `wc -l` disagrees with the `max-lines` gate, and only the gate decides |
+| `.claude/anti-patterns/nextjs-page-level-shell-loading-flashes-chrome.md` | with `profile=full`; sync keeps it current | A shell rendered by `page.tsx` turns every `loading.tsx` into a chrome flash |
+| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | with `profile=full`; sync keeps it current | Node.js 25 — Broken localStorage breaks Next.js SSR |
+| `.claude/anti-patterns/openapi-change-needs-every-consumer-regenerated.md` | with `profile=full`; sync keeps it current | A spec change breaks the consumer you are not looking at |
+| `.claude/anti-patterns/oxfmt-rewrites-generated-files.md` | with `profile=full`; sync keeps it current | oxfmt rewrites generated files unless they are ignored |
+| `.claude/anti-patterns/parity-guard-compares-a-proxy.md` | with `profile=full`; sync keeps it current | A parity guard that compares a proxy sees nothing |
+| `.claude/anti-patterns/promise-finally-rethrows.md` | with `profile=full`; sync keeps it current | `void promise.finally(fn)` does not swallow the rejection |
+| `.claude/anti-patterns/react-compiler-memoises-tanstack-table.md` | with `profile=full`; sync keeps it current | React Compiler reuses a TanStack Table subtree forever |
+| `.claude/anti-patterns/shared-git-index-across-sessions.md` | with `profile=full`; sync keeps it current | One checkout, several sessions, one `.git/index` |
+| `.claude/anti-patterns/skeleton-height-drifts-from-real-row.md` | with `profile=full`; sync keeps it current | A skeleton's height drifts from the component it replaces |
+| `.claude/anti-patterns/smooth-scroll-races-layout-shift.md` | with `profile=full`; sync keeps it current | A smooth scroll started before a layout-shifting state change gets visually undone |
+| `.claude/anti-patterns/tailwind-raw-var-without-theme-mirror.md` | with `profile=full`; sync keeps it current | A Tailwind v4 colour class can name a token that has no `@theme` mirror |
+| `.claude/anti-patterns/tolocalestring-ignores-app-locale.md` | with `profile=full`; sync keeps it current | `toLocaleString()` follows the runtime locale, not the app's |
+| `.claude/anti-patterns/unlayered-css-beats-tailwind-layers.md` | with `profile=full`; sync keeps it current | One unlayered rule beats every Tailwind utility |
+| `.claude/anti-patterns/unmapped-error-code-makes-the-ui-lie.md` | with `profile=full`; sync keeps it current | An unmapped error code makes the UI lie about which layer failed |
+| `.claude/anti-patterns/unreachable-guard-vs-100-percent-branches.md` | with `profile=full`; sync keeps it current | A guard nothing can reach, against a 100% branch threshold |
+| `.claude/anti-patterns/usemutation-result-defeats-memo.md` | with `profile=full`; sync keeps it current | The `useMutation` result object defeats a measured `memo()` |
+| `.claude/anti-patterns/v8-negative-branch-counts.md` | with `profile=full`; sync keeps it current | v8 coverage reports a negative branch count for an `if` whose body exits |
+| `.claude/anti-patterns/vitest-hook-return-value-is-a-teardown.md` | with `profile=full`; sync keeps it current | A concise `beforeEach` arrow turns your mock into a teardown |
+| `.claude/docs/code-review-checklist.md` | with `profile=full`; sync keeps it current | Code Review Checklist |
+| `.claude/docs/lint-config.md` | with `profile=full`; sync keeps it current | Why the lint and format configs say what they say |
+| `.claude/docs/pre-promote-audit.md` | with `profile=full`; once; then yours | Pre-Promote Quality Audit |
+| `.claude/docs/standards/dialog-content.md` | with `profile=full`, `dialogs=yes`; sync keeps it current | DESC — Dialog Description Standard |
+| `.claude/docs/standards/file-organization.md` | with `profile=full`; sync keeps it current | ORG — File Organization Standard |
+| `.claude/docs/standards/responsive.md` | with `profile=full`, `responsive=yes`; sync keeps it current | RESP — Responsive Layout Standard |
+| `.claude/docs/standards/skeletons.md` | with `profile=full`, `skeletons=yes`; sync keeps it current | SKEL — Loading Skeleton Standard |
+| `.claude/rules/common/error-codes.md` | with `profile=full`; sync keeps it current | Error codes |
+| `.claude/rules/common/payload-contract.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
+| `.claude/rules/typescript/conventions.md` | with `profile=full`; sync keeps it current | TypeScript Conventions |
+| `.claude/rules/typescript/coverage.md` | with `profile=full`; sync keeps it current | COVER — Test Coverage (TypeScript) |
+| `.claude/rules/web/data-fetching.md` | with `profile=full`; sync keeps it current | FETCH — No Request Waterfalls |
+| `.claude/rules/web/dialog-content.md` | with `profile=full`, `dialogs=yes`; sync keeps it current | DESC — Dialog Description Standard |
+| `.claude/rules/web/file-organization.md` | with `profile=full`; sync keeps it current | ORG — File Organization |
+| `.claude/rules/web/responsive.md` | with `profile=full`, `responsive=yes`; sync keeps it current | RESP — Responsive Layout Standard |
+| `.claude/rules/web/security.md` | with `profile=full`; sync keeps it current | Frontend Security |
+| `.claude/rules/web/separation-of-concerns.md` | with `profile=full`; sync keeps it current | SOC — Separation of Concerns |
+| `.claude/rules/web/skeletons.md` | with `profile=full`, `skeletons=yes`; sync keeps it current | SKEL — Loading Skeleton Standard |
+| `.claude/rules/web/state-views.md` | with `profile=full`, `state-views=yes`; sync keeps it current | STATE — Empty and Error State Standard |
+| `.claude/rules/web/testing.md` | with `profile=full`; sync keeps it current | Frontend Testing |
+| `.claude/rules/web/ui-conventions.md` | with `profile=full`; sync keeps it current | UI — Conventions |
+| `.claude/serena-errors.md` | with `profile=full`; once; then yours | Serena Error Log |
 | `.claude/settings.json` | merged into yours (additive; your values win) | Permissions (allow, ask, deny) and, from agent-core, the Bash sandbox |
-| `.dockerignore` | once; then yours | The build context holds only what the image builds from. |
-| `.env.development.example` | once; then yours | Development environment template. |
-| `.env.production.example` | once; then yours | Production environment template. |
-| `.github/CODEOWNERS` | once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | once; then yours | The pull-request template for work going into dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | once; then yours | The pull-request template for a dev to prod promotion |
-| `.github/scripts/check-comment-blocks.sh` | always; sync keeps it current | Caps consecutive comment runs under .github/ at 2 lines; shebangs are exempt. |
-| `.github/scripts/check-comment-style.ts` | always; sync keeps it current | Comment standard: `//` is reserved for directives (ts-expect-error, oxlint-disable, |
-| `.github/workflows/deepseek-review.yml` | with `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-fe-nextjs:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yaml` | always; sync keeps it current | The pull-request quality gate for this Next.js app, installed by /agent-fe-nextjs:setup. |
-| `.github/workflows/react-doctor.yml` | with `react-doctor-ci=yes`; sync keeps it current | React Doctor: security, performance, correctness, accessibility, and architecture checks for React. |
-| `.husky/pre-commit` | always; sync keeps it current | Runs the gates on staged files before each commit |
-| `.oxfmtrc.json` | once; then yours | Formatter settings for oxfmt |
-| `.oxlintignore` | once; then yours | Paths the linter skips |
-| `AGENTS.md` | once, if missing; then yours | AGENTS.md — &lt;Project Name&gt; |
+| `.dockerignore` | with `profile=full`; once; then yours | The build context holds only what the image builds from. |
+| `.env.development.example` | with `profile=full`; once; then yours | Development environment template. |
+| `.env.production.example` | with `profile=full`; once; then yours | Production environment template. |
+| `.github/CODEOWNERS` | with `profile=full`; once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `profile=full`; once; then yours | The pull-request template for work going into dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `profile=full`; once; then yours | The pull-request template for a dev to prod promotion |
+| `.github/scripts/check-comment-blocks.sh` | with `profile=full`; sync keeps it current | Caps consecutive comment runs under .github/ at 2 lines; shebangs are exempt. |
+| `.github/scripts/check-comment-style.ts` | with `profile=full`; sync keeps it current | Comment standard: `//` is reserved for directives (ts-expect-error, oxlint-disable, |
+| `.github/workflows/deepseek-review.yml` | with `profile=full`, `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-fe-nextjs:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yaml` | with `profile=full`; sync keeps it current | The pull-request quality gate for this Next.js app, installed by /agent-fe-nextjs:setup. |
+| `.github/workflows/react-doctor.yml` | with `profile=full`, `react-doctor-ci=yes`; sync keeps it current | React Doctor: security, performance, correctness, accessibility, and architecture checks for React. |
+| `.husky/pre-commit` | with `profile=full`; sync keeps it current | Runs the gates on staged files before each commit |
+| `.oxfmtrc.json` | with `profile=full`; once; then yours | Formatter settings for oxfmt |
+| `.oxlintignore` | with `profile=full`; once; then yours | Paths the linter skips |
+| `AGENTS.md` | with `profile=full`; once, if missing; then yours | AGENTS.md — &lt;Project Name&gt; |
 | `CLAUDE.md` | the starter, when the repo has no CLAUDE.md | &lt;Project Name&gt; FE — Claude Code Config |
-| `DESIGN.example.md` | with `design-docs=yes`; once; then yours | Design System: &lt;Project Name&gt; |
-| `PRODUCT.example.md` | with `design-docs=yes`; once; then yours | Product |
-| `SSOT.md` | once, if missing; then yours | SSOT.md — `&lt;Project Name&gt;` FE |
-| `doctor.config.json` | once; then yours | React Doctor settings (dead code is left to knip) |
-| `knip.ts` | once; then yours | Dead-code settings for knip |
-| `oxlint.json` | once; then yours | Lint rules for oxlint; the reasons are in .claude/docs/lint-config.md |
-| `payload.config.json` | with `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
-| `scripts/check/audit.ts` | always; sync keeps it current | Security audit gate — wraps `bun audit --json`. |
-| `scripts/check/coverage-policy.mjs` | always; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/crypto-interop.ts` | with `payload-encryption=yes`; sync keeps it current | Proves this repo's payload cipher still speaks the shared wire format (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
-| `scripts/check/dialog-desc.ts` | with `dialogs=yes`; sync keeps it current | DESC — dialog description standard. |
-| `scripts/check/dockerfile.ts` | always; sync keeps it current | The production image builds what the quality gate validated. |
-| `scripts/check/endpoints.ts` | with `payload-encryption=yes`; sync keeps it current | The static half of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `scripts/check/error-catch.ts` | always; sync keeps it current | No failure is swallowed without saying so (.claude/rules/common/error-codes.md). |
-| `scripts/check/error-codes.ts` | always; sync keeps it current | Every error code the API can send has a message here (.claude/rules/common/error-codes.md). |
-| `scripts/check/gates.list` | once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
-| `scripts/check/hooks.ts` | always; sync keeps it current | HOOK — hook folder placement (AGENTS.md Rule 30). |
-| `scripts/check/i18n-casing.ts` | with `i18n=yes`; sync keeps it current | Title Case check for the words a button shows, in every locale (.claude/rules/web/ui-conventions.md § Copy). |
-| `scripts/check/i18n.ts` | with `i18n=yes`; sync keeps it current | Checks for: 1. |
-| `scripts/check/no-reexport.ts` | always; sync keeps it current | Refuses re-exports: a module may export only what it declares (AGENTS.md Rule 34). |
-| `scripts/check/payload-vectors.json` | with `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
-| `scripts/check/responsive.ts` | with `responsive=yes`; sync keeps it current | RESP — responsive layout. |
-| `scripts/check/skeleton-pairs.ts` | with `skeletons=yes`; sync keeps it current | Every loading skeleton a screen renders is measured against that screen, or named as not yet. |
-| `scripts/check/skeleton-switch.sh` | with `skeletons=yes`; sync keeps it current | IS_SKELETON_SHOWN and its twin IS_LOADER_SHOWN hold wired screens on their loading state, for comparing a placeholder with the real layout; IS_ERROR_SHOWN holds wired lists on their error state. |
-| `scripts/check/soc.allow.json` | once; then yours | Reviewed exceptions for the separation-of-concerns check |
-| `scripts/check/soc.ts` | always; sync keeps it current | SOC — refuses logic in the presentation layer (AGENTS.md Rule 32). |
-| `scripts/check/tailwind-classes.ts` | always; sync keeps it current | Refuses a Tailwind class that is not in its canonical form (AGENTS.md Rule 33). |
-| `scripts/generate/endpoints.ts` | with `payload-encryption=yes`; sync keeps it current | Writes the generated half of the endpoint registry from the OpenAPI spec and the exemptions in payload.config.json (.claude/PAYLOAD-CONTRACT.md § Registry). |
-| `scripts/lib/openapi-endpoints.ts` | with `payload-encryption=yes`; sync keeps it current | The payload contract's configuration, and the endpoint registry an OpenAPI document implies. |
-| `scripts/lib/payload-agreement.ts` | with `payload-encryption=yes`; sync keeps it current | The key-agreement half of the shared payload vectors, which scripts/check/crypto-interop.ts runs beside the AES vectors (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
-| `scripts/lib/source-scan.ts` | with `payload-encryption=yes`; sync keeps it current | Reading a source tree the way the payload checks need it: every TypeScript file, with comments and API prose blanked so a sentence that names a route is never read as code, and JSON compared by meaning rather than by formatting. |
-| `scripts/lib/stylesheets.ts` | with `responsive=yes`; sync keeps it current | Loading the stylesheets `scripts/check/responsive.ts` validates. |
-| `scripts/measure/waterfall.ts` | always; sync keeps it current | `bun run measure:waterfall --path '/en/projects/42'`: one fresh load of a URL, with every API request and image it made, when each started and when it ended. |
-| `scripts/next/env.ts` | always; sync keeps it current | Environment file bootstrap and preflight. |
-| `src/lib/api/endpoints/endpoints.generated.ts` | with `payload-encryption=yes`; once; then yours | Generated from `openapi.json` by `scripts/generate/endpoints.ts`. |
-| `src/lib/api/endpoints/endpoints.ts` | with `payload-encryption=yes`; once; then yours | Every route this app calls, and what happens to its payload (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/aes-gcm.ts` | with `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM through WebCrypto. |
-| `src/lib/payload/base64url.ts` | with `payload-encryption=yes`; once; then yours | Bytes on the wire: base64url and UTF-8, the same way in the browser, on Node and on Bun. |
-| `src/lib/payload/bridge.ts` | with `payload-encryption=yes`; once; then yours | The frontend server's crypto boundary, where the browser hop meets the backend hop. |
-| `src/lib/payload/client.ts` | with `payload-encryption=yes`; once; then yours | The browser's half of the payload contract: one agreed key per tab, and the sealing and opening the API client's transport calls around each request (.claude/PAYLOAD-CONTRACT.md). |
-| `src/lib/payload/codec.ts` | with `payload-encryption=yes`; once; then yours | A JSON body into an envelope and back: the one place that decides the order of operations. |
-| `src/lib/payload/ecdh.ts` | with `payload-encryption=yes`; once; then yours | Key agreement for the browser hop, where there is no secret the browser could hold. |
-| `src/lib/payload/envelope.ts` | with `payload-encryption=yes`; once; then yours | The wire format: what an envelope is, and what its ciphertext is bound to. |
-| `src/lib/payload/errors.ts` | with `payload-encryption=yes`; once; then yours | The closed set of ways an envelope can fail to become a payload. |
-| `src/lib/payload/key-ring.ts` | with `payload-encryption=yes`; once; then yours | Pre-shared keys for server-to-server hops, which never reach a browser. |
-| `src/lib/payload/mode.ts` | with `payload-encryption=yes`; once; then yours | The switch: whether this service enforces the payload contract. |
-| `src/lib/payload/policy.ts` | with `payload-encryption=yes`; once; then yours | The endpoint registry's types, and the one place that decides what a policy seals. |
-| `src/testing/lib/api/endpoints/endpoints.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the endpoint registry: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/aes-gcm.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the AES-256-GCM layer: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/base64url.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for base64url and UTF-8 helpers: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/bridge.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the frontend server bridge between hops: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/client.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the browser transport calls: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/codec.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for sealing and opening JSON envelopes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/ecdh.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for browser key agreement: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/envelope.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the envelope shape, freshness and AAD builders: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/errors.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the payload error codes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/key-ring.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for pre-shared key rings: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/mode.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for the strict/off switch: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/policy.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for policies and the endpoint matcher: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
-| `src/testing/lib/payload/vectors.test.ts` | with `payload-encryption=yes`; once; then yours | Unit tests for this copy against the shared test vectors: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `DESIGN.example.md` | with `profile=full`, `design-docs=yes`; once; then yours | Design System: &lt;Project Name&gt; |
+| `PRODUCT.example.md` | with `profile=full`, `design-docs=yes`; once; then yours | Product |
+| `SSOT.md` | with `profile=full`; once, if missing; then yours | SSOT.md — `&lt;Project Name&gt;` FE |
+| `doctor.config.json` | with `profile=full`; once; then yours | React Doctor settings (dead code is left to knip) |
+| `knip.ts` | with `profile=full`; once; then yours | Dead-code settings for knip |
+| `oxlint.json` | with `profile=full`; once; then yours | Lint rules for oxlint; the reasons are in .claude/docs/lint-config.md |
+| `payload.config.json` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
+| `scripts/check/audit.ts` | with `profile=full`; sync keeps it current | Security audit gate — wraps `bun audit --json`. |
+| `scripts/check/coverage-policy.mjs` | with `profile=full`; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/crypto-interop.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Proves this repo's payload cipher still speaks the shared wire format (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
+| `scripts/check/dialog-desc.ts` | with `profile=full`, `dialogs=yes`; sync keeps it current | DESC — dialog description standard. |
+| `scripts/check/dockerfile.ts` | with `profile=full`; sync keeps it current | The production image builds what the quality gate validated. |
+| `scripts/check/endpoints.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | The static half of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `scripts/check/error-catch.ts` | with `profile=full`; sync keeps it current | No failure is swallowed without saying so (.claude/rules/common/error-codes.md). |
+| `scripts/check/error-codes.ts` | with `profile=full`; sync keeps it current | Every error code the API can send has a message here (.claude/rules/common/error-codes.md). |
+| `scripts/check/gates.list` | with `profile=full`; once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
+| `scripts/check/hooks.ts` | with `profile=full`; sync keeps it current | HOOK — hook folder placement (AGENTS.md Rule 30). |
+| `scripts/check/i18n-casing.ts` | with `profile=full`, `i18n=yes`; sync keeps it current | Title Case check for the words a button shows, in every locale (.claude/rules/web/ui-conventions.md § Copy). |
+| `scripts/check/i18n.ts` | with `profile=full`, `i18n=yes`; sync keeps it current | Checks for: 1. |
+| `scripts/check/no-reexport.ts` | with `profile=full`; sync keeps it current | Refuses re-exports: a module may export only what it declares (AGENTS.md Rule 34). |
+| `scripts/check/payload-vectors.json` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
+| `scripts/check/responsive.ts` | with `profile=full`, `responsive=yes`; sync keeps it current | RESP — responsive layout. |
+| `scripts/check/skeleton-pairs.ts` | with `profile=full`, `skeletons=yes`; sync keeps it current | Every loading skeleton a screen renders is measured against that screen, or named as not yet. |
+| `scripts/check/skeleton-switch.sh` | with `profile=full`, `skeletons=yes`; sync keeps it current | IS_SKELETON_SHOWN and its twin IS_LOADER_SHOWN hold wired screens on their loading state, for comparing a placeholder with the real layout; IS_ERROR_SHOWN holds wired lists on their error state. |
+| `scripts/check/soc.allow.json` | with `profile=full`; once; then yours | Reviewed exceptions for the separation-of-concerns check |
+| `scripts/check/soc.ts` | with `profile=full`; sync keeps it current | SOC — refuses logic in the presentation layer (AGENTS.md Rule 32). |
+| `scripts/check/tailwind-classes.ts` | with `profile=full`; sync keeps it current | Refuses a Tailwind class that is not in its canonical form (AGENTS.md Rule 33). |
+| `scripts/generate/endpoints.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Writes the generated half of the endpoint registry from the OpenAPI spec and the exemptions in payload.config.json (.claude/PAYLOAD-CONTRACT.md § Registry). |
+| `scripts/lib/openapi-endpoints.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | The payload contract's configuration, and the endpoint registry an OpenAPI document implies. |
+| `scripts/lib/payload-agreement.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | The key-agreement half of the shared payload vectors, which scripts/check/crypto-interop.ts runs beside the AES vectors (.claude/PAYLOAD-CONTRACT.md § Tests and interop). |
+| `scripts/lib/source-scan.ts` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Reading a source tree the way the payload checks need it: every TypeScript file, with comments and API prose blanked so a sentence that names a route is never read as code, and JSON compared by meaning rather than by formatting. |
+| `scripts/lib/stylesheets.ts` | with `profile=full`, `responsive=yes`; sync keeps it current | Loading the stylesheets `scripts/check/responsive.ts` validates. |
+| `scripts/measure/waterfall.ts` | with `profile=full`; sync keeps it current | `bun run measure:waterfall --path '/en/projects/42'`: one fresh load of a URL, with every API request and image it made, when each started and when it ended. |
+| `scripts/next/env.ts` | with `profile=full`; sync keeps it current | Environment file bootstrap and preflight. |
+| `src/components/ui/state-art.tsx` | with `profile=full`, `state-views=yes`; once; then yours | The three line drawings a state block starts from: nothing yet, no match, a failed request |
+| `src/components/ui/state-view.tsx` | with `profile=full`, `state-views=yes`; once; then yours | The block an empty, no-match or failed screen shows: a picture, a title, what to do next and a way out |
+| `src/lib/api/endpoints/endpoints.generated.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Generated from `openapi.json` by `scripts/generate/endpoints.ts`. |
+| `src/lib/api/endpoints/endpoints.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Every route this app calls, and what happens to its payload (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/aes-gcm.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM through WebCrypto. |
+| `src/lib/payload/base64url.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Bytes on the wire: base64url and UTF-8, the same way in the browser, on Node and on Bun. |
+| `src/lib/payload/bridge.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The frontend server's crypto boundary, where the browser hop meets the backend hop. |
+| `src/lib/payload/client.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The browser's half of the payload contract: one agreed key per tab, and the sealing and opening the API client's transport calls around each request (.claude/PAYLOAD-CONTRACT.md). |
+| `src/lib/payload/codec.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | A JSON body into an envelope and back: the one place that decides the order of operations. |
+| `src/lib/payload/ecdh.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Key agreement for the browser hop, where there is no secret the browser could hold. |
+| `src/lib/payload/envelope.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The wire format: what an envelope is, and what its ciphertext is bound to. |
+| `src/lib/payload/errors.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The closed set of ways an envelope can fail to become a payload. |
+| `src/lib/payload/key-ring.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Pre-shared keys for server-to-server hops, which never reach a browser. |
+| `src/lib/payload/mode.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The switch: whether this service enforces the payload contract. |
+| `src/lib/payload/policy.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | The endpoint registry's types, and the one place that decides what a policy seals. |
+| `src/testing/components/ui/state-view.test.tsx` | with `profile=full`, `state-views=yes`; once; then yours | Unit tests for the state block: how each kind is announced, and what it draws and leaves out. |
+| `src/testing/lib/api/endpoints/endpoints.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the endpoint registry: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/aes-gcm.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the AES-256-GCM layer: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/base64url.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for base64url and UTF-8 helpers: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/bridge.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the frontend server bridge between hops: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/client.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the browser transport calls: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/codec.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for sealing and opening JSON envelopes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/ecdh.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for browser key agreement: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/envelope.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the envelope shape, freshness and AAD builders: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/errors.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the payload error codes: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/key-ring.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for pre-shared key rings: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/mode.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for the strict/off switch: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/policy.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for policies and the endpoint matcher: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
+| `src/testing/lib/payload/vectors.test.ts` | with `profile=full`, `payload-encryption=yes`; once; then yours | Unit tests for this copy against the shared test vectors: part of the payload contract (.claude/PAYLOAD-CONTRACT.md). |
 | `CLAUDE.md` | one managed block, appended | `## Agent config kit` |
 | `.gitignore` | one managed block (13 lines) | `*.tsbuildinfo`, `.env`, `.env.*.local`, `.env.development`, `.env.local`, `.env.production`, `.env.test`, `.envrc`, `.next/`, `.serena/`, `coverage/`, `next-env.d.ts`, `node_modules/` |
 | `package.json` | missing scripts only: format, format:check, lint, fl, fl:ci, type-check, test, test:coverage, env:init, env:check, check:dead-code, check:hooks, check:reexport, check:soc, check:tailwind, check:error-codes, check:error-catch, check:i18n, check:dialog-desc, check:responsive, check:skeleton-switch, measure:waterfall, check:skeleton-pairs, check:dockerfile, check:endpoints, check:crypto-interop, generate:endpoints | `scripts` |
@@ -1440,65 +1459,65 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 
 | File | When setup installs it | What it is |
 | --- | --- | --- |
-| `.claude/agent-config.json` | with `i18n=yes`; once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | once; then yours | Anti-Patterns Index |
-| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | always; sync keeps it current | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;` — build **and** test |
-| `.claude/anti-patterns/export-keeps-building-without-headers-proxy-or-post.md` | always; sync keeps it current | A static export builds green without its headers, proxy or form endpoint |
-| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | always; sync keeps it current | `git apply --check` passes, then the patch deletes the files |
-| `.claude/anti-patterns/hash-csp-goes-stale-on-every-build.md` | always; sync keeps it current | A hash-based CSP pasted once breaks the next build |
-| `.claude/anti-patterns/in-memory-rate-limit-on-serverless.md` | always; sync keeps it current | A rate limit kept in memory does not limit a serverless endpoint |
-| `.claude/anti-patterns/lightningcss-keeps-only-the-prefixed-backdrop-filter.md` | always; sync keeps it current | Writing both `backdrop-filter` forms can leave only the `-webkit-` one |
-| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | always; sync keeps it current | Node.js 25 — Broken localStorage breaks Next.js SSR |
-| `.claude/anti-patterns/opengraph-image-has-no-extension-in-export.md` | always; sync keeps it current | A generated share image lands in `out/` without a file extension |
-| `.claude/anti-patterns/page-opengraph-drops-the-site-share-image.md` | always; sync keeps it current | A page's own `openGraph` drops the site's share image |
-| `.claude/anti-patterns/shared-git-index-across-sessions.md` | always; sync keeps it current | One checkout, several sessions, one `.git/index` |
-| `.claude/anti-patterns/smooth-scroll-races-layout-shift.md` | always; sync keeps it current | A smooth scroll started before a layout-shifting state change gets visually undone |
-| `.claude/anti-patterns/unlayered-css-beats-tailwind-layers.md` | always; sync keeps it current | One unlayered rule beats every Tailwind utility |
-| `.claude/docs/lint-config.md` | always; sync keeps it current | Why the lint and format configs say what they say |
-| `.claude/rules/typescript/conventions.md` | always; sync keeps it current | TypeScript conventions for a static site |
-| `.claude/rules/web/analytics-consent.md` | always; sync keeps it current | Analytics and consent |
-| `.claude/rules/web/design-quality.md` | always; sync keeps it current | Design quality for a marketing site |
-| `.claude/rules/web/forms-on-static-hosting.md` | always; sync keeps it current | Forms on a static site |
-| `.claude/rules/web/heavy-hero.md` | always; sync keeps it current | A heavy hero without a slow page |
-| `.claude/rules/web/i18n.md` | with `i18n=yes`; sync keeps it current | Languages on a static site (next-intl) |
-| `.claude/rules/web/no-app-machinery.md` | always; sync keeps it current | No app machinery on a static site |
-| `.claude/rules/web/performance.md` | always; sync keeps it current | Performance: Core Web Vitals and budgets |
-| `.claude/rules/web/responsive.md` | always; sync keeps it current | Responsive layout |
-| `.claude/rules/web/security.md` | always; sync keeps it current | Security for a static site |
-| `.claude/rules/web/seo.md` | always; sync keeps it current | Search and sharing metadata |
-| `.claude/rules/web/static-export.md` | always; sync keeps it current | Keep the site static |
+| `.claude/agent-config.json` | with `profile=full`, `i18n=yes`; once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | with `profile=full`; once; then yours | Anti-Patterns Index |
+| `.claude/anti-patterns/bun-build-vs-bun-run-build.md` | with `profile=full`; sync keeps it current | `bun &lt;name&gt;` ≠ `bun run &lt;name&gt;` — build **and** test |
+| `.claude/anti-patterns/export-keeps-building-without-headers-proxy-or-post.md` | with `profile=full`; sync keeps it current | A static export builds green without its headers, proxy or form endpoint |
+| `.claude/anti-patterns/git-apply-check-passes-then-deletes.md` | with `profile=full`; sync keeps it current | `git apply --check` passes, then the patch deletes the files |
+| `.claude/anti-patterns/hash-csp-goes-stale-on-every-build.md` | with `profile=full`; sync keeps it current | A hash-based CSP pasted once breaks the next build |
+| `.claude/anti-patterns/in-memory-rate-limit-on-serverless.md` | with `profile=full`; sync keeps it current | A rate limit kept in memory does not limit a serverless endpoint |
+| `.claude/anti-patterns/lightningcss-keeps-only-the-prefixed-backdrop-filter.md` | with `profile=full`; sync keeps it current | Writing both `backdrop-filter` forms can leave only the `-webkit-` one |
+| `.claude/anti-patterns/nodejs-25-webstorage-ssr.md` | with `profile=full`; sync keeps it current | Node.js 25 — Broken localStorage breaks Next.js SSR |
+| `.claude/anti-patterns/opengraph-image-has-no-extension-in-export.md` | with `profile=full`; sync keeps it current | A generated share image lands in `out/` without a file extension |
+| `.claude/anti-patterns/page-opengraph-drops-the-site-share-image.md` | with `profile=full`; sync keeps it current | A page's own `openGraph` drops the site's share image |
+| `.claude/anti-patterns/shared-git-index-across-sessions.md` | with `profile=full`; sync keeps it current | One checkout, several sessions, one `.git/index` |
+| `.claude/anti-patterns/smooth-scroll-races-layout-shift.md` | with `profile=full`; sync keeps it current | A smooth scroll started before a layout-shifting state change gets visually undone |
+| `.claude/anti-patterns/unlayered-css-beats-tailwind-layers.md` | with `profile=full`; sync keeps it current | One unlayered rule beats every Tailwind utility |
+| `.claude/docs/lint-config.md` | with `profile=full`; sync keeps it current | Why the lint and format configs say what they say |
+| `.claude/rules/typescript/conventions.md` | with `profile=full`; sync keeps it current | TypeScript conventions for a static site |
+| `.claude/rules/web/analytics-consent.md` | with `profile=full`; sync keeps it current | Analytics and consent |
+| `.claude/rules/web/design-quality.md` | with `profile=full`; sync keeps it current | Design quality for a marketing site |
+| `.claude/rules/web/forms-on-static-hosting.md` | with `profile=full`; sync keeps it current | Forms on a static site |
+| `.claude/rules/web/heavy-hero.md` | with `profile=full`; sync keeps it current | A heavy hero without a slow page |
+| `.claude/rules/web/i18n.md` | with `profile=full`, `i18n=yes`; sync keeps it current | Languages on a static site (next-intl) |
+| `.claude/rules/web/no-app-machinery.md` | with `profile=full`; sync keeps it current | No app machinery on a static site |
+| `.claude/rules/web/performance.md` | with `profile=full`; sync keeps it current | Performance: Core Web Vitals and budgets |
+| `.claude/rules/web/responsive.md` | with `profile=full`; sync keeps it current | Responsive layout |
+| `.claude/rules/web/security.md` | with `profile=full`; sync keeps it current | Security for a static site |
+| `.claude/rules/web/seo.md` | with `profile=full`; sync keeps it current | Search and sharing metadata |
+| `.claude/rules/web/static-export.md` | with `profile=full`; sync keeps it current | Keep the site static |
 | `.claude/settings.json` | merged into yours (additive; your values win) | Permissions (allow, ask, deny) and, from agent-core, the Bash sandbox |
-| `.env.example` | once; then yours | Copy to .env.local for local builds, and set the same names in the host's build environment. |
-| `.github/CODEOWNERS` | once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/workflows/deepseek-review.yml` | with `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-fe-nextjs-static:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yaml` | with `ci-gate=yes`; sync keeps it current | The pull-request quality gate for this static site, installed by /agent-fe-nextjs-static:setup. |
-| `.github/workflows/react-doctor.yml` | with `react-doctor=yes`; sync keeps it current | React Doctor: security, performance, correctness, accessibility and architecture findings for the site's React code, as review comments on the changed lines, one summary comment and a commit status. |
-| `.husky/pre-commit` | always; sync keeps it current | Runs the gates on staged files before each commit |
-| `.oxfmtrc.json` | once; then yours | Formatter settings for oxfmt |
-| `AGENTS.md` | once, if missing; then yours | AGENTS.md — &lt;Site Name&gt; |
+| `.env.example` | with `profile=full`; once; then yours | Copy to .env.local for local builds, and set the same names in the host's build environment. |
+| `.github/CODEOWNERS` | with `profile=full`; once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/workflows/deepseek-review.yml` | with `profile=full`, `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-fe-nextjs-static:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yaml` | with `profile=full`, `ci-gate=yes`; sync keeps it current | The pull-request quality gate for this static site, installed by /agent-fe-nextjs-static:setup. |
+| `.github/workflows/react-doctor.yml` | with `profile=full`, `react-doctor=yes`; sync keeps it current | React Doctor: security, performance, correctness, accessibility and architecture findings for the site's React code, as review comments on the changed lines, one summary comment and a commit status. |
+| `.husky/pre-commit` | with `profile=full`; sync keeps it current | Runs the gates on staged files before each commit |
+| `.oxfmtrc.json` | with `profile=full`; once; then yours | Formatter settings for oxfmt |
+| `AGENTS.md` | with `profile=full`; once, if missing; then yours | AGENTS.md — &lt;Site Name&gt; |
 | `CLAUDE.md` | the starter, when the repo has no CLAUDE.md | &lt;Site Name&gt; — Claude Code Config |
-| `SSOT.md` | once, if missing; then yours | SSOT.md — &lt;Site Name&gt; |
-| `doctor.config.json` | with `react-doctor=yes`; sync keeps it current | React Doctor settings (dead code is left to knip) |
-| `knip.json` | once; then yours | Dead-code settings for knip |
-| `lighthouserc.json` | with `lighthouse=yes`; once; then yours | Lighthouse CI budgets: LCP, CLS and TBT |
-| `oxlint.json` | once; then yours | Lint rules for oxlint; the reasons are in .claude/docs/lint-config.md |
-| `public/_headers` | with `headers=yes`; once; then yours | Response headers for every page, in the _headers format several static hosts read: a path pattern line, then indented "Name: value" lines. |
-| `scripts/check/a11y.mjs` | always; sync keeps it current | Accessibility of the built pages in a real browser. |
-| `scripts/check/broken-links.mjs` | always; sync keeps it current | Internal links and assets of the built pages resolve: every same-site href/src/srcset (links, images, scripts, stylesheets, icons, media) names a file in the build, and every #fragment names an id on its target page. |
-| `scripts/check/bundle-budget.mjs` | always; sync keeps it current | First-load weight of every built page: the JavaScript it runs (same-site &lt;script src&gt; files plus inline scripts) and the CSS it loads (stylesheets plus inline &lt;style&gt;), gzipped at level 6 the way most hosts send them. |
-| `scripts/check/font-budget.mjs` | always; sync keeps it current | Font budget: at most fonts.maxFamilies families (default 2), self-hosted (no third-party font requests), with the file count, total size, static weights and formats kept in check. |
-| `scripts/check/gates.list` | once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
-| `scripts/check/image-budget.mjs` | always; sync keeps it current | Images and other public/ assets. |
-| `scripts/check/jsonld.mjs` | always; sync keeps it current | Structured data in the built pages: every &lt;script type="application/ld+json"&gt; parses as JSON, names schema.org as its @context, gives every node a @type, carries the minimum properties this kit asks of common types, and uses absolute URLs. |
-| `scripts/check/lib/site.mjs` | always; sync keeps it current | Shared helpers for the static-site checks in scripts/check/ (installed by agent-fe-nextjs-static). |
-| `scripts/check/metadata.mjs` | always; sync keeps it current | Per-route metadata of the built pages: &lt;html lang&gt;, viewport, a unique title and description, an absolute self-canonical on the production origin, and reciprocal hreflang alternates with x-default. |
-| `scripts/check/og-image.mjs` | always; sync keeps it current | Share cards of the built pages: every indexable page has og:title and an og:image that is an absolute URL on the production origin, exists in the build, is PNG/JPEG/GIF/WebP, is at least the configured size (1200x630 by default) and under the byte budget, and matches any declared og:image:width/height. |
-| `scripts/check/security-headers.mjs` | always; sync keeps it current | Security headers for static hosting. |
-| `scripts/check/serve.mjs` | always; sync keeps it current | Serves the built site on 127.0.0.1 the way a static host would, for the checks that need a browser: a11y.mjs, and Lighthouse CI through lighthouserc.json. |
-| `scripts/check/site-audit.mjs` | always; sync keeps it current | Runs every static-site check against the built site and prints one table: the post-build gate (CI after `next build`, /agent-fe-nextjs-static:seo-audit and :launch-checklist). |
-| `scripts/check/site.config.json` | once; then yours | Site URL, mode and budgets the site checks read |
-| `scripts/check/sitemap-robots.mjs` | always; sync keeps it current | robots.txt and the sitemap of the built site. |
-| `scripts/check/static-export.mjs` | always; sync keeps it current | Keeps a static site static, from the source (no build needed; fast enough for pre-commit). |
+| `SSOT.md` | with `profile=full`; once, if missing; then yours | SSOT.md — &lt;Site Name&gt; |
+| `doctor.config.json` | with `profile=full`, `react-doctor=yes`; sync keeps it current | React Doctor settings (dead code is left to knip) |
+| `knip.json` | with `profile=full`; once; then yours | Dead-code settings for knip |
+| `lighthouserc.json` | with `profile=full`, `lighthouse=yes`; once; then yours | Lighthouse CI budgets: LCP, CLS and TBT |
+| `oxlint.json` | with `profile=full`; once; then yours | Lint rules for oxlint; the reasons are in .claude/docs/lint-config.md |
+| `public/_headers` | with `profile=full`, `headers=yes`; once; then yours | Response headers for every page, in the _headers format several static hosts read: a path pattern line, then indented "Name: value" lines. |
+| `scripts/check/a11y.mjs` | with `profile=full`; sync keeps it current | Accessibility of the built pages in a real browser. |
+| `scripts/check/broken-links.mjs` | with `profile=full`; sync keeps it current | Internal links and assets of the built pages resolve: every same-site href/src/srcset (links, images, scripts, stylesheets, icons, media) names a file in the build, and every #fragment names an id on its target page. |
+| `scripts/check/bundle-budget.mjs` | with `profile=full`; sync keeps it current | First-load weight of every built page: the JavaScript it runs (same-site &lt;script src&gt; files plus inline scripts) and the CSS it loads (stylesheets plus inline &lt;style&gt;), gzipped at level 6 the way most hosts send them. |
+| `scripts/check/font-budget.mjs` | with `profile=full`; sync keeps it current | Font budget: at most fonts.maxFamilies families (default 2), self-hosted (no third-party font requests), with the file count, total size, static weights and formats kept in check. |
+| `scripts/check/gates.list` | with `profile=full`; once; then yours | This repo's gates: `bash scripts/check/gates.sh` runs them, and so does .husky/pre-commit. |
+| `scripts/check/image-budget.mjs` | with `profile=full`; sync keeps it current | Images and other public/ assets. |
+| `scripts/check/jsonld.mjs` | with `profile=full`; sync keeps it current | Structured data in the built pages: every &lt;script type="application/ld+json"&gt; parses as JSON, names schema.org as its @context, gives every node a @type, carries the minimum properties this kit asks of common types, and uses absolute URLs. |
+| `scripts/check/lib/site.mjs` | with `profile=full`; sync keeps it current | Shared helpers for the static-site checks in scripts/check/ (installed by agent-fe-nextjs-static). |
+| `scripts/check/metadata.mjs` | with `profile=full`; sync keeps it current | Per-route metadata of the built pages: &lt;html lang&gt;, viewport, a unique title and description, an absolute self-canonical on the production origin, and reciprocal hreflang alternates with x-default. |
+| `scripts/check/og-image.mjs` | with `profile=full`; sync keeps it current | Share cards of the built pages: every indexable page has og:title and an og:image that is an absolute URL on the production origin, exists in the build, is PNG/JPEG/GIF/WebP, is at least the configured size (1200x630 by default) and under the byte budget, and matches any declared og:image:width/height. |
+| `scripts/check/security-headers.mjs` | with `profile=full`; sync keeps it current | Security headers for static hosting. |
+| `scripts/check/serve.mjs` | with `profile=full`; sync keeps it current | Serves the built site on 127.0.0.1 the way a static host would, for the checks that need a browser: a11y.mjs, and Lighthouse CI through lighthouserc.json. |
+| `scripts/check/site-audit.mjs` | with `profile=full`; sync keeps it current | Runs every static-site check against the built site and prints one table: the post-build gate (CI after `next build`, /agent-fe-nextjs-static:seo-audit and :launch-checklist). |
+| `scripts/check/site.config.json` | with `profile=full`; once; then yours | Site URL, mode and budgets the site checks read |
+| `scripts/check/sitemap-robots.mjs` | with `profile=full`; sync keeps it current | robots.txt and the sitemap of the built site. |
+| `scripts/check/static-export.mjs` | with `profile=full`; sync keeps it current | Keeps a static site static, from the source (no build needed; fast enough for pre-commit). |
 | `CLAUDE.md` | one managed block, appended | `## Agent config kit` |
 | `.gitignore` | one managed block (5 lines) | `.next/`, `out/`, `node_modules/`, `*.tsbuildinfo`, `.lighthouseci/` |
 | `package.json` | missing scripts only: format, format:check, lint, fl:ci, type-check, check:dead-code, check:static, check:site, check:bundle, check:a11y, check:lighthouse, serve:build | `scripts` |
@@ -1526,102 +1545,102 @@ writes it, and what it is. "Yours" means setup creates it once and sync never co
 
 | File | When setup installs it | What it is |
 | --- | --- | --- |
-| `.claude/ANALYTICS.example.md` | with `analytics=yes`; once; then yours | Analytics: Read API Access |
-| `.claude/PAYLOAD-CONTRACT.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
-| `.claude/SERENA-WORKSPACE.example.md` | with `serena-workspace=yes`; once; then yours | Serena: Shared Multi-Repo Workspace Scoping |
-| `.claude/agent-config.json` | once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
-| `.claude/anti-patterns/INDEX.md` | once; then yours | Anti-Patterns Index |
-| `.claude/anti-patterns/closed-openapi-enum-throws-on-new-code.md` | always; sync keeps it current | A closed OpenAPI enum turns a new error code into a decoding failure |
-| `.claude/anti-patterns/file-length-counts-comments-by-default.md` | always; sync keeps it current | `file_length` counts blank and comment lines unless told not to |
-| `.claude/anti-patterns/formatted-ignores-environment-locale.md` | always; sync keeps it current | `value.formatted()` and `String(format:)` ignore the screen's locale |
-| `.claude/anti-patterns/full-accessibility-audit-outlasts-hosted-runner.md` | always; sync keeps it current | A full accessibility audit outlasts a hosted macOS runner |
-| `.claude/anti-patterns/macos-latest-is-a-different-xcode.md` | always; sync keeps it current | `macos-latest` builds with a different Xcode than yours |
-| `.claude/anti-patterns/nested-swiftlint-config-replaces-root.md` | always; sync keeps it current | A nested `.swiftlint.yml` silently replaces the root rules for its folder |
-| `.claude/anti-patterns/package-text-reads-main-bundle.md` | always; sync keeps it current | Text inside a Swift package reads the app's catalog |
-| `.claude/anti-patterns/periphery-reads-a-stale-index.md` | always; sync keeps it current | Periphery reads a stale index on a developer's Mac |
-| `.claude/anti-patterns/preconcurrency-warnings-escape-werror.md` | always; sync keeps it current | Some concurrency warnings stay warnings with warnings as errors |
-| `.claude/anti-patterns/state-macro-changes-init-semantics.md` | always; sync keeps it current | `@State` builds its initial value once with Xcode 27, on every view init before |
-| `.claude/anti-patterns/string-literal-in-ternary-is-not-extracted.md` | always; sync keeps it current | A string literal in a ternary or a tuple is not extracted |
-| `.claude/anti-patterns/swiftlint-analyze-sees-zero-files.md` | always; sync keeps it current | `swiftlint analyze` passes because it analyzed nothing |
-| `.claude/anti-patterns/text-string-is-never-localized.md` | always; sync keeps it current | `Text(someString)` is never localized |
-| `.claude/anti-patterns/xccov-omits-package-files.md` | always; sync keeps it current | Xcode's coverage report leaves Swift package files out |
-| `.claude/anti-patterns/xcodebuild-never-syncs-string-catalog.md` | always; sync keeps it current | `xcodebuild` never updates the String Catalog |
-| `.claude/mcp/xcode.example.json` | always; sync keeps it current | Xcode's MCP bridge (xcrun mcpbridge), loaded for one session with --mcp-config while Xcode is open |
-| `.claude/rules/common/error-codes.md` | always; sync keeps it current | Error codes: the app side of the API contract |
-| `.claude/rules/common/payload-contract.md` | with `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
-| `.claude/rules/ios/packages.md` | always; sync keeps it current | The logic package: Domain, APIClient, Features |
-| `.claude/rules/ios/payload.md` | with `payload-encryption=yes`; sync keeps it current | Sealed bodies: the app's half of the payload contract |
-| `.claude/rules/ios/strings.md` | always; sync keeps it current | Text, String Catalogs and locale |
-| `.claude/rules/ios/swiftui.md` | always; sync keeps it current | The app target: composition root and views |
-| `.claude/rules/ios/testing.md` | always; sync keeps it current | Tests |
-| `.claude/rules/swift/coverage.md` | always; sync keeps it current | Coverage of the Swift logic package |
+| `.claude/ANALYTICS.example.md` | with `profile=full`, `analytics=yes`; once; then yours | Analytics: Read API Access |
+| `.claude/PAYLOAD-CONTRACT.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract: Sealed Bodies and One Endpoint Registry |
+| `.claude/SERENA-WORKSPACE.example.md` | with `profile=full`, `serena-workspace=yes`; once; then yours | Serena: Shared Multi-Repo Workspace Scoping |
+| `.claude/agent-config.json` | with `profile=lite` / `profile=full`; once; then yours | This stack's hook settings, such as generatedPaths or migrationsDirs |
+| `.claude/anti-patterns/INDEX.md` | with `profile=full`; once; then yours | Anti-Patterns Index |
+| `.claude/anti-patterns/closed-openapi-enum-throws-on-new-code.md` | with `profile=full`; sync keeps it current | A closed OpenAPI enum turns a new error code into a decoding failure |
+| `.claude/anti-patterns/file-length-counts-comments-by-default.md` | with `profile=full`; sync keeps it current | `file_length` counts blank and comment lines unless told not to |
+| `.claude/anti-patterns/formatted-ignores-environment-locale.md` | with `profile=full`; sync keeps it current | `value.formatted()` and `String(format:)` ignore the screen's locale |
+| `.claude/anti-patterns/full-accessibility-audit-outlasts-hosted-runner.md` | with `profile=full`; sync keeps it current | A full accessibility audit outlasts a hosted macOS runner |
+| `.claude/anti-patterns/macos-latest-is-a-different-xcode.md` | with `profile=full`; sync keeps it current | `macos-latest` builds with a different Xcode than yours |
+| `.claude/anti-patterns/nested-swiftlint-config-replaces-root.md` | with `profile=full`; sync keeps it current | A nested `.swiftlint.yml` silently replaces the root rules for its folder |
+| `.claude/anti-patterns/package-text-reads-main-bundle.md` | with `profile=full`; sync keeps it current | Text inside a Swift package reads the app's catalog |
+| `.claude/anti-patterns/periphery-reads-a-stale-index.md` | with `profile=full`; sync keeps it current | Periphery reads a stale index on a developer's Mac |
+| `.claude/anti-patterns/preconcurrency-warnings-escape-werror.md` | with `profile=full`; sync keeps it current | Some concurrency warnings stay warnings with warnings as errors |
+| `.claude/anti-patterns/state-macro-changes-init-semantics.md` | with `profile=full`; sync keeps it current | `@State` builds its initial value once with Xcode 27, on every view init before |
+| `.claude/anti-patterns/string-literal-in-ternary-is-not-extracted.md` | with `profile=full`; sync keeps it current | A string literal in a ternary or a tuple is not extracted |
+| `.claude/anti-patterns/swiftlint-analyze-sees-zero-files.md` | with `profile=full`; sync keeps it current | `swiftlint analyze` passes because it analyzed nothing |
+| `.claude/anti-patterns/text-string-is-never-localized.md` | with `profile=full`; sync keeps it current | `Text(someString)` is never localized |
+| `.claude/anti-patterns/xccov-omits-package-files.md` | with `profile=full`; sync keeps it current | Xcode's coverage report leaves Swift package files out |
+| `.claude/anti-patterns/xcodebuild-never-syncs-string-catalog.md` | with `profile=full`; sync keeps it current | `xcodebuild` never updates the String Catalog |
+| `.claude/mcp/xcode.example.json` | with `profile=full`; sync keeps it current | Xcode's MCP bridge (xcrun mcpbridge), loaded for one session with --mcp-config while Xcode is open |
+| `.claude/rules/common/error-codes.md` | with `profile=full`; sync keeps it current | Error codes: the app side of the API contract |
+| `.claude/rules/common/payload-contract.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Payload Contract (short form) |
+| `.claude/rules/ios/packages.md` | with `profile=full`; sync keeps it current | The logic package: Domain, APIClient, Features |
+| `.claude/rules/ios/payload.md` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Sealed bodies: the app's half of the payload contract |
+| `.claude/rules/ios/strings.md` | with `profile=full`; sync keeps it current | Text, String Catalogs and locale |
+| `.claude/rules/ios/swiftui.md` | with `profile=full`; sync keeps it current | The app target: composition root and views |
+| `.claude/rules/ios/testing.md` | with `profile=full`; sync keeps it current | Tests |
+| `.claude/rules/swift/coverage.md` | with `profile=full`; sync keeps it current | Coverage of the Swift logic package |
 | `.claude/settings.json` | merged into yours (additive; your values win) | Permissions (allow, ask, deny) and, from agent-core, the Bash sandbox |
-| `.env.ci.example` | once; then yours | The dummy variables the unit tests need in CI, as KEY=VALUE lines; never a real secret. |
-| `.githooks/pre-commit` | once; then yours | The pre-commit gate: the lines of scripts/check/gates.list the staged files need. |
-| `.github/CODEOWNERS` | once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
-| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `pr-templates=yes`; once; then yours | The pull-request template for work going into dev |
-| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `pr-templates=yes`; once; then yours | The pull-request template for a dev to prod promotion |
-| `.github/workflows/deepseek-review.yml` | with `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-ios-swiftui:setup when you answer deepseek-review=yes. |
-| `.github/workflows/quality-gate.yml` | with `ci-gate=yes`; sync keeps it current | The pull-request quality gate for this iOS app, installed by /agent-ios-swiftui:setup. |
-| `.periphery.yml` | once; then yours | Periphery's settings for the dead-code check (AGENTS.md Rule 27). |
-| `.swift-format` | once; then yours | swift-format settings: 4-space indentation, 120-character lines |
-| `.swift-format-ignore` | once; then yours | Paths swift-format leaves alone, in .gitignore syntax (Xcode's swift-format reads this file). |
-| `.swiftlint.yml` | once; then yours | SwiftLint for this app (agent-ios-swiftui; AGENTS.md cites each rule by number). |
-| `AGENTS.md` | once, if missing; then yours | AGENTS.md: &lt;Project Name&gt; iOS app |
-| `App/PrivacyInfo.xcprivacy` | once; then yours | The app's privacy manifest: collected data and the reasons for each required-reason API |
+| `.env.ci.example` | with `profile=full`; once; then yours | The dummy variables the unit tests need in CI, as KEY=VALUE lines; never a real secret. |
+| `.githooks/pre-commit` | with `profile=full`; once; then yours | The pre-commit gate: the lines of scripts/check/gates.list the staged files need. |
+| `.github/CODEOWNERS` | with `profile=full`; once; then yours | Code owners: GitHub asks them to review every pull request that touches a matching path. |
+| `.github/PULL_REQUEST_TEMPLATE/dev.md` | with `profile=full`, `pr-templates=yes`; once; then yours | The pull-request template for work going into dev |
+| `.github/PULL_REQUEST_TEMPLATE/promotion.md` | with `profile=full`, `pr-templates=yes`; once; then yours | The pull-request template for a dev to prod promotion |
+| `.github/workflows/deepseek-review.yml` | with `profile=full`, `deepseek-review=yes`; sync keeps it current | An AI review of each pull request by DeepSeek, installed by /agent-ios-swiftui:setup when you answer deepseek-review=yes. |
+| `.github/workflows/quality-gate.yml` | with `profile=full`, `ci-gate=yes`; sync keeps it current | The pull-request quality gate for this iOS app, installed by /agent-ios-swiftui:setup. |
+| `.periphery.yml` | with `profile=full`; once; then yours | Periphery's settings for the dead-code check (AGENTS.md Rule 27). |
+| `.swift-format` | with `profile=full`; once; then yours | swift-format settings: 4-space indentation, 120-character lines |
+| `.swift-format-ignore` | with `profile=full`; once; then yours | Paths swift-format leaves alone, in .gitignore syntax (Xcode's swift-format reads this file). |
+| `.swiftlint.yml` | with `profile=full`; once; then yours | SwiftLint for this app (agent-ios-swiftui; AGENTS.md cites each rule by number). |
+| `AGENTS.md` | with `profile=full`; once, if missing; then yours | AGENTS.md: &lt;Project Name&gt; iOS app |
+| `App/PrivacyInfo.xcprivacy` | with `profile=full`; once; then yours | The app's privacy manifest: collected data and the reasons for each required-reason API |
 | `CLAUDE.md` | the starter, when the repo has no CLAUDE.md | &lt;Project Name&gt; |
-| `Config/Base.xcconfig` | once; then yours | Build settings every target of the app project shares (AGENTS.md Rules 19, 20 and 28). |
-| `Config/Debug.xcconfig` | once; then yours | The Debug configuration: Base.xcconfig plus what a debug build needs. |
-| `Config/Release.xcconfig` | once; then yours | The Release configuration: Base.xcconfig plus what a shipped build needs. |
-| `Packages/AppCore/Package.swift` | once, if missing; then yours | swift-tools-version: 6.2 The app's logic, tested by `swift test` on the Mac without a simulator (AGENTS.md Rules 1, 2, 21 and 22; .claude/rules/ios/packages.md). |
-| `Packages/AppCore/Sources/APIClient/AppProblem.swift` | once; then yours | A problem detail (RFC 9457) as this app reads it. |
-| `Packages/AppCore/Sources/APIClient/PayloadBase64URL.swift` | with `payload-encryption=yes`; once; then yours | Bytes as an envelope and the x-payload-epk header carry them: unpadded base64url, the encoding every implementation of the payload contract writes (.claude/PAYLOAD-CONTRACT.md § Wire format). |
-| `Packages/AppCore/Sources/APIClient/PayloadCipher.swift` | with `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM through CryptoKit, a 12-byte nonce fresh for every seal and the 16-byte tag appended to the ciphertext (.claude/PAYLOAD-CONTRACT.md § Wire format). |
-| `Packages/AppCore/Sources/APIClient/PayloadCodec.swift` | with `payload-encryption=yes`; once; then yours | A JSON body into an envelope and back: the one place that decides the order of operations. |
-| `Packages/AppCore/Sources/APIClient/PayloadEnvelope.swift` | with `payload-encryption=yes`; once; then yours | The wire format of the payload contract: what an envelope is, and what its ciphertext is bound to. |
-| `Packages/AppCore/Sources/APIClient/PayloadError.swift` | with `payload-encryption=yes`; once; then yours | The closed set of ways a sealed exchange fails, as this app sees it (.claude/PAYLOAD-CONTRACT.md § Refusals and error codes). |
-| `Packages/AppCore/Sources/APIClient/PayloadKeyAgreement.swift` | with `payload-encryption=yes`; once; then yours | Key agreement for this app's hop. |
-| `Packages/AppCore/Sources/APIClient/PayloadMiddleware.swift` | with `payload-encryption=yes`; once; then yours | The only place this app seals and opens bodies (AGENTS.md Rules 29 and 30): a middleware of the generated client, last in its list so it runs innermost, next to the transport. |
-| `Packages/AppCore/Sources/APIClient/PayloadProblem.swift` | with `payload-encryption=yes`; once; then yours | The one error mapper of the APIClient's calls (AGENTS.md Rules 12 and 32): whatever a call of the generated client throws reaches the screens as an AppProblem, and a payload failure as the problem of its ENVELOPE_* code, the same one a refusal from the server names. |
-| `Packages/AppCore/Sources/APIClient/PayloadRegistry.swift` | with `payload-encryption=yes`; once; then yours | The registry's types: every operation of the generated client is one entry with its pattern and its policy, keyed by the operation ID the client passes to its middlewares (AGENTS.md Rule 29). |
-| `Packages/AppCore/Sources/APIClient/PayloadSession.swift` | with `payload-encryption=yes`; once; then yours | This app's half of the payload handshake (.claude/PAYLOAD-CONTRACT.md § Hops): one key agreed per session from `GET` on the registry's handshake, held in memory only and never in the Keychain, and never pinned: the server may rotate its key pair, and an installed app follows by agreeing again (AGENTS.md Rule 31). |
-| `Packages/AppCore/Sources/APIClient/openapi-generator-config.yaml` | once; then yours | swift-openapi-generator's settings for the APIClient target. |
-| `Packages/AppCore/Tests/APIClientTests/AppProblemTests.swift` | once; then yours | AppProblem through its public surface: decoding, the code it resolves, and what a screen shows. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadBase64URLTests.swift` | with `payload-encryption=yes`; once; then yours | PayloadBase64URL: unpadded base64url out, and the lenient reading the other implementations share. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadCipherTests.swift` | with `payload-encryption=yes`; once; then yours | PayloadCipher: a fresh nonce per seal, the tag appended, and one refusal for every way opening fails. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadCodecTests.swift` | with `payload-encryption=yes`; once; then yours | PayloadCodec: JSON in, an envelope out, and the order in which opening refuses. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadEnvelopeTests.swift` | with `payload-encryption=yes`; once; then yours | PayloadEnvelope: the shape it reads and writes, the AAD it binds, and the freshness window. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadErrorTests.swift` | with `payload-encryption=yes`; once; then yours | PayloadCode and PayloadError: the five wire codes, and the one that drops the agreed key. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadKeyAgreementTests.swift` | with `payload-encryption=yes`; once; then yours | PayloadKeyAgreement beyond the shared vectors: the labels it uses, and keys that are no points. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadMiddlewareResponseTests.swift` | with `payload-encryption=yes`; once; then yours | PayloadMiddleware's answers against the fake server: what it opens, which plaintext it accepts, the refusals it throws, and when the session agrees a new key. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadMiddlewareTests.swift` | with `payload-encryption=yes`; once; then yours | PayloadMiddleware's requests against the fake server: which operations it seals, which it lets pass, and the envelope a server opens. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadProblemTests.swift` | with `payload-encryption=yes`; once; then yours | AppProblem(failure:), the one error mapper: what a screen gets for whatever a call threw. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadRegistryTests.swift` | with `payload-encryption=yes`; once; then yours | PayloadRegistry: what each policy seals, and the generated registry's shape. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadSessionTests.swift` | with `payload-encryption=yes`; once; then yours | PayloadSession against a handshake at the transport boundary: one handshake per session, a failed one forgotten, the answers it refuses, and `off` honoured only where a build allows it. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadTestServer.swift` | with `payload-encryption=yes`; once; then yours | The server's half of the payload contract, faked at the transport boundary for the session and middleware tests: its own P-256 key pair, the handshake, and the opening and sealing a backend does. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadVectorFile.swift` | with `payload-encryption=yes`; once; then yours | scripts/check/payload-vectors.json as PayloadVectorsTests reads it: the shapes of its sections, and JSON compared by meaning. |
-| `Packages/AppCore/Tests/APIClientTests/PayloadVectorsTests.swift` | with `payload-encryption=yes`; once; then yours | The shared vectors (AGENTS.md Rule 33): scripts/check/payload-vectors.json is the same file in every repo that speaks the payload contract, and this cipher, its AAD and its key agreement must agree with it byte for byte. |
-| `payload.config.json` | with `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
-| `scripts/check/ci-env.sh` | always; sync keeps it current | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
-| `scripts/check/coverage-exempt.txt` | once; then yours | Files the coverage report leaves out (AGENTS.md Rule 22; .claude/rules/swift/coverage.md). |
-| `scripts/check/coverage-per-file.mjs` | always; sync keeps it current | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
-| `scripts/check/coverage-policy.mjs` | always; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
-| `scripts/check/coverage.sh` | always; sync keeps it current | Coverage of the logic packages, file by file (AGENTS.md Rule 22; .claude/rules/swift/coverage.md). |
-| `scripts/check/error-codes.sh` | always; sync keeps it current | The app's error codes agree with the backend's spec (AGENTS.md Rule 12; .claude/rules/common/error-codes.md). |
-| `scripts/check/gates.list` | once; then yours | This repo's gates. |
-| `scripts/check/i18n-catalog.json` | with `locales=en,id`; once; then yours | The locales every String Catalog key needs, read by i18n-catalog.mjs |
-| `scripts/check/i18n-catalog.mjs` | always; sync keeps it current | The String Catalog gate, the iOS side of the kit's check:i18n (AGENTS.md Rules 6 and 7; .claude/rules/ios/strings.md). |
-| `scripts/check/lint-suppressions.sh` | always; sync keeps it current | Every suppression says why, and the ones nothing can prove stale are not allowed at all (AGENTS.md Rule 17). |
-| `scripts/check/package-graph.json` | once; then yours | The logic package's layers and the build-tool plugins allowed, read by package-graph.sh |
-| `scripts/check/package-graph.sh` | always; sync keeps it current | The logic packages keep the shape the rules describe (AGENTS.md Rules 1, 2, 21 and 22; .claude/rules/ios/packages.md). |
-| `scripts/check/payload-registry.mjs` | always; sync keeps it current | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
-| `scripts/check/payload-vectors.json` | with `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
-| `scripts/check/privacy-manifest.sh` | always; sync keeps it current | The privacy manifest names a reason for every required-reason API the app's code uses (AGENTS.md Rule 25). |
-| `scripts/check/xcode-settings.sh` | always; sync keeps it current | The Xcode project's build settings live in Config/*.xcconfig, and say what the rules need (AGENTS.md Rules 19, 20 and 28; .claude/rules/ios/swiftui.md). |
-| `scripts/generate/payload-registry.mjs` | always; sync keeps it current | Writes the payload registry from the OpenAPI document and payload.config.json. |
-| `scripts/ios/api-client.sh` | always; sync keeps it current | Regenerates the API client from the backend's spec copy (AGENTS.md Rule 11). |
-| `scripts/ios/app.sh` | always; sync keeps it current | Builds and tests the app target for the simulator, and never signs (CODE_SIGNING_ALLOWED=NO). |
-| `scripts/lib/payload-registry.mjs` | always; sync keeps it current | The payload registry's shared half for the Go, Rust and Swift stacks. |
+| `Config/Base.xcconfig` | with `profile=full`; once; then yours | Build settings every target of the app project shares (AGENTS.md Rules 19, 20 and 28). |
+| `Config/Debug.xcconfig` | with `profile=full`; once; then yours | The Debug configuration: Base.xcconfig plus what a debug build needs. |
+| `Config/Release.xcconfig` | with `profile=full`; once; then yours | The Release configuration: Base.xcconfig plus what a shipped build needs. |
+| `Packages/AppCore/Package.swift` | with `profile=full`; once, if missing; then yours | swift-tools-version: 6.2 The app's logic, tested by `swift test` on the Mac without a simulator (AGENTS.md Rules 1, 2, 21 and 22; .claude/rules/ios/packages.md). |
+| `Packages/AppCore/Sources/APIClient/AppProblem.swift` | with `profile=full`; once; then yours | A problem detail (RFC 9457) as this app reads it. |
+| `Packages/AppCore/Sources/APIClient/PayloadBase64URL.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | Bytes as an envelope and the x-payload-epk header carry them: unpadded base64url, the encoding every implementation of the payload contract writes (.claude/PAYLOAD-CONTRACT.md § Wire format). |
+| `Packages/AppCore/Sources/APIClient/PayloadCipher.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | The one cipher on the wire: AES-256-GCM through CryptoKit, a 12-byte nonce fresh for every seal and the 16-byte tag appended to the ciphertext (.claude/PAYLOAD-CONTRACT.md § Wire format). |
+| `Packages/AppCore/Sources/APIClient/PayloadCodec.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | A JSON body into an envelope and back: the one place that decides the order of operations. |
+| `Packages/AppCore/Sources/APIClient/PayloadEnvelope.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | The wire format of the payload contract: what an envelope is, and what its ciphertext is bound to. |
+| `Packages/AppCore/Sources/APIClient/PayloadError.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | The closed set of ways a sealed exchange fails, as this app sees it (.claude/PAYLOAD-CONTRACT.md § Refusals and error codes). |
+| `Packages/AppCore/Sources/APIClient/PayloadKeyAgreement.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | Key agreement for this app's hop. |
+| `Packages/AppCore/Sources/APIClient/PayloadMiddleware.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | The only place this app seals and opens bodies (AGENTS.md Rules 29 and 30): a middleware of the generated client, last in its list so it runs innermost, next to the transport. |
+| `Packages/AppCore/Sources/APIClient/PayloadProblem.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | The one error mapper of the APIClient's calls (AGENTS.md Rules 12 and 32): whatever a call of the generated client throws reaches the screens as an AppProblem, and a payload failure as the problem of its ENVELOPE_* code, the same one a refusal from the server names. |
+| `Packages/AppCore/Sources/APIClient/PayloadRegistry.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | The registry's types: every operation of the generated client is one entry with its pattern and its policy, keyed by the operation ID the client passes to its middlewares (AGENTS.md Rule 29). |
+| `Packages/AppCore/Sources/APIClient/PayloadSession.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | This app's half of the payload handshake (.claude/PAYLOAD-CONTRACT.md § Hops): one key agreed per session from `GET` on the registry's handshake, held in memory only and never in the Keychain, and never pinned: the server may rotate its key pair, and an installed app follows by agreeing again (AGENTS.md Rule 31). |
+| `Packages/AppCore/Sources/APIClient/openapi-generator-config.yaml` | with `profile=full`; once; then yours | swift-openapi-generator's settings for the APIClient target. |
+| `Packages/AppCore/Tests/APIClientTests/AppProblemTests.swift` | with `profile=full`; once; then yours | AppProblem through its public surface: decoding, the code it resolves, and what a screen shows. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadBase64URLTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | PayloadBase64URL: unpadded base64url out, and the lenient reading the other implementations share. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadCipherTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | PayloadCipher: a fresh nonce per seal, the tag appended, and one refusal for every way opening fails. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadCodecTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | PayloadCodec: JSON in, an envelope out, and the order in which opening refuses. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadEnvelopeTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | PayloadEnvelope: the shape it reads and writes, the AAD it binds, and the freshness window. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadErrorTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | PayloadCode and PayloadError: the five wire codes, and the one that drops the agreed key. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadKeyAgreementTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | PayloadKeyAgreement beyond the shared vectors: the labels it uses, and keys that are no points. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadMiddlewareResponseTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | PayloadMiddleware's answers against the fake server: what it opens, which plaintext it accepts, the refusals it throws, and when the session agrees a new key. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadMiddlewareTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | PayloadMiddleware's requests against the fake server: which operations it seals, which it lets pass, and the envelope a server opens. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadProblemTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | AppProblem(failure:), the one error mapper: what a screen gets for whatever a call threw. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadRegistryTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | PayloadRegistry: what each policy seals, and the generated registry's shape. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadSessionTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | PayloadSession against a handshake at the transport boundary: one handshake per session, a failed one forgotten, the answers it refuses, and `off` honoured only where a build allows it. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadTestServer.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | The server's half of the payload contract, faked at the transport boundary for the session and middleware tests: its own P-256 key pair, the handshake, and the opening and sealing a backend does. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadVectorFile.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | scripts/check/payload-vectors.json as PayloadVectorsTests reads it: the shapes of its sections, and JSON compared by meaning. |
+| `Packages/AppCore/Tests/APIClientTests/PayloadVectorsTests.swift` | with `profile=full`, `payload-encryption=yes`; once; then yours | The shared vectors (AGENTS.md Rule 33): scripts/check/payload-vectors.json is the same file in every repo that speaks the payload contract, and this cipher, its AAD and its key agreement must agree with it byte for byte. |
+| `payload.config.json` | with `profile=full`, `payload-encryption=yes`; once; then yours | The payload contract switch (strict, committed), the route exemptions with their reasons, and the peers to check |
+| `scripts/check/ci-env.sh` | with `profile=full`; sync keeps it current | Runs a command with the environment CI's unit tests get, and nothing else: PATH, HOME, TMPDIR, the locale, CI=true and CI's test variables. |
+| `scripts/check/coverage-exempt.txt` | with `profile=full`; once; then yours | Files the coverage report leaves out (AGENTS.md Rule 22; .claude/rules/swift/coverage.md). |
+| `scripts/check/coverage-per-file.mjs` | with `profile=full`; sync keeps it current | Coverage per file: every measured file at 100%, in the metrics its toolchain reports. |
+| `scripts/check/coverage-policy.mjs` | with `profile=full`; sync keeps it current | COVER: refuses a coverage gate that was weakened. |
+| `scripts/check/coverage.sh` | with `profile=full`; sync keeps it current | Coverage of the logic packages, file by file (AGENTS.md Rule 22; .claude/rules/swift/coverage.md). |
+| `scripts/check/error-codes.sh` | with `profile=full`; sync keeps it current | The app's error codes agree with the backend's spec (AGENTS.md Rule 12; .claude/rules/common/error-codes.md). |
+| `scripts/check/gates.list` | with `profile=full`; once; then yours | This repo's gates. |
+| `scripts/check/i18n-catalog.json` | with `profile=full`, `locales=en,id`; once; then yours | The locales every String Catalog key needs, read by i18n-catalog.mjs |
+| `scripts/check/i18n-catalog.mjs` | with `profile=full`; sync keeps it current | The String Catalog gate, the iOS side of the kit's check:i18n (AGENTS.md Rules 6 and 7; .claude/rules/ios/strings.md). |
+| `scripts/check/lint-suppressions.sh` | with `profile=full`; sync keeps it current | Every suppression says why, and the ones nothing can prove stale are not allowed at all (AGENTS.md Rule 17). |
+| `scripts/check/package-graph.json` | with `profile=full`; once; then yours | The logic package's layers and the build-tool plugins allowed, read by package-graph.sh |
+| `scripts/check/package-graph.sh` | with `profile=full`; sync keeps it current | The logic packages keep the shape the rules describe (AGENTS.md Rules 1, 2, 21 and 22; .claude/rules/ios/packages.md). |
+| `scripts/check/payload-registry.mjs` | with `profile=full`; sync keeps it current | The static half of the payload contract for the Go, Rust and Swift stacks (.claude/PAYLOAD-CONTRACT.md). |
+| `scripts/check/payload-vectors.json` | with `profile=full`, `payload-encryption=yes`; sync keeps it current | Shared test vectors every implementation of the envelope must open and refuse, its key agreement included; never regenerated to pass |
+| `scripts/check/privacy-manifest.sh` | with `profile=full`; sync keeps it current | The privacy manifest names a reason for every required-reason API the app's code uses (AGENTS.md Rule 25). |
+| `scripts/check/xcode-settings.sh` | with `profile=full`; sync keeps it current | The Xcode project's build settings live in Config/*.xcconfig, and say what the rules need (AGENTS.md Rules 19, 20 and 28; .claude/rules/ios/swiftui.md). |
+| `scripts/generate/payload-registry.mjs` | with `profile=full`; sync keeps it current | Writes the payload registry from the OpenAPI document and payload.config.json. |
+| `scripts/ios/api-client.sh` | with `profile=full`; sync keeps it current | Regenerates the API client from the backend's spec copy (AGENTS.md Rule 11). |
+| `scripts/ios/app.sh` | with `profile=full`; sync keeps it current | Builds and tests the app target for the simulator, and never signs (CODE_SIGNING_ALLOWED=NO). |
+| `scripts/lib/payload-registry.mjs` | with `profile=full`; sync keeps it current | The payload registry's shared half for the Go, Rust and Swift stacks. |
 | `CLAUDE.md` | one managed block, appended | `## Agent config kit` |
 | `.gitignore` | one managed block (12 lines) | `.serena/`, `.skillspector/`, `.env`, `.env.*`, `!.env.example`, `!.env.*.example`, `.build/`, `.swiftpm/`, `/coverage`, `DerivedData/`, `xcuserdata/`, `*.xcresult` |
 
@@ -1952,6 +1971,26 @@ they trust the folder:
 Add your stack plugin next to it, for example `"agent-fe-nextjs@agent-config-kit": true`, or run
 `claude plugin install agent-fe-nextjs@agent-config-kit --scope project`, which writes that line.
 
+## Other agents
+
+The guards are Claude Code hooks, and the same scripts can judge the tool calls of four more
+agents. A bridge translates each agent's hook payload into the one Claude Code sends, runs the
+hooks the kit's plugins wire, and answers in that agent's own protocol, so a refusal is the same
+`BLOCKED:` line everywhere ([ADR 0008](docs/adr/0008-one-guard-engine-many-agents.md)).
+
+| Agent | Hook configuration | A refusal is sent as | Feedback hooks |
+| --- | --- | --- | --- |
+| Codex CLI | `.codex/hooks.json` | `permissionDecision: deny` | yes |
+| Cursor | `.cursor/hooks.json` | `permission: deny` | yes |
+| Antigravity | `.agents/hooks.json` | `decision: deny` | no: its PostToolUse returns nothing to the model |
+| Gemini CLI | `.gemini/settings.json` | exit 2, the reason on stderr | yes |
+
+They get the guards, `AGENTS.md` and the gates; the rules, commands, review agents and skills stay
+Claude Code's. The bridge is tested against the payloads each agent's documentation describes and
+has not yet been run end to end in any of the four. [docs/agents.md](docs/agents.md) has the
+install steps, what each agent gets, and where the kit sits when an orchestrator starts subagents
+(in the repo, under all of them).
+
 ## Works well with: RTK and Ponytail
 
 Two tools you may already use. Both are optional and yours to install: the kit never installs
@@ -2117,8 +2156,8 @@ the strip checks out the production branch without keeping the token.
 - **Guards fail closed.** Only exit 2 blocks in Claude Code; a crash or timeout would let a call
   through. So each guard refuses what it cannot check (bad input, missing python3, a hang), and
   each feedback hook stays silent on failure.
-- **Every rule is proven both ways.** 860 probe rows say what safety-check must block (578) and let
-  through (282); the kit's own probe harness runs 2,318 probes against the plugin's scripts; 2,006
+- **Every rule is proven both ways.** 885 probe rows say what safety-check must block (594) and let
+  through (291); the kit's own probe harness runs 2,388 probes against the plugin's scripts; 2,099
   bats tests cover the hooks, the setup engine, the stack checks and the CI scripts, on macOS
   (bash 3.2) and Ubuntu. Audit them: [tests/hooks/](tests/hooks/safety-probes.bats),
   [tests/setup/](tests/setup/check.bats).
@@ -2150,12 +2189,32 @@ Measured on an Apple M5 with macOS `/bin/bash` 3.2 and python3 3.14, median of 2
 
 A formatter or linter that post-edit runs adds its own time (60 s timeout).
 
+**In tokens.** The first request of a one-turn session, Claude Sonnet, Claude Code 2.1.332,
+agent-core and agent-fe-nextjs, measured on 1 December 2026:
+
+| Repo | Tokens | Added |
+| --- | --- | --- |
+| Empty repo, no plugins | 33,095 | none |
+| Both plugins installed, no setup | 34,319 | +1,224 |
+| lite, sandbox off | 34,947 | +1,852 |
+| lite, sandbox on | 39,699 | +6,604 |
+| full, sandbox off | 39,585 | +6,490 |
+| full, sandbox on (the recommended answers up to v1.6.2) | 44,308 | +11,213 |
+
+The sandbox rows are Claude Code's own sandbox instructions, about 4,740 tokens, which `sandbox=yes`
+switches on in either profile. One page built from one prompt took about three times the tokens
+with full as with no kit, and no more with lite; the page looked the same either way.
+[docs/measured.md](docs/measured.md) has the whole test and its limits.
+
 ## Limitations
 
 - **Plugins cannot ship permissions or `.claude/rules/`.** That is why setup exists: it installs
   them into your repo after a dry run ([ADR 0001](docs/adr/0001-plugins-cannot-carry-permissions.md)).
 - **claude.ai and Cowork do not install plugins with a `bin/` folder.** agent-core's setup engine
   lives in `bin/`, so the kit needs Claude Code itself (CLI or IDE extension).
+- **Other agents get the guards, not the plugin.** Codex, Cursor, Antigravity and Gemini CLI run
+  the guard hooks through a bridge and read `AGENTS.md` themselves; the rules, commands, review
+  agents and skills are Claude Code components ([docs/agents.md](docs/agents.md)).
 - **Prerequisites:** bash 3.2 or newer, git, python3 3.8 or newer (the command analyzer, db-guard
   and setup need it), and optionally jq. Without python3, safety-check falls back to plain-text
   rules and db-guard refuses every call to the production SQL tool (other MCP tools pass).

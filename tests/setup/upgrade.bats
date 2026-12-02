@@ -139,7 +139,7 @@ PY
   stack_args "$X" x "$P"
   run -0 --separate-stderr setup_cli questions "${ARGS[@]}" --json
   [ "$(python3 -c 'import json, sys; print(" ".join(q["plugin"] + ":" + q["id"] for q in json.loads(sys.argv[1])["questions"]))' "$output")" = \
-    "agent-core:language agent-core:sandbox agent-core:mcp agent-core:team-plugins agent-x:extra" ]
+    "agent-core:profile agent-core:language agent-core:sandbox agent-core:mcp agent-core:team-plugins agent-x:extra" ]
   run -0 --separate-stderr setup_cli plan "${ARGS[@]}" --answer extra=yes
   [[ "$(head -1 <<<"$output")" == "agent-setup plan · agent-x 2.0.0 + agent-core $CORE_VERSION · project "* ]]
   [[ "$output" == *"  create   scripts/ops/unlock.sh"* && "$output" == *"  create   .claude/rules/x/extra.md"* ]]

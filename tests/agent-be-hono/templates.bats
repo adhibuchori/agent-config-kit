@@ -62,7 +62,7 @@ for d, dirs, files in os.walk(tpl):
             if rel == comp or rel.startswith(comp + "/"):
                 bad.append(f"plugin component copied as a project file: {rel}")
 kit = sorted(os.listdir(f"{tpl}/_kit"))
-if kit != ["claude-md.md", "setup.json"]:
+if kit != ["claude-md.lite.md", "claude-md.md", "setup.json"]:
     bad.append(f"_kit holds {kit}")
 print("\n".join(bad) if bad else "ok")
 PY
@@ -123,7 +123,7 @@ ids = [q["id"] for q in s["questions"]]
 if len(ids) != len(set(ids)):
     bad.append("duplicate question ids")
 for q in s["questions"]:
-    extra = set(q) - {"id", "ask", "why", "choices", "recommended", "detect", "install", "settings"}
+    extra = set(q) - {"id", "ask", "why", "choices", "recommended", "detect", "install", "settings", "scripts", "snippets", "legacy", "fragment"}
     if extra or not {"id", "ask", "why", "choices", "recommended", "detect"} <= set(q):
         bad.append(f"{q.get('id')}: keys {sorted(q)}")
     if q["recommended"] not in q["choices"]:

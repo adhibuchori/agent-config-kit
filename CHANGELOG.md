@@ -10,6 +10,137 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-02
+
+The lite profile and the bridge for four more agents.
+
+### agent-core 1.5.0
+
+#### Added
+
+- **A profile question, asked first: lite or full.** lite installs the permissions, the `.env` and
+  unlock helpers, the pull-request readiness check and one short `CLAUDE.md` block, and nothing else
+  is loaded into a session (about 630 tokens of repo text, against about 5,270 for full; measured in
+  [docs/measured.md](docs/measured.md)). **lite is now the recommended answer**, so a new setup
+  answered with "ok" throughout installs lite. A repo set up before this release counts as full, and
+  its `sync` changes nothing.
+- `/agent-core:sync --answer profile=full` (and `agent-sync plan|apply --answer ID=VALUE`) changes an
+  answer after setup: the draft lists what the new answer adds, and a file it leaves out stays on
+  disk and is dropped from the lock.
+- `agent-setup questions --answer ID=VALUE` leaves out the questions the given answers settle; a
+  question two plugins share is asked once, and a plugin set up later starts from the answer in the
+  lock. `AGENT_KIT_ANSWERS="ID=VALUE ..."` gives an unattended setup its default answers.
+- `setup.json`: a question may carry `legacy` (the value a lock without an answer is read as),
+  `fragment` (another `_kit` file for the `CLAUDE.md` block, per choice), and `scripts` and
+  `snippets` gates for package scripts and by-hand snippets. Starters now follow the `install` gate.
+- **`agent-bridge`: the kit's hooks for Codex CLI, Cursor, Antigravity and Gemini CLI.** It
+  translates each agent's hook payload, runs the hooks the plugins wire, and answers in that
+  agent's protocol; `agent-bridge install <agent> --write` creates the hook configuration and the
+  shim `scripts/agent/bridge.sh` and never overwrites a file. Tested against each agent's
+  documented payloads, not yet end to end in any of the four
+  ([docs/agents.md](docs/agents.md), [ADR 0008](docs/adr/0008-one-guard-engine-many-agents.md)).
+- [INSTALL.md](INSTALL.md): the install steps on one short page, for a person or for an agent asked
+  to install the kit.
+
+#### Changed
+
+- The sandbox question now says what it costs: about 4,700 tokens of Claude Code's own sandbox
+  instructions in every session, and a command that binds a local port or downloads something
+  waits for your approval.
+
+### agent-fe-nextjs 1.6.0
+
+#### Added
+
+- **The empty and error state standard**, a new `state-views` question (recommended yes). It
+  installs the rule `web/state-views.md` and seeds `src/components/ui/state-view.tsx` with three
+  line drawings and a test: a list or a screen that comes back empty, matches nothing or fails
+  shows a picture, a title, what to do next and a way out, never one grey sentence. In the kit's
+  own test the same prompt ended both screens in a sentence without it
+  ([docs/measured.md](docs/measured.md)).
+- `web/ui-conventions.md` tells the agent to start new UI through a design skill the repo has
+  installed (impeccable, frontend-design or another). Measured: with impeccable installed and no
+  such line, neither of two sessions invoked it; with the line, the session did.
+- The profile question, shared with agent-core. In lite this plugin installs no files of its own and a short
+  `CLAUDE.md` section that names its guard; its rules, traps, check scripts, package scripts, CI callers and
+  starters come with full. `/agent-fe-nextjs:sync --answer profile=full` adds them after a draft.
+
+#### Fixed
+
+- The by-hand `tsconfig.json` snippet names `scripts`, `.github` and `knip.ts` to exclude. It named
+  `scripts` only, so on a fresh create-next-app `next build` failed its type check on the kit's own
+  tooling until the other two were excluded too.
+
+### agent-fe-nextjs-static 1.3.0
+
+#### Added
+
+- The profile question, shared with agent-core. In lite this plugin installs no files of its own and a short
+  `CLAUDE.md` section; its rules, traps, check scripts, package scripts, CI callers and
+  starters come with full. `/agent-fe-nextjs-static:sync --answer profile=full` adds them after a draft.
+
+### agent-be-hono 2.3.0
+
+#### Added
+
+- The profile question, shared with agent-core. In lite this plugin installs no files of its own and a short
+  `CLAUDE.md` section that names its guard; its rules, traps, check scripts, package scripts, CI callers and
+  starters come with full. `/agent-be-hono:sync --answer profile=full` adds them after a draft.
+
+### agent-ai-fastapi 1.6.0
+
+#### Added
+
+- The profile question, shared with agent-core. In lite this plugin installs no files of its own and a short
+  `CLAUDE.md` section that names its guard; its rules, traps, check scripts, package scripts, CI callers and
+  starters come with full. `/agent-ai-fastapi:sync --answer profile=full` adds them after a draft.
+
+### agent-docs-nextra 1.5.0
+
+#### Added
+
+- The profile question, shared with agent-core. In lite this plugin installs only `.claude/agent-config.json` and a short
+  `CLAUDE.md` section that names its guard; its rules, traps, check scripts, package scripts, CI callers and
+  starters come with full. `/agent-docs-nextra:sync --answer profile=full` adds them after a draft.
+
+### agent-ios-swiftui 1.3.0
+
+#### Added
+
+- The profile question, shared with agent-core. In lite this plugin installs only `.claude/agent-config.json` and a short
+  `CLAUDE.md` section that names its guard; its rules, traps, check scripts, package scripts, CI callers and
+  starters come with full. `/agent-ios-swiftui:sync --answer profile=full` adds them after a draft.
+
+### agent-be-go 0.4.0
+
+#### Added
+
+- The profile question, shared with agent-core. In lite this plugin installs only `.claude/agent-config.json` and a short
+  `CLAUDE.md` section that names its guards; its rules, traps, check scripts, package scripts, CI callers and
+  starters come with full. `/agent-be-go:sync --answer profile=full` adds them after a draft.
+
+### agent-be-axum 0.4.0
+
+#### Added
+
+- The profile question, shared with agent-core. In lite this plugin installs only `.claude/agent-config.json` and a short
+  `CLAUDE.md` section that names its guards; its rules, traps, check scripts, package scripts, CI callers and
+  starters come with full. `/agent-be-axum:sync --answer profile=full` adds them after a draft.
+
+### agent-deploy 1.2.2
+
+#### Changed
+
+- `setup` asks the profile question first when it also plans agent-core's layer. This add-on asks
+  no profile of its own and installs the same files in either one.
+
+### agent-fe-threejs 1.0.5
+
+#### Changed
+
+- `setup` asks the profile question first when it also plans agent-core's layer. This add-on asks
+  no profile of its own and installs the same files in either one.
+
 ## [1.6.2] - 2026-11-29
 
 The iOS caller template follows the 1.6.1 workflow release.
@@ -1797,7 +1928,10 @@ First release.
 - Templates: the 3D scene rule, the glTF/GLB asset budget check with its config, and a guide to
   adding 3D skills by reference.
 
-[Unreleased]: https://github.com/adhibuchori/agent-config-kit/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/adhibuchori/agent-config-kit/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.7.0
+[1.6.2]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.6.2
+[1.6.1]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.6.1
 [1.6.0]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.6.0
 [1.5.3]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.5.3
 [1.5.2]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.5.2

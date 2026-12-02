@@ -69,7 +69,7 @@ def glob_re(g):
 def hits(g): return [p for p in dests if glob_re(g).match(p)]
 ids = set()
 for q in cfg["questions"]:
-    assert set(q) <= {"id", "ask", "why", "choices", "recommended", "detect", "install", "settings"}, q.keys()
+    assert set(q) <= {"id", "ask", "why", "choices", "recommended", "detect", "install", "settings", "scripts", "snippets", "legacy", "fragment"}, q.keys()
     assert q["id"] not in ids; ids.add(q["id"])
     assert q["recommended"] in q["choices"], q["id"]
     for choice, globs in q.get("install", {}).items():
@@ -81,7 +81,7 @@ for g in cfg["seed"]:
 print(len(cfg["questions"]), "questions,", len(dests), "template files")
 PY
   [ "$status" -eq 0 ]
-  [[ "$output" == "5 questions,"* ]] || false
+  [[ "$output" == "6 questions,"* ]] || false
 }
 
 @test "the template tree holds nothing the kit forbids" {

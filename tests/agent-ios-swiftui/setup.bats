@@ -24,7 +24,7 @@ import json, sys
 d = json.loads(sys.argv[1])
 assert d["plugin"] == "agent-ios-swiftui" and d["stack"] == "ios-swiftui", d
 ids = [(q["plugin"], q["id"]) for q in d["questions"]]
-assert ids[0] == ("agent-core", "language"), ids
+assert ids[:2] == [("agent-core", "profile"), ("agent-core", "language")], ids
 mine = [i for p, i in ids if p == "agent-ios-swiftui"]
 assert mine == ["ci-gate", "deepseek-review", "pr-templates", "serena-workspace", "min-ios", "locales", "analytics",
                 "payload-encryption"], mine
@@ -81,7 +81,7 @@ for rule in ("Bash(xcodebuild:*)", "Bash(swift package:*)", "Bash(swift run:*)")
 lock = json.load(open(root + "/.claude/agent-config-kit.lock"))
 me = lock["plugins"]["agent-ios-swiftui"]
 assert me["stack"] == "ios-swiftui", me
-assert me["answers"] == {"ci-gate": "yes", "deepseek-review": "no", "pr-templates": "yes", "serena-workspace": "no",
+assert me["answers"] == {"profile": "full", "ci-gate": "yes", "deepseek-review": "no", "pr-templates": "yes", "serena-workspace": "no",
                          "min-ios": "18.0", "locales": "en,id", "analytics": "no",
                          "payload-encryption": "no"}, me["answers"]
 assert "AGENTS.md" in me["seeded"] and "CLAUDE.md" in me["seeded"], me["seeded"]
