@@ -10,6 +10,8 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-02
+
 The lite profile and the bridge for four more agents.
 
 ### agent-core 1.5.0
@@ -1926,7 +1928,10 @@ First release.
 - Templates: the 3D scene rule, the glTF/GLB asset budget check with its config, and a guide to
   adding 3D skills by reference.
 
-[Unreleased]: https://github.com/adhibuchori/agent-config-kit/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/adhibuchori/agent-config-kit/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.7.0
+[1.6.2]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.6.2
+[1.6.1]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.6.1
 [1.6.0]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.6.0
 [1.5.3]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.5.3
 [1.5.2]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.5.2
