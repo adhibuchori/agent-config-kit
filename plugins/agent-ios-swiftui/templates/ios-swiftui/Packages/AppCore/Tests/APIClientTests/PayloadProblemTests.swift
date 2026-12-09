@@ -30,6 +30,12 @@ struct PayloadProblemTests {
         #expect(AppProblem(failure: clientError(problem)) == problem)
     }
 
+    @Test("logs under the app's bundle identifier, or the target's name in a process without one")
+    func logSubsystem() {
+        #expect(AppProblem.payloadLogSubsystem("com.example.app") == "com.example.app")
+        #expect(AppProblem.payloadLogSubsystem(nil) == "APIClient")
+    }
+
     @Test("makes anything else the unknown problem")
     func unknown() {
         #expect(AppProblem(failure: CancellationError()) == AppProblem())

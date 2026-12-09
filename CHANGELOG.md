@@ -10,6 +10,18 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
 
 ## [Unreleased]
 
+### agent-ios-swiftui 1.3.1
+
+#### Fixed
+
+- An app set up with `payload-encryption=yes` failed Periphery `--strict` (Rule 27) on a fresh index:
+  `PayloadError.message` was assigned but never read. `AppProblem(failure:)` now writes a payload
+  failure's code and message to the `Payload` log category before it maps the code, as its doc said.
+  The subsystem is the app's own bundle identifier (`Bundle.main.bundleIdentifier`), so the template
+  names no app. The payload rule says a message names an operation, a route pattern or a status,
+  never a body, a key or a token, and the packages rule says how a logger names its subsystem. An app
+  set up before this release gets the change by hand: the `Payload*.swift` files are seeded.
+
 ## [1.7.0] - 2026-12-02
 
 The lite profile and the bridge for four more agents.
