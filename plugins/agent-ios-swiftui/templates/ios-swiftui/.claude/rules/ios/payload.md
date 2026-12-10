@@ -83,6 +83,11 @@ a canned transport, and a fake server that seals with the real cipher (`PayloadT
 Every `package` call of the APIClient ends in `catch { throw AppProblem(failure: error) }`. It turns
 a payload failure, which the client hands over inside a `ClientError`, into the problem of its
 `ENVELOPE_*` code under `AppProblem.typeBase`, the same problem a refusal from the server names.
+First it writes the failure's code and message to the `Payload` log category, as public text
+(Rule 26; P10 in the contract). So a `PayloadError` message names an operation, a route pattern or
+a status, never a body, a key or a token: a message that needs one is wrong, and `.private` does
+not fix it. The message is otherwise only assigned, so the log line is also what keeps Periphery
+`--strict` (Rule 27) quiet about it.
 Once the backend's spec lists the five codes, `scripts/check/error-codes.sh` makes `ProblemCode`
 list them too and asks for their messages, and every screen's switch over `knownCode` maps them.
 
