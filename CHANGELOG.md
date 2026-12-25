@@ -10,6 +10,10 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-26
+
+An iOS app set up with payload encryption passes its unused-code check again.
+
 ### agent-ios-swiftui 1.3.1
 
 #### Fixed
@@ -1963,7 +1967,8 @@ First release.
 - Templates: the 3D scene rule, the glTF/GLB asset budget check with its config, and a guide to
   adding 3D skills by reference.
 
-[Unreleased]: https://github.com/adhibuchori/agent-config-kit/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/adhibuchori/agent-config-kit/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.8.1
 [1.8.0]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.8.0
 [1.7.0]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.7.0
 [1.6.2]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.6.2
