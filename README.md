@@ -10,7 +10,7 @@
 
 [![Self Test](https://github.com/adhibuchori/agent-config-kit/actions/workflows/self-test.yml/badge.svg)](https://github.com/adhibuchori/agent-config-kit/actions/workflows/self-test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4f46e5)](LICENSE)
-[![Version 1.3.1](https://img.shields.io/badge/version-1.3.1-4f46e5)](CHANGELOG.md)
+[![Version](https://img.shields.io/github/v/release/adhibuchori/agent-config-kit?label=version&color=4f46e5)](CHANGELOG.md)
 
 Claude Code plugins that stop an AI agent from doing the things you would regret: force-pushing to
 `main`, deleting `src/`, reading your `.env` into the chat, or writing to the production database.
@@ -25,6 +25,13 @@ your team does: plan, review, commit, open a PR, merge.
 > production writes stay locked until *you* unlock them, and `/agent-core:help` tells you which
 > command comes next. The guards run on your machine and never touch the network; only commands you
 > start yourself (the GitHub and deploy steps, a React Doctor scan) go online.
+
+<!-- The maker of this kit, by its public name and site: the one exception to the rule against product
+     names and hostnames in CONTRIBUTING.md. -->
+
+Made by [Serenity Code](https://serenitycode.tech/en). We build apps and AI agents for your business,
+and run free classes for developers. [The page about this kit](https://serenitycode.tech/en/kit)
+shows it at work, with the numbers we measured.
 
 ## Contents
 

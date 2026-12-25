@@ -10,7 +10,7 @@
 
 [![Self Test](https://github.com/adhibuchori/agent-config-kit/actions/workflows/self-test.yml/badge.svg)](https://github.com/adhibuchori/agent-config-kit/actions/workflows/self-test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4f46e5)](LICENSE)
-[![Version 1.3.1](https://img.shields.io/badge/version-1.3.1-4f46e5)](CHANGELOG.md)
+[![Version](https://img.shields.io/github/v/release/adhibuchori/agent-config-kit?label=version&color=4f46e5)](CHANGELOG.md)
 
 Kumpulan plugin Claude Code yang mencegah agen AI melakukan hal yang akan Anda sesali: force-push
 ke `main`, menghapus `src/`, membaca `.env` ke dalam percakapan, atau menulis ke database produksi.
@@ -26,6 +26,14 @@ Anda, sehingga agen bekerja seperti tim Anda bekerja: rencana, review, commit, b
 > `/agent-core:help` memberi tahu perintah apa yang berikutnya. Guard berjalan di mesin Anda dan
 > tidak pernah memakai jaringan; hanya perintah yang Anda mulai sendiri (langkah GitHub dan deploy,
 > pemindaian React Doctor) yang online.
+
+<!-- The maker of this kit, by its public name and site: the one exception to the rule against product
+     names and hostnames in CONTRIBUTING.md. -->
+
+Dibuat oleh [Serenity Code](https://serenitycode.tech/id). Kami membuat aplikasi dan AI agent untuk
+bisnis Anda, dan membuka kelas gratis untuk developer.
+[Halaman tentang kit ini](https://serenitycode.tech/id/kit) memperlihatkan cara kerjanya, beserta
+angka yang kami ukur.
 
 ## Daftar isi
 
