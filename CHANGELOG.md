@@ -10,6 +10,10 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-25
+
+The bridge learns Grok Build's terminal version, where it had let every call through.
+
 ### agent-core 1.6.0
 
 #### Added
@@ -18,7 +22,8 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
   `.grok/hooks/agent-config-kit.json`. The bridge reads that version's own tool names
   (`run_terminal_command`, `search_replace`, an MCP call as `<server>__<tool>`) and refuses in the
   form it reads, `decision: deny` with exit 2. Trust the folder once with `/hooks-trust`: until then
-  Grok Build skips a project's hooks without a word ([docs/agents.md](docs/agents.md)).
+  Grok Build skips a project's hooks without a word. Tested against its documentation and published
+  source, not yet in a real session ([docs/agents.md](docs/agents.md)).
 
 #### Fixed
 
@@ -1946,7 +1951,8 @@ First release.
 - Templates: the 3D scene rule, the glTF/GLB asset budget check with its config, and a guide to
   adding 3D skills by reference.
 
-[Unreleased]: https://github.com/adhibuchori/agent-config-kit/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/adhibuchori/agent-config-kit/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.8.0
 [1.7.0]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.7.0
 [1.6.2]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.6.2
 [1.6.1]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.6.1

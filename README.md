@@ -2193,7 +2193,7 @@ the strip checks out the production branch without keeping the token.
   through. So each guard refuses what it cannot check (bad input, missing python3, a hang), and
   each feedback hook stays silent on failure.
 - **Every rule is proven both ways.** 885 probe rows say what safety-check must block (594) and let
-  through (291); the kit's own probe harness runs 2,388 probes against the plugin's scripts; 2,099
+  through (291); the kit's own probe harness runs 2,388 probes against the plugin's scripts; 2,102
   bats tests cover the hooks, the setup engine, the stack checks and the CI scripts, on macOS
   (bash 3.2) and Ubuntu. Audit them: [tests/hooks/](tests/hooks/safety-probes.bats),
   [tests/setup/](tests/setup/check.bats).
