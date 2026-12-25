@@ -329,7 +329,7 @@ full. Angkanya hasil pengukuran: [Biaya dan beban tambahan](#biaya-dan-beban-tam
 asli, dipersingkat dengan `…`):
 
 ```text
-agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.5.0 · project .
+agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.6.0 · project .
   create   .claude/rules/web/security.md
   …
   create   .claude/settings.json                   +$schema, +16 permissions.allow, +7 permissions.ask, +14 permissions.deny, +sandbox.enabled, …
@@ -2031,7 +2031,8 @@ Jadi penolakannya adalah baris `BLOCKED:` yang sama di mana pun
 | Agent | Konfigurasi hook | Penolakan dikirim sebagai | Hook umpan balik |
 | --- | --- | --- | --- |
 | Codex CLI | `.codex/hooks.json` | `permissionDecision: deny` | ya |
-| Grok Build (dulu Cursor) | `.cursor/hooks.json` | `permission: deny` | ya |
+| Grok Build (dulu Cursor), aplikasi desktop | `.cursor/hooks.json` | `permission: deny` | ya |
+| Grok Build, versi terminal (`grok`) | `.grok/hooks/agent-config-kit.json` | `decision: deny`, exit 2 | ya |
 | Antigravity | `.agents/hooks.json` | `decision: deny` | tidak: PostToolUse-nya tidak mengembalikan apa pun ke model |
 | Gemini CLI | `.gemini/settings.json` | exit 2, alasannya di stderr | ya |
 

@@ -56,7 +56,8 @@ command. Move from lite to full later with `/<plugin>:sync --answer profile=full
 
 These get the guards through a bridge: [docs/agents.md](docs/agents.md) has the four steps (clone
 the kit, run setup from the clone, `agent-bridge install <agent> --write`, commit). For Grok Build,
-which was called Cursor until 30 November 2026, `<agent>` is still `cursor`.
+which was called Cursor until 30 November 2026, `<agent>` is still `cursor` in the desktop app and
+`grok` in the terminal version.
 
 ## After installing
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # agent-bridge: runs the kit's hooks for a coding agent other than Claude Code (agent-core). A
-# repo's hook configuration for Codex, Cursor, Gemini CLI or Antigravity calls it through the shim
+# repo's hook configuration for Codex, Grok Build, Gemini CLI or Antigravity calls it through the shim
 # scripts/agent/bridge.sh, from a git clone of this repository:
 #   agent-bridge <agent> pre-tool|post-tool        the agent's hook payload on stdin
 #   agent-bridge install <agent> [--project DIR] [--write]
