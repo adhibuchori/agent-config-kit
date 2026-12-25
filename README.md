@@ -2016,7 +2016,7 @@ hooks the kit's plugins wire, and answers in that agent's own protocol, so a ref
 | Agent | Hook configuration | A refusal is sent as | Feedback hooks |
 | --- | --- | --- | --- |
 | Codex CLI | `.codex/hooks.json` | `permissionDecision: deny` | yes |
-| Cursor | `.cursor/hooks.json` | `permission: deny` | yes |
+| Grok Build (formerly Cursor) | `.cursor/hooks.json` | `permission: deny` | yes |
 | Antigravity | `.agents/hooks.json` | `decision: deny` | no: its PostToolUse returns nothing to the model |
 | Gemini CLI | `.gemini/settings.json` | exit 2, the reason on stderr | yes |
 
@@ -2247,9 +2247,9 @@ with full as with no kit, and no more with lite; the page looked the same either
   them into your repo after a dry run ([ADR 0001](docs/adr/0001-plugins-cannot-carry-permissions.md)).
 - **claude.ai and Cowork do not install plugins with a `bin/` folder.** agent-core's setup engine
   lives in `bin/`, so the kit needs Claude Code itself (CLI or IDE extension).
-- **Other agents get the guards, not the plugin.** Codex, Cursor, Antigravity and Gemini CLI run
-  the guard hooks through a bridge and read `AGENTS.md` themselves; the rules, commands, review
-  agents and skills are Claude Code components ([docs/agents.md](docs/agents.md)).
+- **Other agents get the guards, not the plugin.** Codex, Grok Build (formerly Cursor), Antigravity
+  and Gemini CLI run the guard hooks through a bridge and read `AGENTS.md` themselves; the rules,
+  commands, review agents and skills are Claude Code components ([docs/agents.md](docs/agents.md)).
 - **Prerequisites:** bash 3.2 or newer, git, python3 3.8 or newer (the command analyzer, db-guard
   and setup need it), and optionally jq. Without python3, safety-check falls back to plain-text
   rules and db-guard refuses every call to the production SQL tool (other MCP tools pass).

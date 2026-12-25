@@ -1,13 +1,16 @@
-# Other agents: Codex, Cursor, Antigravity and Gemini CLI
+# Other agents: Codex, Grok Build, Antigravity and Gemini CLI
 
 The kit is a Claude Code plugin marketplace, and its guards are Claude Code hooks. Four more agents
 call a hook before a tool runs, each with its own payload and its own way to refuse. A bridge runs
 the kit's hooks for them, so the same guard judges the same command whichever agent proposes it
 ([ADR 0008](adr/0008-one-guard-engine-many-agents.md)).
 
+Cursor has been called Grok Build since 30 November 2026. Its hook file is still
+`.cursor/hooks.json`, and the bridge still calls it `cursor`.
+
 ## What each agent gets
 
-| | Claude Code | Codex CLI | Cursor | Antigravity | Gemini CLI |
+| | Claude Code | Codex CLI | Grok Build | Antigravity | Gemini CLI |
 | --- | --- | --- | --- | --- | --- |
 | Guards (safety-check, db-guard, mcp-guard, generated-guard, migration-guard) | yes | yes | yes | yes | yes |
 | Feedback hooks (post-edit, post-commit) | yes | yes | yes | no | yes |
@@ -56,8 +59,8 @@ git, and the quality gate runs in CI. A change that got past an agent's hooks st
    "$KIT/agent-core/bin/agent-bridge" install codex --project . --write
    ```
 
-   `codex`, `cursor`, `antigravity` or `gemini`. Run it once per agent that works in the repo; they
-   share one shim, `scripts/agent/bridge.sh`.
+   `codex`, `cursor` (Grok Build), `antigravity` or `gemini`. Run it once per agent that works in
+   the repo; they share one shim, `scripts/agent/bridge.sh`.
 
 4. **Commit** the new files with `.claude/agent-config-kit.lock`. The lock is what turns the hooks
    on, here as in Claude Code.
@@ -71,10 +74,13 @@ bridge.
 it runs it (`/hooks`); a changed hook file needs the review again. A refusal is sent as
 `permissionDecision: deny`. An `apply_patch` is judged file by file from the patch's own headers.
 
-**Cursor** reads `.cursor/hooks.json`. The entry is `preToolUse` with `failClosed`, so a hook that
-crashes or times out refuses the call. Cursor can also import Claude Code hooks from
+**Grok Build** reads `.cursor/hooks.json`. The entry is `preToolUse` with `failClosed`, so a hook
+that crashes or times out refuses the call. The desktop app also loads Claude Code hooks from
 `.claude/settings.json`, but the kit's hooks are wired by its plugins, not there, which is why the
-bridge is used. Cloud agents run the project's hooks; they do not run MCP hooks.
+bridge is used. Cloud agents run the project's hooks; they do not run MCP hooks. The terminal
+version, `grok`, keeps its own hooks in `.grok/hooks/`. Its documentation says it reads
+`.cursor/hooks.json` too, once you trust the project's hooks, and describes another form of refusal,
+so see a refusal arrive there before you count on it.
 
 **Antigravity** reads `.agents/hooks.json`. A refusal is `decision: deny`; anything else is
 answered with `allow`, which hands the call to the next hook and to Antigravity's own permission
@@ -107,7 +113,7 @@ subagent: its three layers sit under all of them.
    main` (the main agent, an orchestrator or a subagent it started), the call goes through the
    agent's hook runner. In Claude Code this is measured: a subagent's command was refused by
    safety-check with the same line ([measured](measured.md#a-guard-and-a-subagent)). For Codex,
-   Cursor and Antigravity the documentation does not say whether hooks run for subagent tool calls,
+   Grok Build and Antigravity the documentation does not say whether hooks run for subagent tool calls,
    so treat it as unknown until you have seen a refusal in a subagent there.
 2. **The instructions are files in the repo.** A subagent starts with a clean context (Claude
    Code's and Antigravity's documentation say so), so it does not inherit what the orchestrator was

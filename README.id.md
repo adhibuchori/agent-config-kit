@@ -2031,7 +2031,7 @@ Jadi penolakannya adalah baris `BLOCKED:` yang sama di mana pun
 | Agent | Konfigurasi hook | Penolakan dikirim sebagai | Hook umpan balik |
 | --- | --- | --- | --- |
 | Codex CLI | `.codex/hooks.json` | `permissionDecision: deny` | ya |
-| Cursor | `.cursor/hooks.json` | `permission: deny` | ya |
+| Grok Build (dulu Cursor) | `.cursor/hooks.json` | `permission: deny` | ya |
 | Antigravity | `.agents/hooks.json` | `decision: deny` | tidak: PostToolUse-nya tidak mengembalikan apa pun ke model |
 | Gemini CLI | `.gemini/settings.json` | exit 2, alasannya di stderr | ya |
 
@@ -2274,9 +2274,10 @@ batasannya.
   ke repo Anda setelah dry run ([ADR 0001](docs/adr/0001-plugins-cannot-carry-permissions.md)).
 - **claude.ai dan Cowork tidak memasang plugin yang punya folder `bin/`.** Mesin setup agent-core ada
   di `bin/`, jadi kit ini membutuhkan Claude Code itu sendiri (CLI atau ekstensi IDE).
-- **Agent lain mendapat guard, bukan plugin.** Codex, Cursor, Antigravity, dan Gemini CLI
-  menjalankan hook guard lewat jembatan dan membaca `AGENTS.md` sendiri; aturan, perintah, agent
-  review, dan skill adalah komponen Claude Code ([docs/agents.md](docs/agents.md)).
+- **Agent lain mendapat guard, bukan plugin.** Codex, Grok Build (dulu Cursor), Antigravity, dan
+  Gemini CLI menjalankan hook guard lewat jembatan dan membaca `AGENTS.md` sendiri; aturan,
+  perintah, agent review, dan skill adalah komponen Claude Code
+  ([docs/agents.md](docs/agents.md)).
 - **Prasyarat:** bash 3.2 atau lebih baru, git, python3 3.8 atau lebih baru (analyzer perintah,
   db-guard, dan setup membutuhkannya), dan jq (opsional). Tanpa python3, safety-check hanya memakai
   aturan teks sederhana dan db-guard menolak setiap panggilan ke tool SQL produksi (tool MCP lain
