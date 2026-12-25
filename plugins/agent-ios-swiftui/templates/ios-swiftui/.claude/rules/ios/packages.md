@@ -76,5 +76,7 @@ refresh token. Sign-in goes through `ASWebAuthenticationSession` or passkeys.
 
 ## Logs (Rule 26)
 
-`Logger(subsystem:category:)` from `os`, one per area. Interpolate values with their privacy
-(`\(id, privacy: .public)`); a token, an email or a request body stays `.private`.
+`Logger(subsystem:category:)` from `os`, one per area. The subsystem is the app's bundle
+identifier, read as `Bundle.main.bundleIdentifier`, so the package never writes it out; give the
+`nil` case a fallback a test reaches, as `PayloadProblem.swift` does. Interpolate values with
+their privacy (`\(id, privacy: .public)`); a token, an email or a request body stays `.private`.

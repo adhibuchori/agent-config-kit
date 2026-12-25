@@ -1,6 +1,6 @@
 // The closed set of ways a sealed exchange fails, as this app sees it (.claude/PAYLOAD-CONTRACT.md
-// § Refusals and error codes). The code crosses the wire and reaches the screens; the message is for
-// logs only.
+// § Refusals and error codes). The code crosses the wire and reaches the screens; the message goes
+// only to the app's log, as public text (PayloadProblem.swift).
 
 /// Every payload failure, by its wire code. The backend's spec lists the same five codes once it
 /// seals bodies, so `ProblemCode` has a case for each (`scripts/check/error-codes.sh`) and every
@@ -36,7 +36,9 @@ enum PayloadCode: String, CaseIterable, Sendable {
 struct PayloadError: Error, Equatable, Sendable {
     /// What failed.
     let code: PayloadCode
-    /// Why, for a log line. Never shown to a person and never sent.
+    /// Why, for the log line `AppProblem(failure:)` writes as public text: it names an operation, a
+    /// route pattern or a status, never a body, a key or a token. Never shown to a person and never
+    /// sent.
     let message: String
     /// The server's request id, when the failure is a refusal the server sent.
     let requestId: String?
