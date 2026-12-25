@@ -6,11 +6,13 @@
     agent-bridge install <agent> [--project DIR] [--write]
     agent-bridge agents
 
-<agent> is codex, cursor, gemini or antigravity. Each of them calls a hook before and after a tool
-runs, with its own payload and its own way to refuse. The bridge translates one call into the
-payload Claude Code would send, runs the very hooks the kit's plugins wire in their hooks.json
-(agent-core's, and those of each plugin the project's lock names), and answers in the calling
-agent's protocol. No guard rule lives here: a refusal is the hook's own, word for word.
+<agent> is codex, cursor, grok, gemini or antigravity. Each of them calls a hook before and after a
+tool runs, with its own payload and its own way to refuse. cursor is Grok Build's desktop app, by the
+name it had until November 2026; grok is its terminal version, which reads another hook file, names
+its tools differently and refuses differently. The bridge translates one call into the payload Claude
+Code would send, runs the very hooks the kit's plugins wire in their hooks.json (agent-core's, and
+those of each plugin the project's lock names), and answers in the calling agent's protocol. No guard
+rule lives here: a refusal is the hook's own, word for word.
 
 pre-tool fails closed. In a project that opted in (.claude/agent-config-kit.lock or
 .claude/agent-config.json), a payload the bridge cannot read is refused, as a guard that crashes
@@ -33,13 +35,16 @@ import shlex
 import subprocess
 import sys
 
-AGENTS = ("codex", "cursor", "gemini", "antigravity")
+AGENTS = ("codex", "cursor", "grok", "gemini", "antigravity")
 LOCK = ".claude/agent-config-kit.lock"
 CONFIG = ".claude/agent-config.json"
 SHIM = "scripts/agent/bridge.sh"
 EVENTS = {"pre-tool": "PreToolUse", "post-tool": "PostToolUse"}
+SESSION_KEYS = ("session_id", "sessionId", "conversation_id", "conversationId")
 PLUGIN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 PATCH_FILE = re.compile(r"^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+?)\s*$", re.M)
+GROK_SHELLS = ("run_terminal_command", "run_terminal_cmd", "bash", "monitor", "Shell")
+GROK_EDITS = ("search_replace", "hashline_edit", "edit", "write")
 SHELLS = {"bash", "sh", "zsh", "/bin/bash", "/bin/sh", "/bin/zsh", "/usr/bin/bash", "/usr/bin/env"}
 HERE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # plugins/agent-core
 PLUGINS = os.path.dirname(HERE)
@@ -128,6 +133,37 @@ def from_cursor(data):
     return []
 
 
+def from_grok(data):
+    """Grok Build's terminal version: its own tools, or a set that keeps another agent's names. Hooks see
+    an MCP call as `<server>__<tool>`, with the input of `use_tool`, which passes it on, around it."""
+    name = text(data.get("toolName")) or text(data.get("tool_name"))
+    tool_input = obj(data.get("toolInput") or data.get("tool_input"))
+    if data.get("toolInputTruncated") is True:
+        raise Unreadable("Grok Build cuts a call over 128 KiB before a hook sees it (use smaller parts)")
+    if name == "use_tool" or tool_input.get("tool_name") == name:
+        if "tool_input" not in tool_input:
+            raise Unreadable(f"a {name} call does not show its arguments")
+        name, tool_input = text(tool_input.get("tool_name")), obj(tool_input["tool_input"])
+    if not name:
+        raise Unreadable("the payload names no tool")
+    if "__" in name:
+        return [(name if name.startswith("mcp__") else mcp_name(*name.split("__", 1)), tool_input)]
+    command = shell_command(tool_input.get("command"))
+    if command:
+        return [("Bash", {"command": command})]
+    if name in GROK_SHELLS:
+        raise Unreadable(f"a {name} call holds no command")
+    if name == "apply_patch":
+        files = PATCH_FILE.findall(text(tool_input.get("patch")))
+    elif name in GROK_EDITS:
+        files = [f for f in (tool_input.get("file_path"), tool_input.get("filePath")) if text(f)]
+    else:
+        return from_cursor({"tool_name": name, "tool_input": tool_input})
+    if not files:
+        raise Unreadable(f"a {name} call names no file")
+    return [("Write" if name == "write" else "Edit", {"file_path": f}) for f in files]
+
+
 def from_gemini(data):
     name, tool_input = text(data.get("tool_name")), obj(data.get("tool_input"))
     if name == "run_shell_command":
@@ -160,7 +196,15 @@ def from_antigravity(data):
     return []
 
 
-TRANSLATE = {"codex": from_codex, "cursor": from_cursor, "gemini": from_gemini, "antigravity": from_antigravity}
+TRANSLATE = {"codex": from_codex, "cursor": from_cursor, "grok": from_grok, "gemini": from_gemini,
+             "antigravity": from_antigravity}
+
+
+def caller(agent, data=None):
+    """Grok Build's terminal version may start the hooks in .cursor/hooks.json too. It is told by its
+    payload or, when that cannot be read, by the variable it sets, and gets its own form of answer."""
+    terminal = "toolName" in data if data else "GROK_HOOK_EVENT" in os.environ
+    return "grok" if agent == "cursor" and terminal else agent
 
 
 def working_dir(agent, data):
@@ -286,6 +330,10 @@ def answer(agent, phase, refusal, notes):
             else:
                 print(json.dumps({"permission": "allow"}))
             return 0
+        if agent == "grok":
+            # allow means "not blocked": the user is still asked where Grok Build would have asked.
+            print(json.dumps({"decision": "deny", "reason": refusal} if refusal else {"decision": "allow"}))
+            return 2 if refusal else 0
         if agent == "antigravity":
             # allow hands the call to the next hook and the agent's own permission policy.
             print(json.dumps({"decision": "deny", "reason": refusal} if refusal else {"decision": "allow"}))
@@ -296,7 +344,7 @@ def answer(agent, phase, refusal, notes):
         return 0
     if agent == "antigravity":
         print("{}")  # its PostToolUse has no field that reaches the model
-    elif context and agent == "codex":
+    elif context and agent in ("codex", "grok"):
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": context}}))
     elif context and agent == "cursor":
         print(json.dumps({"additional_context": context}))
@@ -313,6 +361,7 @@ def bridge(agent, phase):
             raise ValueError("not an object")
     except ValueError:
         data = None
+    agent = caller(agent, data)
     cwd = working_dir(agent, data or {})
     project = project_dir(agent, data or {}, cwd)
     if not opted_in(project):
@@ -325,7 +374,7 @@ def bridge(agent, phase):
     except Unreadable as err:
         refusal = f"[agent-config-kit] BLOCKED: {err}, so the call was not checked."
         return answer(agent, phase, refusal if phase == "pre-tool" else None, [])
-    session = text(data.get("session_id")) or text(data.get("conversation_id")) or text(data.get("conversationId")) or "bridge"
+    session = next((text(data.get(k)) for k in SESSION_KEYS if text(data.get(k))), "bridge")
     refusal, notes = run_hooks(EVENTS[phase], project, cwd, session, calls)
     return answer(agent, phase, refusal, notes)
 
@@ -333,7 +382,7 @@ def bridge(agent, phase):
 # ── install: the hook configuration of one agent, and the shim it calls ──
 
 SHIM_TEXT = r'''#!/usr/bin/env bash
-# agent-config-kit's bridge shim: this repo's hook configuration for Codex, Cursor, Gemini CLI or
+# agent-config-kit's bridge shim: this repo's hook configuration for Codex, Grok Build, Gemini CLI or
 # Antigravity calls it, and it hands the call to the kit's bridge, which runs the same guard hooks
 # Claude Code runs. Written by `agent-bridge install`; the same file serves every agent.
 #   scripts/agent/bridge.sh <agent> pre-tool|post-tool
@@ -347,6 +396,8 @@ home="${AGENT_CONFIG_KIT_HOME:-$HOME/.agent-config-kit}"
 bridge="$home/plugins/agent-core/bin/agent-bridge"
 refuse() {
   [ "$phase" = pre-tool ] || exit 0
+  # Grok Build's terminal version sets this, and may start cursor's entry too: it reads exit 2.
+  [ -z "${GROK_HOOK_EVENT:-}" ] || agent=grok
   case "$agent" in
   codex) printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$1" ;;
   cursor) printf '{"permission":"deny","user_message":"%s","agent_message":"%s"}\n' "$1" "$1" ;;
@@ -381,6 +432,13 @@ def config_for(agent):
         return ".cursor/hooks.json", {"version": 1, "hooks": {
             "preToolUse": [{"command": SHIM + " cursor pre-tool", "timeout": 20, "failClosed": True}],
             "postToolUse": [{"command": SHIM + " cursor post-tool", "timeout": 60}]}}
+    if agent == "grok":
+        # No matcher before a call: a tool that gets a new name still reaches the bridge.
+        return ".grok/hooks/agent-config-kit.json", {"hooks": {
+            "PreToolUse": [{"hooks": [
+                {"type": "command", "command": SHIM + " grok pre-tool", "timeout": 20, "failClosed": True}]}],
+            "PostToolUse": [{"matcher": "Bash|Edit|Write", "hooks": [
+                {"type": "command", "command": SHIM + " grok post-tool", "timeout": 60}]}]}}
     if agent == "gemini":
         cmd = '"$GEMINI_PROJECT_DIR/' + SHIM + '" gemini '
         return ".gemini/settings.json", {"hooks": {
@@ -457,7 +515,7 @@ def main(argv):
             return bridge(argv[0], argv[1])
         except Exception as err:  # noqa: BLE001 - a guard that crashes refuses
             refusal = f"[agent-config-kit] BLOCKED: the bridge failed ({type(err).__name__}), so the call was not checked."
-            return answer(argv[0], argv[1], refusal if argv[1] == "pre-tool" else None, [])
+            return answer(caller(argv[0]), argv[1], refusal if argv[1] == "pre-tool" else None, [])
     print(__doc__.split("\n\n")[1], file=sys.stderr)
     return 64
 

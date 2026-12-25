@@ -10,7 +10,7 @@
 
 [![Self Test](https://github.com/adhibuchori/agent-config-kit/actions/workflows/self-test.yml/badge.svg)](https://github.com/adhibuchori/agent-config-kit/actions/workflows/self-test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4f46e5)](LICENSE)
-[![Version 1.3.1](https://img.shields.io/badge/version-1.3.1-4f46e5)](CHANGELOG.md)
+[![Version](https://img.shields.io/github/v/release/adhibuchori/agent-config-kit?label=version&color=4f46e5)](CHANGELOG.md)
 
 Kumpulan plugin Claude Code yang mencegah agen AI melakukan hal yang akan Anda sesali: force-push
 ke `main`, menghapus `src/`, membaca `.env` ke dalam percakapan, atau menulis ke database produksi.
@@ -26,6 +26,14 @@ Anda, sehingga agen bekerja seperti tim Anda bekerja: rencana, review, commit, b
 > `/agent-core:help` memberi tahu perintah apa yang berikutnya. Guard berjalan di mesin Anda dan
 > tidak pernah memakai jaringan; hanya perintah yang Anda mulai sendiri (langkah GitHub dan deploy,
 > pemindaian React Doctor) yang online.
+
+<!-- The maker of this kit, by its public name and site: the one exception to the rule against product
+     names and hostnames in CONTRIBUTING.md. -->
+
+Dibuat oleh [Serenity Code](https://serenitycode.tech/id). Kami membuat aplikasi dan AI agent untuk
+bisnis Anda, dan membuka kelas gratis untuk developer.
+[Halaman tentang kit ini](https://serenitycode.tech/id/kit) memperlihatkan cara kerjanya, beserta
+angka yang kami ukur.
 
 ## Daftar isi
 
@@ -321,7 +329,7 @@ full. Angkanya hasil pengukuran: [Biaya dan beban tambahan](#biaya-dan-beban-tam
 asli, dipersingkat dengan `…`):
 
 ```text
-agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.5.0 · project .
+agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.6.0 · project .
   create   .claude/rules/web/security.md
   …
   create   .claude/settings.json                   +$schema, +16 permissions.allow, +7 permissions.ask, +14 permissions.deny, +sandbox.enabled, …
@@ -2023,7 +2031,8 @@ Jadi penolakannya adalah baris `BLOCKED:` yang sama di mana pun
 | Agent | Konfigurasi hook | Penolakan dikirim sebagai | Hook umpan balik |
 | --- | --- | --- | --- |
 | Codex CLI | `.codex/hooks.json` | `permissionDecision: deny` | ya |
-| Cursor | `.cursor/hooks.json` | `permission: deny` | ya |
+| Grok Build (dulu Cursor), aplikasi desktop | `.cursor/hooks.json` | `permission: deny` | ya |
+| Grok Build, versi terminal (`grok`) | `.grok/hooks/agent-config-kit.json` | `decision: deny`, exit 2 | ya |
 | Antigravity | `.agents/hooks.json` | `decision: deny` | tidak: PostToolUse-nya tidak mengembalikan apa pun ke model |
 | Gemini CLI | `.gemini/settings.json` | exit 2, alasannya di stderr | ya |
 
@@ -2210,7 +2219,7 @@ checkout sama sekali, dan strip melakukan checkout branch produksi tanpa menyimp
   diam saat gagal.
 - **Setiap aturan dibuktikan dua arah.** 885 baris probe menyatakan apa yang wajib diblokir
   safety-check (594) dan apa yang wajib diloloskan (291); harness probe milik kit menjalankan 2.388
-  probe terhadap skrip plugin; 2.099 tes bats mencakup hook, mesin setup, pemeriksa stack, dan skrip
+  probe terhadap skrip plugin; 2.102 tes bats mencakup hook, mesin setup, pemeriksa stack, dan skrip
   CI, di macOS (bash 3.2) dan Ubuntu. Silakan audit: [tests/hooks/](tests/hooks/safety-probes.bats),
   [tests/setup/](tests/setup/check.bats).
 - **Tidak ada yang dipasang diam-diam.** Setup menampilkan draf, baru menulis setelah **go**, tidak
@@ -2266,9 +2275,10 @@ batasannya.
   ke repo Anda setelah dry run ([ADR 0001](docs/adr/0001-plugins-cannot-carry-permissions.md)).
 - **claude.ai dan Cowork tidak memasang plugin yang punya folder `bin/`.** Mesin setup agent-core ada
   di `bin/`, jadi kit ini membutuhkan Claude Code itu sendiri (CLI atau ekstensi IDE).
-- **Agent lain mendapat guard, bukan plugin.** Codex, Cursor, Antigravity, dan Gemini CLI
-  menjalankan hook guard lewat jembatan dan membaca `AGENTS.md` sendiri; aturan, perintah, agent
-  review, dan skill adalah komponen Claude Code ([docs/agents.md](docs/agents.md)).
+- **Agent lain mendapat guard, bukan plugin.** Codex, Grok Build (dulu Cursor), Antigravity, dan
+  Gemini CLI menjalankan hook guard lewat jembatan dan membaca `AGENTS.md` sendiri; aturan,
+  perintah, agent review, dan skill adalah komponen Claude Code
+  ([docs/agents.md](docs/agents.md)).
 - **Prasyarat:** bash 3.2 atau lebih baru, git, python3 3.8 atau lebih baru (analyzer perintah,
   db-guard, dan setup membutuhkannya), dan jq (opsional). Tanpa python3, safety-check hanya memakai
   aturan teks sederhana dan db-guard menolak setiap panggilan ke tool SQL produksi (tool MCP lain

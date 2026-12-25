@@ -52,10 +52,12 @@ Installed plugins add about 1,220 tokens of their own in either profile, and ans
 sandbox question adds about 4,740 of Claude Code's own. A guard costs nothing until it refuses a
 command. Move from lite to full later with `/<plugin>:sync --answer profile=full`.
 
-## Codex, Cursor, Antigravity, Gemini CLI
+## Codex, Grok Build, Antigravity, Gemini CLI
 
 These get the guards through a bridge: [docs/agents.md](docs/agents.md) has the four steps (clone
-the kit, run setup from the clone, `agent-bridge install <agent> --write`, commit).
+the kit, run setup from the clone, `agent-bridge install <agent> --write`, commit). For Grok Build,
+which was called Cursor until 30 November 2026, `<agent>` is still `cursor` in the desktop app and
+`grok` in the terminal version.
 
 ## After installing
 

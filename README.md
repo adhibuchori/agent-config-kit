@@ -10,7 +10,7 @@
 
 [![Self Test](https://github.com/adhibuchori/agent-config-kit/actions/workflows/self-test.yml/badge.svg)](https://github.com/adhibuchori/agent-config-kit/actions/workflows/self-test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4f46e5)](LICENSE)
-[![Version 1.3.1](https://img.shields.io/badge/version-1.3.1-4f46e5)](CHANGELOG.md)
+[![Version](https://img.shields.io/github/v/release/adhibuchori/agent-config-kit?label=version&color=4f46e5)](CHANGELOG.md)
 
 Claude Code plugins that stop an AI agent from doing the things you would regret: force-pushing to
 `main`, deleting `src/`, reading your `.env` into the chat, or writing to the production database.
@@ -25,6 +25,13 @@ your team does: plan, review, commit, open a PR, merge.
 > production writes stay locked until *you* unlock them, and `/agent-core:help` tells you which
 > command comes next. The guards run on your machine and never touch the network; only commands you
 > start yourself (the GitHub and deploy steps, a React Doctor scan) go online.
+
+<!-- The maker of this kit, by its public name and site: the one exception to the rule against product
+     names and hostnames in CONTRIBUTING.md. -->
+
+Made by [Serenity Code](https://serenitycode.tech/en). We build apps and AI agents for your business,
+and run free classes for developers. [The page about this kit](https://serenitycode.tech/en/kit)
+shows it at work, with the numbers we measured.
 
 ## Contents
 
@@ -317,7 +324,7 @@ The figures are measured: [Cost and overhead](#cost-and-overhead).
 (real output, shortened with `…`):
 
 ```text
-agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.5.0 · project .
+agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.6.0 · project .
   create   .claude/rules/web/security.md
   …
   create   .claude/settings.json                   +$schema, +16 permissions.allow, +7 permissions.ask, +14 permissions.deny, +sandbox.enabled, …
@@ -2009,7 +2016,8 @@ hooks the kit's plugins wire, and answers in that agent's own protocol, so a ref
 | Agent | Hook configuration | A refusal is sent as | Feedback hooks |
 | --- | --- | --- | --- |
 | Codex CLI | `.codex/hooks.json` | `permissionDecision: deny` | yes |
-| Cursor | `.cursor/hooks.json` | `permission: deny` | yes |
+| Grok Build (formerly Cursor), desktop app | `.cursor/hooks.json` | `permission: deny` | yes |
+| Grok Build, terminal version (`grok`) | `.grok/hooks/agent-config-kit.json` | `decision: deny`, exit 2 | yes |
 | Antigravity | `.agents/hooks.json` | `decision: deny` | no: its PostToolUse returns nothing to the model |
 | Gemini CLI | `.gemini/settings.json` | exit 2, the reason on stderr | yes |
 
@@ -2185,7 +2193,7 @@ the strip checks out the production branch without keeping the token.
   through. So each guard refuses what it cannot check (bad input, missing python3, a hang), and
   each feedback hook stays silent on failure.
 - **Every rule is proven both ways.** 885 probe rows say what safety-check must block (594) and let
-  through (291); the kit's own probe harness runs 2,388 probes against the plugin's scripts; 2,099
+  through (291); the kit's own probe harness runs 2,388 probes against the plugin's scripts; 2,102
   bats tests cover the hooks, the setup engine, the stack checks and the CI scripts, on macOS
   (bash 3.2) and Ubuntu. Audit them: [tests/hooks/](tests/hooks/safety-probes.bats),
   [tests/setup/](tests/setup/check.bats).
@@ -2240,9 +2248,9 @@ with full as with no kit, and no more with lite; the page looked the same either
   them into your repo after a dry run ([ADR 0001](docs/adr/0001-plugins-cannot-carry-permissions.md)).
 - **claude.ai and Cowork do not install plugins with a `bin/` folder.** agent-core's setup engine
   lives in `bin/`, so the kit needs Claude Code itself (CLI or IDE extension).
-- **Other agents get the guards, not the plugin.** Codex, Cursor, Antigravity and Gemini CLI run
-  the guard hooks through a bridge and read `AGENTS.md` themselves; the rules, commands, review
-  agents and skills are Claude Code components ([docs/agents.md](docs/agents.md)).
+- **Other agents get the guards, not the plugin.** Codex, Grok Build (formerly Cursor), Antigravity
+  and Gemini CLI run the guard hooks through a bridge and read `AGENTS.md` themselves; the rules,
+  commands, review agents and skills are Claude Code components ([docs/agents.md](docs/agents.md)).
 - **Prerequisites:** bash 3.2 or newer, git, python3 3.8 or newer (the command analyzer, db-guard
   and setup need it), and optionally jq. Without python3, safety-check falls back to plain-text
   rules and db-guard refuses every call to the production SQL tool (other MCP tools pass).
