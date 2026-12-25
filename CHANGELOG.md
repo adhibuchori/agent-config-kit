@@ -10,6 +10,24 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
 
 ## [Unreleased]
 
+### agent-core 1.6.0
+
+#### Added
+
+- **`agent-bridge install grok`: the guards in Grok Build's terminal version.** It writes
+  `.grok/hooks/agent-config-kit.json`. The bridge reads that version's own tool names
+  (`run_terminal_command`, `search_replace`, an MCP call as `<server>__<tool>`) and refuses in the
+  form it reads, `decision: deny` with exit 2. Trust the folder once with `/hooks-trust`: until then
+  Grok Build skips a project's hooks without a word ([docs/agents.md](docs/agents.md)).
+
+#### Fixed
+
+- **In Grok Build's terminal version the guards checked nothing.** The bridge did not know its tool
+  names and answered every call with allow, and the refusal it sends the desktop app is not one the
+  terminal version reads. If you use `grok` in a repo with the bridge, update your clone of the kit
+  (`git pull`), run `agent-bridge install grok --write` there and commit the new file; the shim you
+  have stays. The desktop app was not affected.
+
 ## [1.7.0] - 2026-12-02
 
 The lite profile and the bridge for four more agents.

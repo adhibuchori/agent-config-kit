@@ -324,7 +324,7 @@ The figures are measured: [Cost and overhead](#cost-and-overhead).
 (real output, shortened with `…`):
 
 ```text
-agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.5.0 · project .
+agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.6.0 · project .
   create   .claude/rules/web/security.md
   …
   create   .claude/settings.json                   +$schema, +16 permissions.allow, +7 permissions.ask, +14 permissions.deny, +sandbox.enabled, …
@@ -2016,7 +2016,8 @@ hooks the kit's plugins wire, and answers in that agent's own protocol, so a ref
 | Agent | Hook configuration | A refusal is sent as | Feedback hooks |
 | --- | --- | --- | --- |
 | Codex CLI | `.codex/hooks.json` | `permissionDecision: deny` | yes |
-| Grok Build (formerly Cursor) | `.cursor/hooks.json` | `permission: deny` | yes |
+| Grok Build (formerly Cursor), desktop app | `.cursor/hooks.json` | `permission: deny` | yes |
+| Grok Build, terminal version (`grok`) | `.grok/hooks/agent-config-kit.json` | `decision: deny`, exit 2 | yes |
 | Antigravity | `.agents/hooks.json` | `decision: deny` | no: its PostToolUse returns nothing to the model |
 | Gemini CLI | `.gemini/settings.json` | exit 2, the reason on stderr | yes |
 
