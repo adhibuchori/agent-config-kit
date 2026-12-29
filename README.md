@@ -324,7 +324,7 @@ The figures are measured: [Cost and overhead](#cost-and-overhead).
 (real output, shortened with `…`):
 
 ```text
-agent-setup plan · agent-fe-nextjs 1.6.0 + agent-core 1.6.0 · project .
+agent-setup plan · agent-fe-nextjs 1.6.1 + agent-core 1.6.1 · project .
   create   .claude/rules/web/security.md
   …
   create   .claude/settings.json                   +$schema, +16 permissions.allow, +7 permissions.ask, +14 permissions.deny, +sandbox.enabled, …
@@ -2192,8 +2192,8 @@ the strip checks out the production branch without keeping the token.
 - **Guards fail closed.** Only exit 2 blocks in Claude Code; a crash or timeout would let a call
   through. So each guard refuses what it cannot check (bad input, missing python3, a hang), and
   each feedback hook stays silent on failure.
-- **Every rule is proven both ways.** 885 probe rows say what safety-check must block (594) and let
-  through (291); the kit's own probe harness runs 2,388 probes against the plugin's scripts; 2,102
+- **Every rule is proven both ways.** 997 probe rows say what safety-check must block (654) and let
+  through (343); the kit's own probe harness runs 2,612 probes against the plugin's scripts; 2,214
   bats tests cover the hooks, the setup engine, the stack checks and the CI scripts, on macOS
   (bash 3.2) and Ubuntu. Audit them: [tests/hooks/](tests/hooks/safety-probes.bats),
   [tests/setup/](tests/setup/check.bats).

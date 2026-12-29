@@ -954,3 +954,126 @@ allow	-	git config user.name probe
 allow	-	git config --get alias.x
 allow	-	git config --list
 allow	-	git config --unset alias.x
+# Runners: what `uv run`, `uvx`, `bun run`, a package runner, `script` and the kit's own ci-env.sh
+# start is judged as if it were typed on its own, whatever options stand in between, with the same
+# environment, in the folder it starts in, and with a pipe it reads its code from.
+block	-	uv run git push origin dev
+block	-	uv run --with ruff git push origin dev
+block	-	uv run -qp 3.14 --with=ruff -- git push origin HEAD:prod
+block	-	uv --project sub -v run git push origin dev
+block	-	uv run $UV_FLAGS bash -c 'git push origin dev'
+block	-	uv tool run --from ruff git push origin dev
+block	-	uv tool uvx --from ruff rm -rf src
+block	-	uvx --from ruff git push origin dev
+block	-	uvx python@3.14 -c "import os; os.system('git push origin dev')"
+block	-	bun run git push origin dev
+block	-	bun --silent run --bun git push origin dev
+block	-	script -q /dev/null git push origin dev
+block	-	bash scripts/check/ci-env.sh git push origin dev
+block	-	./scripts/check/ci-env.sh git push origin dev
+block	-	cd scripts/check && bash -o pipefail ci-env.sh A=1 git push origin dev
+block	-	uv run bash <<'EOF'\ngit push origin dev\nEOF
+block	-	echo 'git push origin dev' | uv run --with ruff bash
+block	-	bunx bash <<'EOF'\ngit push origin dev\nEOF
+block	-	uv run -q - <<'EOF'\nimport os\nos.system('git push origin dev')\nEOF
+block	-	bash scripts/check/ci-env.sh bash <<'EOF'\ngit push origin dev\nEOF
+block	-	HUSKY=0 uv run git commit -m x
+block	-	bash scripts/check/ci-env.sh rm -rf src
+block	-	uv run uv run uv run uv run uv run uv run uv run uv run true
+block	dev	uv run git push
+block	-	uv run --directory @TMP@/on-dev git push
+block	-	cd @TMP@ && uv run --directory proj --directory on-dev git push
+block	-	uv run cat .env
+block	-	uv run --env-file .env printenv
+block	-	uv run --env-file .env env A=1 printenv
+block	-	bun run printenv
+block	-	xargs uv run cat
+block	-	cd sub && uv run --directory .. rm -rf notes
+block	-	cd sub && bash ../scripts/check/ci-env.sh rm -rf notes
+allow	-	uv run git push origin feature/probe
+allow	dev	uv run --directory @TMP@/proj git push
+allow	-	uv run pytest -q tests -k "git push origin dev"
+allow	-	uv run --with "ruff==$(cat .ruff-version)" ruff check .
+allow	-	uv run --group eval pytest "$TEST_PATH"
+allow	-	uv run -q pytest $(git ls-files 'tests/*.py')
+allow	-	uv run -q pytest . $ARGS
+allow	-	uv run - <<'EOF'\nprint(1)\nEOF
+allow	-	cat x.py | uv run -q black -
+allow	-	cat x.sh | npx --yes shellcheck -s bash -
+allow	-	uvx --from ruff==0.9.0 ruff check .
+allow	-	bun run --cwd sub test
+allow	-	bun run "$(git rev-parse --show-toplevel)/scripts/x.ts"
+allow	-	for f in $(git ls-files 'scripts/*.ts'); do bun run "$f"; done
+allow	-	bun run time
+allow	-	uv run --env-file .env python -m app.cases | uv run python -m json.tool
+allow	-	git ls-files 'scripts/*.py' | xargs -n1 uv run python
+allow	-	script -q /dev/null git status
+allow	-	bash scripts/check/ci-env.sh bun run test:coverage
+allow	-	bash scripts/check/ci-env.sh env NODE_ENV=test DATABASE_URL="$URL" bun run src/db/client/migrate.ts
+allow	-	uv run --env-file .env.example pytest
+allow	-	uv run --env-file .env env A=1 pytest
+allow	-	cd notes && uv run --directory .. rm -rf build
+# A push is judged behind any other program too, since no list of runners is complete, unless that
+# program only prints or searches its words. Only a push: a wipe in a container is not this checkout's.
+block	-	screen -dm git push origin dev
+block	-	screen -S git -dm git push origin dev
+block	-	screen -dm bash -c 'git push origin dev'
+block	-	find . -maxdepth 0 -exec git push origin dev \;
+block	-	poetry run git push origin dev
+allow	-	screen -dm git push origin feature/probe
+allow	-	docker exec api sh -c 'rm -rf src'
+allow	-	docker exec api git checkout -- .
+allow	-	docker exec api sh -c 'git reset --hard && bun run db:push'
+allow	-	echo git push origin dev
+allow	-	grep -n git push origin dev README.md
+allow	dev	man git push
+# A push xargs fills in: what it feeds is unknown, so -I may fill in the folder or the end of a name
+# that cannot be a protected branch (feature/{}), and nothing else.
+block	-	echo dev | xargs git push origin
+block	-	echo dev | xargs -I{} git push origin {}
+block	-	echo dev | xargs -I{} sh -c 'git push origin {}'
+block	-	echo push origin dev | xargs git
+block	-	ls -d */ | xargs -I{} git -C {} push -u origin HEAD
+allow	-	ls -d */ | xargs -I{} git -C {} push -u origin feature/probe
+allow	-	ls -d */ | xargs -I{} git -C {} push origin HEAD:refs/heads/feature/probe
+allow	-	ls | xargs -I{} git push origin feature/{}
+allow	-	ls -d */ | xargs -n1 sh -c 'cd $0 && git push origin feature/probe'
+allow	-	git ls-files | xargs git add
+# Other spellings of a push to a protected branch: a name git completes (heads/dev), `:` (every branch
+# both sides have), a pattern or a brace list that holds one, git's own options in two words, and a
+# checkout earlier on the line.
+block	-	git push origin HEAD:heads/dev
+block	-	git push origin :
+block	-	git push origin 'refs/heads/*:refs/heads/*'
+block	-	git push origin 'refs/*:refs/*'
+block	-	git push origin HEAD:{dev,prod}
+block	dev	git push origin +HEAD
+block	dev	git push origin refs/heads/${B:-x}
+block	-	git --git-dir sub/.git --work-tree sub push origin dev
+block	-	git checkout dev && git push
+block	-	cd notes && git switch -q main && git pull && cd .. && git push -u origin HEAD
+block	-	(git checkout dev && git pull) && git push
+block	-	git checkout -qB dev origin/dev && git push
+block	-	git checkout dev && git checkout docs/a.md && git push
+allow	-	git push origin 'refs/heads/feature/*:refs/heads/feature/*'
+allow	-	git push origin {feature/a,feature/b}
+allow	-	git --git-dir sub/.git --work-tree sub push origin feature/probe
+allow	-	git push origin feature/probe $FORCE ""
+allow	dev	git push origin HEAD:feature/probe
+allow	dev	git push origin "HEAD:refs/heads/feature/$B"
+allow	dev	git push origin --tags
+allow	-	git checkout dev && git pull && git checkout - && git push
+allow	-	git checkout -b feature/x dev && git push -u origin HEAD
+allow	-	git checkout dev docs/a.md && git push
+allow	-	git checkout -q dev docs/a.md && git push
+allow	-	git switch dev -c feature/x && git push -u origin HEAD
+allow	-	git checkout dev && git pull && git push origin --delete "$b"
+allow	-	git -C "$BE" checkout dev && git -C "$FE" push -u origin HEAD
+# A subshell's cd ends at its `)`, and `cd -` goes back.
+block	-	(cd @TMP@ && true) && rm -rf notes
+block	-	cd @TMP@ && cd - && rm -rf notes
+block	-	cd @TMP@; (cd - && case x in a) rm -rf notes;; esac)
+block	-	(cd @TMP@/proj && true); cd @TMP@/on-dev && (cd sub; true) && git push
+allow	-	(cd @TMP@/on-dev && git pull) && git push
+allow	-	cd @TMP@/on-dev && git checkout dev && git pull && cd - && git push
+allow	-	(cd @TMP@/proj && rm -rf build)

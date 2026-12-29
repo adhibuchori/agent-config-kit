@@ -9,9 +9,9 @@ never run on its own: destructive deletes, commands that wipe uncommitted work, 
 branches, skipping the pre-commit gate, and any shell read or write of a real `.env*` file.
 
 It reads the command the way a shell does (quotes, heredocs, `$( )`, `bash -c`, wrappers such as
-`sudo` or `timeout`, package runners such as `npx`) instead of matching substrings. When it cannot
-tell what a command touches, it refuses and says so. When a refused command is really meant, you run
-it yourself with `!` in front.
+`sudo` or `timeout`, runners such as `npx` or `uv run`) instead of matching substrings. When it
+cannot tell what a command touches, it refuses and says so. When a refused command is really meant,
+you run it yourself with `!` in front.
 
 ## When to reach for it
 
@@ -31,8 +31,8 @@ the Bash sandbox that setup can turn on instead.
 ## What it blocks
 
 The settings that shape it live in `.claude/agent-config.json`: `protectedBranches`,
-`protectedPaths` and `commandWrappers`. Every rule has probes that prove it both ways: 885 rows in
-`scripts/check/hook-probes.tsv` (594 must block, 291 must pass), run by
+`protectedPaths` and `commandWrappers`. Every rule has probes that prove it both ways: 997 rows in
+`scripts/check/hook-probes.tsv` (654 must block, 343 must pass), run by
 [tests/hooks/safety-probes.bats](../../tests/hooks/safety-probes.bats).
 
 | What | Why it is blocked | Do this instead |
@@ -41,7 +41,7 @@ The settings that shape it live in `.claude/agent-config.json`: `protectedBranch
 | `find` that deletes (`-delete`, `-exec rm`) outside a temp folder | The deleted paths are never shown | `find … -print`, check the list, then delete named paths |
 | Commands that wipe uncommitted work: `reset --hard`, `clean -f` without a path, `checkout .`, `restore .`, `stash` without a path, `stash clear` | They wipe other sessions' work in a shared checkout too | Name your own paths: `git stash push -- <paths>`, `git checkout -- <file>` |
 | Skipping the pre-commit gate: `--no-verify`, `commit -n`, `HUSKY=0`, `SKIP=` | The gate is what a change must pass | Fix what the gate reports |
-| A push to, or deletion of, a protected branch (`dev`, `prod`, `main`, `master`), also by `--all`, `--mirror` or the checked-out branch | Protected branches change through pull requests | Push a work branch and open a PR; a release push is yours, with `!` |
+| A push to, or deletion of, a protected branch (`dev`, `prod`, `main`, `master`), also by `--all`, `--mirror`, `:`, a pattern (`refs/heads/*`), a name `xargs` fills in, or the branch checked out when the push runs | Protected branches change through pull requests | Push a work branch by name and open a PR; a release push is yours, with `!` |
 | `gh pr merge --delete-branch` | It can delete a protected head branch | Merge, then delete the work branch by name |
 | Any shell read or write of a real `.env*` file (`cat`, `grep`, `source`, redirects, copies, `python -c`, `bun -e 'console.log(process.env)'`) | Secret values would land in the transcript | `bash scripts/env/show.sh <file>` (secrets masked); `scripts/env/set.sh` after you run `! bun unlock env` |
 | Claude running the unlock script or its `unlock` package script, or touching `.claude/state/unlock/` | Only you may unlock | Claude asks you to run `! bun unlock env` (or `db`) |
@@ -54,9 +54,19 @@ The settings that shape it live in `.claude/agent-config.json`: `protectedBranch
 | `alembic downgrade`, where `alembic.ini` exists | It drops columns and the data in them | Write a new forward revision |
 | A command it cannot resolve: computed code in `eval`, a decoded payload run by a shell, `curl … \| bash`, a script name built at run time | Fail closed: an unread command is not a safe command | Run it yourself with `!` if it is meant |
 
-A wrapper does not hide the command it runs: `env`, `sudo`, `timeout`, `nice`, `xargs`, `bash -c`,
-the package runners and RTK are peeled first, so `rtk git push --force origin main` and
-`rtk proxy git reset --hard` are judged, and refused, as the plain commands.
+A wrapper does not hide the command it runs: `env`, `sudo`, `timeout`, `nice`, `xargs`, `bash -c`
+and RTK are peeled first, so `rtk git push --force origin main` and `rtk proxy git reset --hard` are
+judged, and refused, as the plain commands.
+
+A runner does not hide it either. `uv run`, `uvx`, `bun run`, `bunx`, `npx`, `npm exec`, `pnpm exec`,
+`yarn dlx`, `script` and the kit's `scripts/check/ci-env.sh` start any program they are given. Each is
+judged as the command it is, and then as the command it starts: `uv run git push origin main` is
+refused like `git push origin main`, and `uv run pytest` runs.
+
+No list of runners is complete. So a push to a protected branch is refused behind any other program
+too (`screen -dm git push origin main`), unless that program only prints or searches its words
+(`echo`, `grep`, `man`). The other rules know the wrappers and runners above, and those you add to
+`commandWrappers`.
 
 ### How to disable
 
@@ -99,7 +109,7 @@ No, and that is the point: no hook reads permission from the chat. Run the comma
 Partly. Without python3 only plain-text rules run: protected-branch pushes, recursive deletes of protected paths, a hard reset, forced `clean`, `--no-verify`, `HUSKY=0`, any real `.env*` name, the unlock script, `scripts/env/`, the files that turn the guards on and the guard scripts themselves. Install python3 3.8 or newer for the full analyzer.
 
 **A wrapper I use hides the real command (`dotenvx run -- …`).**
-Add it to `commandWrappers` in `.claude/agent-config.json`, for example `"dotenvx run -f= --env-file="`. The wrapper is then peeled off and the inner command is judged. The common ones need no entry: `env`, `sudo`, `timeout`, `nice`, `xargs`, `bash -c`, the package runners, and RTK (`rtk <command>`, `rtk proxy <command>`, whose file readers count as `cat`).
+A push to a protected branch is found behind any program. For the other rules, add the wrapper to `commandWrappers` in `.claude/agent-config.json`, for example `"dotenvx run -f= --env-file="`. The wrapper is then peeled off and the inner command is judged. The common ones need no entry: `env`, `sudo`, `timeout`, `nice`, `xargs`, `bash -c`, the runners (`npx`, `uv run`, `bun run`, …), and RTK (`rtk <command>`, `rtk proxy <command>`, whose file readers count as `cat`).
 
 **Is this a security boundary?**
 No. It reads command text, so a script Claude writes and then runs is executed, not read. It is a guardrail against slips and against instructions hidden in files. It does refuse every shell change it can read to the hooks themselves, since a guard Claude could rewrite would guard nothing; a change goes through the Edit tool, where you see the diff, or your own `!`. The Bash sandbox that setup can turn on is the layer the operating system enforces.

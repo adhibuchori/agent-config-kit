@@ -86,7 +86,7 @@ tool, where you see the diff, or you run the command yourself with `!`
   refuse the shell commands that read or write one: `cat`, `grep`, `sed` (a `r` or `w` in its
   program too), `awk` (`print >`, `getline <`), `diff`, `source`, redirects, copies, a `python -c`
   or `node -e` that opens one, and the same inside a wrapper
-  (`timeout`, `sudo`, `env`, ...) or a package runner (`npx`, `bun exec`, `pnpm exec`, ...). A
+  (`timeout`, `sudo`, `env`, ...) or a runner (`npx`, `uv run`, `bun exec`, `pnpm exec`, ...). A
   recursive `grep` over a folder that holds one is refused unless it leaves `.env*` out
   (`--exclude='.env*'`). So is inline code that prints what a loader took from one, such as
   `bun -e 'console.log(process.env)'` (bun loads `.env` by itself) or `dotenv list`.
@@ -176,9 +176,12 @@ but they read text, so honest limits remain:
   them. The hooks refuse the obvious ways to *print* them (see above), but a build log or a server's
   own output could still surface a value. This is a property of running the app, not something a
   command guard removes.
-- **Programs the hooks do not know run commands of their own.** Known wrappers and package runners
-  are unwrapped; `watch`, `script`, `flock`, `parallel`, an editor, or a task runner reading its
-  own file are judged by name only. The repo can list more wrappers in `commandWrappers`.
+- **Programs the hooks do not know run commands of their own.** Known wrappers and runners are
+  unwrapped (`uv run`, `npx`, `script`, ...); `watch`, `flock`, `parallel`, an editor, or a task
+  runner reading its own file are judged by name only. The repo can list more wrappers in
+  `commandWrappers`. A push to a protected branch is refused behind any program that names it in
+  plain words (`watch git push origin main`), but not inside text that program runs by itself
+  (`watch 'git push origin main'`, `script -c`, `ssh`, `tmux`).
 - **Without python3** the hooks fall back to a few plain-text rules (see
   [safety-check](agent-core/safety-check.md)); a `.env*` name, the unlock script or its folder, and
   `scripts/env/` stay refused there, most other checks do not run. db-guard refuses every call to
