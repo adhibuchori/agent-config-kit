@@ -738,6 +738,21 @@ WRAPPER_POSITIONAL = {"timeout": 1, "gtimeout": 1}
 # its own readers read the files they name, as cat does. Its options stand alone.
 RTK_RUNNERS = {"proxy", "err", "test", "summary"}
 RTK_READERS = {"read", "smart", "json", "log"}
+# Runners: programs that start the words behind their own options as a command, any program on the
+# PATH included, and the subcommands that lead there: `uv run git push` and `bun run git push` both
+# run git. ci-env.sh is the kit's own (scripts/check/ci-env.sh) and starts any program. A runner is
+# judged like any command, and what it starts is judged as well (runner_commands).
+RUNNERS = {"uv": [("run",), ("tool", "run"), ("tool", "uvx")], "uvx": [()], "bun": [("run",), ("x",)], "bunx": [()],
+           "npx": [()], "pnpx": [()], "npm": [("exec",), ("x",)], "pnpm": [("exec",), ("dlx",)],
+           "yarn": [("dlx",)], "script": [()], "ci-env.sh": [()]}
+# Their options that stand alone, so the word behind one is the command. Behind any other option that
+# word may be the option's value or the command, and both readings are judged.
+RUNNER_SWITCHES = {"-q", "--quiet", "-v", "--verbose", "-y", "--yes", "-s", "--script", "--silent", "--bun",
+                   "--frozen", "--locked", "--offline", "--isolated", "--active", "--exact", "--no-sync",
+                   "--no-project", "--no-dev", "--no-config", "--no-cache", "--no-env-file", "--no-install",
+                   "--all-extras", "--all-groups"}
+# The option that makes a runner start its command in another folder.
+RUNNER_FOLDER = {"uv": "--directory", "uvx": "--directory", "bun": "--cwd", "bunx": "--cwd"}
 # commandWrappers from the config: "name [subcommand ...] [-opt= ...]". The wrapper and any of its
 # subcommands present are dropped, then its options up to `--`; an option written with a trailing
 # `=` takes the next word as its value.
@@ -764,6 +779,8 @@ HEAVY = {"node_modules", ".venv", "venv", ".next", "dist", "build", "target", "_
 EXPORTED = {}
 # pushd's stack, so popd returns the commands after it to the folder they came from.
 DIRSTACK = []
+# The folder the last cd left, for `cd -`.
+OLDPWD = [None]
 # The repo HEAD before each commit this command makes: {dir: sha, "" when the repo has none}.
 HEADS = {}
 
@@ -1080,8 +1097,9 @@ def tokens(code):
 
 
 def simple_commands(code):
-    """[(words, redirects, operator before it)] per simple command. A file descriptor digit joins
-    its operator. The operator before tells `echo ... | bash` from `echo ...; bash`."""
+    """[(words, redirects, operator before it)] per simple command, and a lone `(` or `)` where a
+    subshell starts or ends. A file descriptor digit joins its operator. The operator before tells
+    `echo ... | bash` from `echo ...; bash`."""
     toks = tokens(code)
     cmds, words, redirects, before, k = [], [], [], ";", 0
     while k < len(toks):
@@ -1096,6 +1114,8 @@ def simple_commands(code):
         if t in SEPARATORS:
             if words or redirects:
                 cmds.append((words, redirects, before))
+            if t in ("(", ")") and "case" not in toks:  # a case pattern ends in `)` too
+                cmds.append(([t], [], before))
             words, redirects, before = [], [], t
         else:
             words.append(t)
@@ -2040,6 +2060,8 @@ PARENT_OPS = {"mv", "rm", "rmdir", "unlink", "ln", "link", "chmod", "chown", "ch
 COPIERS = {"cp", "mv", "rsync", "ditto", "install", "ln", "link", "gcp"}
 GIT_NAME_ONLY = {"status", "check-ignore", "ls-files"}
 GREPS = {"grep", "egrep", "fgrep", "rgrep", "rg"}
+# Programs that only print, look up or search the words they are given: a push among those is none.
+WORDS_ONLY = NAME_ONLY | GREPS | {"ag", "ack", "man", "tldr", "info", "apropos", "whatis"}
 GREP_VALUES = {"-e", "--regexp", "-f", "--file", "-m", "--max-count", "-A", "-B", "-C", "--context",
                "--after-context", "--before-context", "-g", "--glob", "--iglob", "-t", "--type", "-T",
                "--type-not", "--include", "--exclude", "--exclude-dir", "-d", "--directories", "-D", "--devices",
@@ -2183,6 +2205,10 @@ def carried_value(value):
     return value.lstrip("|-!").strip()
 
 
+# git's own options that take the next word as their value.
+GIT_VALUES = {"-C", "-c", "--config-env", "--git-dir", "--work-tree", "--namespace", "--attr-source", "--super-prefix"}
+
+
 def git_carriers(args, env):
     """The commands a git call is handed through its settings: -c key=value, --config-env,
     GIT_CONFIG_PARAMETERS / GIT_CONFIG_KEY_n on the line, and `git config [set] key value`.
@@ -2198,7 +2224,7 @@ def git_carriers(args, env):
             spec = a.partition("=")[2] if "=" in a else (args[k + 1] if k + 1 < len(args) else "")
             if GIT_COMMAND_KEY.fullmatch(spec.partition("=")[0]):
                 found.append(None)
-        k += 2 if a in ("-c", "-C", "--config-env") else 1
+        k += 2 if a in GIT_VALUES else 1
     for name, value in env.items():
         if name == "GIT_CONFIG_PARAMETERS" and GIT_COMMAND_KEY.search(value.replace("'", " ")):
             found.append(None)
@@ -2247,7 +2273,7 @@ def git_settings(args, env):
         elif a.startswith("--config-env"):
             spec = a.partition("=")[2] if "=" in a else (args[k + 1] if k + 1 < len(args) else "")
             found.append((spec.partition("=")[0], None))
-        k += 2 if a in ("-c", "-C", "--config-env") else 1
+        k += 2 if a in GIT_VALUES else 1
     for name, value in env.items():
         if name == "GIT_CONFIG_PARAMETERS":
             found += [(key, None) for key in re.findall(r"'([^'=]+)'", value)] or [("alias.unreadable", None)]
@@ -2423,6 +2449,56 @@ def script_run(ws, raw, cwd):
     return resolve(raw, cwd) if "/" in raw and not unresolved(raw) else ""
 
 
+def behind_options(words):
+    """Where a command can start behind a program's options. Which of them take a value differs by
+    program and version, so behind one that is not known to stand alone the next word counts, and so
+    does the word after it. The same goes for a word that cannot be read: `$FLAGS` may hold options."""
+    starts = []
+    for k, w in enumerate(words):
+        if w == "--":
+            return starts + [k + 1]
+        if w.startswith("-") and w != "-":
+            continue
+        starts.append(k)
+        before = words[k - 1] if k else ""
+        if not unresolved(w) and (before in RUNNER_SWITCHES or not before.startswith("-")):
+            break
+    return starts
+
+
+def runner_commands(ws, raw, cwd):
+    """The commands one of RUNNERS may start from these words, each with the folder it starts in."""
+    head, rest, found = ws[0], ws[1:], []
+    if head in SHELLS or head in ("source", "."):  # bash scripts/check/ci-env.sh ...
+        raw = script_operand(ws) or ""
+        head, rest = os.path.basename(raw), rest[rest.index(raw) + 1:] if raw else []
+    if head == "ci-env.sh" and not unresolved(raw):
+        cwd = resolve("../..", os.path.dirname(resolve(raw, cwd)))  # it starts the command at its repo's root
+    for subs in RUNNERS.get(head, ()):
+        words = rest
+        for sub in subs:
+            words = words[next((k + 1 for k in behind_options(words) if words[k:k + 1] == [sub]), len(words)):]
+        for k in behind_options(words):
+            command = words[k + 1:] if head == "script" else words[k:]  # script names its log file first
+            if head == "uv" and command[:1] == ["-"]:
+                command = ["python3"] + command  # `uv run -` reads a Python script from stdin
+            name = "".join(command[:1])
+            # Not a program: the folder option's value, a builtin, a word with a space or without a
+            # letter. One that cannot be read may be a script's name, as in `python3 "$f"`.
+            if (words[k - 1:k] == [RUNNER_FOLDER.get(head)] or name in ("eval", "source") or unresolved(name)
+                    or re.search(r"\s", name) or not re.search(r"\w", name)):
+                continue
+            if head in ("uv", "uvx"):
+                name = name.split("@")[0]  # uvx python@3.14
+            where, options = cwd, rest[:len(rest) - len(words) + k]
+            for i, a in enumerate(options):
+                key, eq, value = a.partition("=")
+                if key == RUNNER_FOLDER.get(head):  # the last one counts, seen from the caller's folder
+                    where = resolve(value if eq else "".join(options[i + 1:i + 2]), cwd)
+            found.append(([name] + command[1:], where))
+    return found
+
+
 def kit_word(word, cwd, parents=False, path=False):
     """What a path word names: "unlock" for an unlock.sh (any copy), "helpers" for scripts/env/ or
     a trusted file in it (with parents, scripts/ as well), "config" for a guard file (with parents, a
@@ -2470,7 +2546,7 @@ def unknown_script(ws, xargs):
 def git_sub(args):
     k = 0
     while k < len(args) and args[k].startswith("-"):
-        k += 2 if args[k] in ("-C", "-c") else 1
+        k += 2 if args[k] in GIT_VALUES else 1
     return (args[k], k) if k < len(args) else ("", k)
 
 
@@ -2480,7 +2556,7 @@ def git_cwd(args, cwd):
     while k < len(args) and args[k].startswith("-"):
         if args[k] == "-C" and k + 1 < len(args):
             cwd = resolve(args[k + 1], cwd)
-        k += 2 if args[k] in ("-C", "-c") else 1
+        k += 2 if args[k] in GIT_VALUES else 1
     return cwd
 
 
@@ -3073,8 +3149,9 @@ def secrets(words, ws, raw, env, redirects, fed, prev, before, xargs, cwd, depth
             block("[safety] BLOCKED: this package runner runs a command or shell text built by $( ), `...` or a "
                   "variable safety-check cannot resolve, so what it runs (a .env* read or an unlock included) is "
                   "unknown. Name the command; if it is meant, the user runs it with `!`.")
-        mentions(body)
-        analyse(body, cwd, depth + 1, {})
+        if shell:  # judge() reads the words of a plain command
+            mentions(body)
+            analyse(body, cwd, depth + 1, {})
 
     # make/just/task reading a recipe from stdin: its lines run in a shell the analyzer never sees.
     if head in ("make", "gmake", "bmake", "just", "task", "mise") and (fed or before in ("|", "|&")) and \
@@ -3497,24 +3574,39 @@ ALEMBIC_VALUES = {"-c", "--config", "-n", "--name", "-x"}
 FALSE = {"false", "0", "f"}
 
 
-def check_push(rest, d):
+# The protected branch an earlier `git checkout` or `git switch` on this command line moved a repo to.
+SWITCHED = {}
+# The marks (-I) xargs fills in for the command being judged; None when xargs feeds nothing here.
+XARGS_MARKS = [None]
+
+
+def check_push(rest, d, xargs):
     reason = (f"[safety] BLOCKED: pushing to a protected branch ({BRANCH_TEXT}) is not allowed. Push your work "
               "branch and open a PR; when a release needs this push, the user runs it with `!`.")
     words = [w for w in rest if not w.startswith("-")]
     if any(w in ("--all", "--mirror", "--branches") for w in rest):
         return block(reason)
-    deleting = any(w in ("-d", "--delete") for w in rest)
-    refs = words[1:]
-    for r in refs:
-        dst = r.split(":")[-1].lstrip("+")
-        dst = dst[len("refs/heads/"):] if dst.startswith("refs/heads/") else dst
-        if dst in BRANCH_SET or (deleting and r in BRANCH_SET):
-            return block(reason)
-    literal = [r for r in refs if not re.search(r"[$`@]|^HEAD$|^HEAD:|__SUBST", r)]
-    if not refs or len(literal) < len(refs):
-        on = branch_of(d)
+    refs = [form for w in words[1:] if w for form in brace_forms(w)]
+
+    def protected(target):
+        return any(fnmatch.fnmatchcase(p + b, target) for b in BRANCHES for p in ("", "heads/", "refs/heads/"))
+
+    # `:` pushes every branch both sides have, and a pattern (refs/heads/*) every branch it matches.
+    if any(protected(r.split(":")[-1].lstrip("+") or "*") for r in refs):
+        return block(reason)
+    # No target written out: the current branch (--tags alone pushes tags only), or a name not known here
+    # that may be a protected one: $B or heads/$B, not feature/$B.
+    marks = XARGS_MARKS[0]
+    unknown = "|".join([r"\$\{.*?\}+|\$\w*|`.*`|__SUBST\w*", *map(re.escape, marks or [])])
+    targets = [re.sub(unknown, "*", r).split(":")[-1].lstrip("+") for r in refs]
+    unnamed = (not refs and "--tags" not in rest) or any(t in ("HEAD", "@") or protected(t) for t in targets)
+    if marks is not None and (unnamed or (xargs and not marks)):
+        return block(f"{reason} (xargs fills in part of this push: name the branch, and let -I fill in the folder)")
+    if unnamed:
+        # A delete never means the branch this command line just switched to.
+        on = ("" if {"-d", "--delete"} & set(rest) else SWITCHED.get(git_top(d) or d)) or branch_of(d)
         if on in BRANCH_SET:
-            block(f"{reason} (the checkout at {d} is on {on})")
+            block(f"{reason} (the checkout at {d} is on {on} when this runs; to push another branch, name it)")
 
 
 SHELL_C = re.compile(r"^-[a-zA-Z]*c[a-zA-Z]*$")
@@ -3575,10 +3667,11 @@ def check(ws, env, xargs, cwd, depth, scope):
                 configs.append(args[i + 1])
                 i += 2
             elif a.startswith("-"):
-                i += 1
+                i += 2 if a in GIT_VALUES else 1
             else:
                 break
-        sub, rest = (args[i], args[i + 1:]) if i < len(args) else ("", [])
+        # `xargs git` hands git its subcommand too, so it may push.
+        sub, rest = (args[i], args[i + 1:]) if i < len(args) else ("push" if xargs else "", [])
         # A help flag (`--help`, `-h`) right after `commit` or `push` prints help and does nothing
         # else. Only as the first word: after `-m` the same word is a commit message.
         helping = rest[:1] in (["--help"], ["-h"]) or any(a in ("--help", "-h") for a in args[:i])
@@ -3613,6 +3706,14 @@ def check(ws, env, xargs, cwd, depth, scope):
                 refuse(wipe)
         if sub == "reset" and "--hard" in rest:
             refuse(wipe)
+        if sub in ("checkout", "switch") and "--" not in rest:
+            names = [r for r in rest if not r.startswith("-")]
+            made = [v for o, v in zip(rest, rest[1:])
+                    if re.fullmatch(r"-[a-zA-Z]*[bBcC]|--(orphan|(force-)?create)", o)]
+            to = (made or names or [""])[0]
+            # `git checkout dev file` and `git checkout file` stay on their branch.
+            if made or sub == "switch" or not (names[1:] or (to and os.path.exists(resolve(to, gdir)))):
+                SWITCHED[git_top(gdir) or gdir] = to if to in BRANCH_SET else ""
         if sub == "checkout":
             paths = rest[rest.index("--") + 1:] if "--" in rest else []
             if "-f" in rest or "--force" in rest or whole(paths) or ("--" not in rest and "." in rest):
@@ -3642,7 +3743,7 @@ def check(ws, env, xargs, cwd, depth, scope):
             else:
                 mark(where)
         if sub == "push" and "--dry-run" not in rest and "-n" not in rest and not helping:
-            check_push(rest, gdir)
+            check_push(rest, gdir, xargs)
 
     if head == "gh" and len(args) > 1:
         # gh reaches GitHub from any folder, so a temp cwd exempts nothing. `--help` and `-h` right
@@ -3749,7 +3850,7 @@ def run(words, redirects, before, prev, docs, cwd, depth, scope, loops, aliases,
             block("[safety] BLOCKED: this writes to a file whose name is built by $( ) or `...`, so safety-check "
                   "cannot tell whether it is a .env* file or an unlock token. Write to a named path; if it is "
                   "really meant, the user runs it themselves with `!`.")
-    ws, env, xargs, raw = peel(words)
+    ws, env, _, _ = peel(words)
     if not ws:
         # `S=/tmp/x` on its own: the words after it in this command line see the value. A value from
         # a printf/echo substitution of literals is computed, so `S=$(printf '.claude/%s/unlock' …)`
@@ -3766,9 +3867,10 @@ def run(words, redirects, before, prev, docs, cwd, depth, scope, loops, aliases,
         return cwd
     head = ws[0]
     if head == "cd":
+        back, OLDPWD[0] = OLDPWD[0] or cwd, cwd
         if len(ws) == 1:
             return resolve(scope["HOME"], cwd) if "HOME" in scope else HOME
-        return cwd if ws[1] == "-" else resolve(ws[1], cwd)
+        return back if ws[1] == "-" else resolve(ws[1], cwd)
     if head == "pushd":
         target = next((w for w in ws[1:] if not w.startswith(("-", "+"))), None)
         if target is None:
@@ -3814,6 +3916,19 @@ def run(words, redirects, before, prev, docs, cwd, depth, scope, loops, aliases,
     if head in aliases:
         analyse(aliases[head] + " " + " ".join(ws[1:]), cwd, depth + 1, scope)
         return cwd
+    judge(words, redirects, before, prev, docs, cwd, depth, scope)
+    return cwd
+
+
+def judge(words, redirects, before, prev, docs, cwd, depth, scope):
+    """Applies the rules to one program with its arguments, and to what it starts when it is one of
+    RUNNERS: that command is judged with the caller's environment and xargs."""
+    ws, env, xargs, raw = peel(words)
+    if not ws:
+        return
+    if depth > 6:
+        return block(TOO_DEEP)
+    head = ws[0]
     fed = [docs[k]["body"] for k in range(len(docs)) if f"__HEREDOC{k}__" in words]
     if head in SHELLS or head in ("eval", "source", "."):
         for body in fed + [t for op, t in redirects if op == "<<<"]:
@@ -3829,13 +3944,38 @@ def run(words, redirects, before, prev, docs, cwd, depth, scope, loops, aliases,
         if not piped:
             block(STDIN_CODE)
     secrets(words, ws, raw, env, redirects, fed, prev, before, xargs, cwd, depth)
+    given, outer = [f"{name}={value}" for name, value in env.items()], XARGS_MARKS[0]
+    if xargs:
+        XARGS_MARKS[0] = xargs_replacements(words)
+        given += ["xargs"] + [f"-I{mark}" for mark in sorted(XARGS_MARKS[0])]
     check(ws, env, xargs, cwd, depth, scope)
-    return cwd
+    started = runner_commands(ws, raw, cwd)
+    for command, where in started:
+        inner = peel(command)[0] or [os.path.basename(command[0])]
+        # A pipe counts when the program reads its code from it, not its data (`... | uv run python x.py`);
+        # xargs reads the pipe itself.
+        fed_code = not xargs and (inner[0] in RUNNERS or code_from_stdin(inner))
+        judge(given + command, redirects, before if fed_code else "", prev if fed_code else None, docs, where,
+              depth + 1, scope)
+        # bun loads the .env* files by itself and uv takes --env-file: printenv or a bare env shows them.
+        if inner[0] in ("printenv", "env") and (head in ("bun", "bunx") or "env" in MENTIONS):
+            block(env_message())
+    # No list of runners is complete, so a push behind any other program is judged too (`screen -dm git
+    # push origin dev`, `screen -dm bash -c '...'`), unless that program only prints or searches its words.
+    if MODE == "check" and not started and head not in WORDS_ONLY | {"git"}:
+        for k in range(1, len(ws) - 1):
+            name = os.path.basename(ws[k])
+            if name in SHELLS | {"git"} and re.search(r"git\b[^;&|\n]*[\s\"']push\b", " ".join(ws[k:])):
+                check([name] + ws[k + 1:], env, xargs, cwd, depth, scope)
+    XARGS_MARKS[0] = outer
+
+
+TOO_DEEP = "[safety] BLOCKED: this command nests $( ), bash -c, eval or runners too deep to check. Flatten it."
 
 
 def analyse(text, cwd, depth=0, scope=None):
     if depth > 6:
-        return block("[safety] BLOCKED: this command nests $( ), bash -c or eval too deep to check. Flatten it.")
+        return block(TOO_DEEP)
     subs = []
     code, docs = lex(text, subs)
     try:
@@ -3853,8 +3993,15 @@ def analyse(text, cwd, depth=0, scope=None):
         if cmds is None:
             return plain_text_rules(text, cwd)
         out.append("WARN\tsafety-check found a quote left open in this command and checked it as if closed.")
-    scope, loops, aliases, prev = dict(scope or {}), {}, {}, None
+    scope, loops, aliases, prev, outer = dict(scope or {}), {}, {}, None, []
     for words, redirects, before in cmds:
+        # What a subshell's cd changes ends at its `)`.
+        if words == ["("]:
+            outer.append(cwd)
+            continue
+        if words == [")"]:
+            cwd = outer.pop() if outer else cwd
+            continue
         CUR_SUBS[0] = subs
         # A loop variable is checked with each value it takes, up to 16 combinations.
         combos = [{}]

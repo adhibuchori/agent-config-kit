@@ -143,7 +143,7 @@ want). A malformed key falls back to its default and Claude is warned. The templ
 | --- | --- | --- | --- |
 | `protectedBranches` | safety-check, mcp-guard | `["dev", "prod", "main", "master"]` | Branches Claude never pushes to, deletes or writes to through GitHub MCP |
 | `protectedPaths` | safety-check | `src`, `app`, `components`, `content`, `tests`, `scripts`, `.claude`, `.github`, `.git`, `CLAUDE.md`, `AGENTS.md`, … | What `rm -r` and `git clean -f -- <path>` may never take |
-| `commandWrappers` | safety-check | `[]` (plus built-in `sudo`, `env`, `timeout`, `npx`, `rtk`, …) | Extra wrappers to peel before judging, e.g. `"dotenvx run -f= --env-file="` |
+| `commandWrappers` | safety-check | `[]` (plus built-in `sudo`, `env`, `timeout`, `npx`, `uv run`, `rtk`, …) | Extra wrappers to peel before judging, e.g. `"dotenvx run -f= --env-file="` |
 | `dbWriteGuard.toolPattern` | db-guard | `"mcp__db-prod__(execute_sql\|explain_query\|analyze_query_indexes)"` | Regex naming your production SQL tools |
 | `localePairs` | post-edit | `[]` (off) | Files that change together, e.g. `[["messages/en.json", "messages/id.json"]]` |
 | `generatedPaths` | generated-guard (stack plugins) | `src/lib/api/generated`, `src/generated`, `**/openapi.json`, `**/openapi.yaml`, `**/openapi.yml` | Generated output Claude may not hand-edit (a Go or Rust file whose header marks it generated is refused besides) |
@@ -190,11 +190,11 @@ data folder.
 - Plugins cannot ship permissions, the sandbox setting or `.claude/rules/`, so `/agent-core:setup`
   writes them into your repo (after a dry run you approve).
 - The hooks read command text. A script Claude writes and then runs is executed, not read; programs
-  that run their own commands (`watch`, `parallel`, an editor) are judged by name only. The shell
-  may not change the hooks themselves, the probes, the unlock script, the `.env` helpers or the files
-  that turn the guards on; a change goes through the Edit tool or your own `!`. The Bash sandbox is
-  the layer the operating system enforces. [docs/unlock.md](../../docs/unlock.md) lists the honest
-  limits.
+  that run their own commands (`watch`, `parallel`, an editor) are judged by name only, apart from a
+  push to a protected branch. The shell may not change the hooks themselves, the probes, the unlock
+  script, the `.env` helpers or the files that turn the guards on; a change goes through the Edit tool
+  or your own `!`. The Bash sandbox is the layer the operating system enforces.
+  [docs/unlock.md](../../docs/unlock.md) lists the honest limits.
 - No per-hook switch: Claude Code enables or disables a plugin as a whole. The settings above narrow
   single rules.
 - Not for claude.ai or Cowork (the `bin/` rule above).

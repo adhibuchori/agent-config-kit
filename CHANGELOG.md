@@ -10,6 +10,81 @@ tagged `<plugin>--v<version>`. A change you must act on starts with **Breaking:*
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-29
+
+safety-check reads through a runner: `uv run git push origin main` is refused like the push itself.
+
+### agent-core 1.6.1
+
+#### Fixed
+
+- **safety-check judges the command a runner starts.** `uv run`, `bun run`, `script` and the kit's own
+  `scripts/check/ci-env.sh` start any program they are given, and only the runner itself was judged:
+  `uv run git push origin main` and `bash scripts/check/ci-env.sh git push origin main` went through.
+  They are now judged as the command they start as well, like `npx` and `bunx`: whatever options stand
+  in between, with the same environment, in the folder the command starts in, and with the pipe or
+  heredoc it reads its code from. The same holds for the other rules: `uv run cat .env` and
+  `bash scripts/check/ci-env.sh rm -rf src` are refused.
+- **A push to a protected branch is refused behind any other program too**
+  (`screen -dm git push origin main`), since no list of runners is complete, unless that program only
+  prints or searches its words.
+- **More spellings of such a push are refused**: a name git completes (`HEAD:heads/main`), `:` and a
+  pattern (`refs/heads/*`), a brace list, a branch `xargs` fills in, git's own options written in two
+  words (`git --git-dir x push origin main`), and a `git checkout` or `git switch` earlier on the line.
+- **Fewer false refusals.** From a protected branch, `git push origin HEAD:feature/x` and
+  `git push origin --tags` pass. A subshell's `cd` ends at its `)` and `cd -` goes back, so the command
+  behind it is judged in the folder it runs in.
+- 112 new probe rows cover both sides; 62 of them fail on 1.6.0's library.
+
+### agent-fe-nextjs 1.6.1
+
+#### Fixed
+
+- The hook library (`scripts/lib.sh`) is agent-core 1.6.1's. This plugin's own hooks judge file edits,
+  not shell commands, and behave as before.
+
+### agent-be-hono 2.3.1
+
+#### Fixed
+
+- The hook library (`scripts/lib.sh`) is agent-core 1.6.1's. This plugin's own hooks judge file edits,
+  not shell commands, and behave as before.
+
+### agent-ai-fastapi 1.6.1
+
+#### Fixed
+
+- The hook library (`scripts/lib.sh`) is agent-core 1.6.1's. This plugin's own hooks judge file edits,
+  not shell commands, and behave as before.
+
+### agent-docs-nextra 1.5.1
+
+#### Fixed
+
+- The hook library (`scripts/lib.sh`) is agent-core 1.6.1's. This plugin's own hooks judge file edits,
+  not shell commands, and behave as before.
+
+### agent-ios-swiftui 1.3.2
+
+#### Fixed
+
+- The hook library (`scripts/lib.sh`) is agent-core 1.6.1's. This plugin's own hooks judge file edits,
+  not shell commands, and behave as before.
+
+### agent-be-go 0.4.1
+
+#### Fixed
+
+- The hook library (`scripts/lib.sh`) is agent-core 1.6.1's. This plugin's own hooks judge file edits,
+  not shell commands, and behave as before.
+
+### agent-be-axum 0.4.1
+
+#### Fixed
+
+- The hook library (`scripts/lib.sh`) is agent-core 1.6.1's. This plugin's own hooks judge file edits,
+  not shell commands, and behave as before.
+
 ## [1.8.1] - 2026-12-26
 
 An iOS app set up with payload encryption passes its unused-code check again.
@@ -1967,7 +2042,8 @@ First release.
 - Templates: the 3D scene rule, the glTF/GLB asset budget check with its config, and a guide to
   adding 3D skills by reference.
 
-[Unreleased]: https://github.com/adhibuchori/agent-config-kit/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/adhibuchori/agent-config-kit/compare/v1.8.2...HEAD
+[1.8.2]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.8.2
 [1.8.1]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.8.1
 [1.8.0]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.8.0
 [1.7.0]: https://github.com/adhibuchori/agent-config-kit/releases/tag/v1.7.0

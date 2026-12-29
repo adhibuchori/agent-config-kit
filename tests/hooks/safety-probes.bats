@@ -3561,3 +3561,451 @@ setup() {
 @test "L956 allow (-): git config --unset alias.x" {
   probe allow '-' 'git config --unset alias.x'
 }
+
+@test "L960 block (-): uv run git push origin dev" {
+  probe block '-' 'uv run git push origin dev'
+}
+
+@test "L961 block (-): uv run --with ruff git push origin dev" {
+  probe block '-' 'uv run --with ruff git push origin dev'
+}
+
+@test "L962 block (-): uv run -qp 3.14 --with=ruff -- git push origin HEAD:prod" {
+  probe block '-' 'uv run -qp 3.14 --with=ruff -- git push origin HEAD:prod'
+}
+
+@test "L963 block (-): uv --project sub -v run git push origin dev" {
+  probe block '-' 'uv --project sub -v run git push origin dev'
+}
+
+@test "L964 block (-): uv run UV_FLAGS bash -c git push origin dev " {
+  probe block '-' 'uv run $UV_FLAGS bash -c '\''git push origin dev'\'''
+}
+
+@test "L965 block (-): uv tool run --from ruff git push origin dev" {
+  probe block '-' 'uv tool run --from ruff git push origin dev'
+}
+
+@test "L966 block (-): uv tool uvx --from ruff rm -rf src" {
+  probe block '-' 'uv tool uvx --from ruff rm -rf src'
+}
+
+@test "L967 block (-): uvx --from ruff git push origin dev" {
+  probe block '-' 'uvx --from ruff git push origin dev'
+}
+
+@test "L968 block (-): uvx python 3.14 -c import os os.system git push origin dev " {
+  probe block '-' 'uvx python@3.14 -c "import os; os.system('\''git push origin dev'\'')"'
+}
+
+@test "L969 block (-): bun run git push origin dev" {
+  probe block '-' 'bun run git push origin dev'
+}
+
+@test "L970 block (-): bun --silent run --bun git push origin dev" {
+  probe block '-' 'bun --silent run --bun git push origin dev'
+}
+
+@test "L971 block (-): script -q /dev/null git push origin dev" {
+  probe block '-' 'script -q /dev/null git push origin dev'
+}
+
+@test "L972 block (-): bash scripts/check/ci-env.sh git push origin dev" {
+  probe block '-' 'bash scripts/check/ci-env.sh git push origin dev'
+}
+
+@test "L973 block (-): ./scripts/check/ci-env.sh git push origin dev" {
+  probe block '-' './scripts/check/ci-env.sh git push origin dev'
+}
+
+@test "L974 block (-): cd scripts/check bash -o pipefail ci-env.sh A=1 git push ..." {
+  probe block '-' 'cd scripts/check && bash -o pipefail ci-env.sh A=1 git push origin dev'
+}
+
+@test "L975 block (-): uv run bash EOF ngit push origin dev nEOF" {
+  probe block '-' 'uv run bash <<'\''EOF'\''\ngit push origin dev\nEOF'
+}
+
+@test "L976 block (-): echo git push origin dev uv run --with ruff bash" {
+  probe block '-' 'echo '\''git push origin dev'\'' | uv run --with ruff bash'
+}
+
+@test "L977 block (-): bunx bash EOF ngit push origin dev nEOF" {
+  probe block '-' 'bunx bash <<'\''EOF'\''\ngit push origin dev\nEOF'
+}
+
+@test "L978 block (-): uv run -q - EOF nimport os nos.system git push origin dev..." {
+  probe block '-' 'uv run -q - <<'\''EOF'\''\nimport os\nos.system('\''git push origin dev'\'')\nEOF'
+}
+
+@test "L979 block (-): bash scripts/check/ci-env.sh bash EOF ngit push origin de..." {
+  probe block '-' 'bash scripts/check/ci-env.sh bash <<'\''EOF'\''\ngit push origin dev\nEOF'
+}
+
+@test "L980 block (-): HUSKY=0 uv run git commit -m x" {
+  probe block '-' 'HUSKY=0 uv run git commit -m x'
+}
+
+@test "L981 block (-): bash scripts/check/ci-env.sh rm -rf src" {
+  probe block '-' 'bash scripts/check/ci-env.sh rm -rf src'
+}
+
+@test "L982 block (-): uv run uv run uv run uv run uv run uv run uv run uv run true" {
+  probe block '-' 'uv run uv run uv run uv run uv run uv run uv run uv run true'
+}
+
+@test "L983 block (dev): uv run git push" {
+  probe block 'dev' 'uv run git push'
+}
+
+@test "L984 block (-): uv run --directory TMP /on-dev git push" {
+  probe block '-' 'uv run --directory @TMP@/on-dev git push'
+}
+
+@test "L985 block (-): cd TMP uv run --directory proj --directory on-dev git push" {
+  probe block '-' 'cd @TMP@ && uv run --directory proj --directory on-dev git push'
+}
+
+@test "L986 block (-): uv run cat .env" {
+  probe block '-' 'uv run cat .env'
+}
+
+@test "L987 block (-): uv run --env-file .env printenv" {
+  probe block '-' 'uv run --env-file .env printenv'
+}
+
+@test "L988 block (-): uv run --env-file .env env A=1 printenv" {
+  probe block '-' 'uv run --env-file .env env A=1 printenv'
+}
+
+@test "L989 block (-): bun run printenv" {
+  probe block '-' 'bun run printenv'
+}
+
+@test "L990 block (-): xargs uv run cat" {
+  probe block '-' 'xargs uv run cat'
+}
+
+@test "L991 block (-): cd sub uv run --directory .. rm -rf notes" {
+  probe block '-' 'cd sub && uv run --directory .. rm -rf notes'
+}
+
+@test "L992 block (-): cd sub bash ../scripts/check/ci-env.sh rm -rf notes" {
+  probe block '-' 'cd sub && bash ../scripts/check/ci-env.sh rm -rf notes'
+}
+
+@test "L993 allow (-): uv run git push origin feature/probe" {
+  probe allow '-' 'uv run git push origin feature/probe'
+}
+
+@test "L994 allow (dev): uv run --directory TMP /proj git push" {
+  probe allow 'dev' 'uv run --directory @TMP@/proj git push'
+}
+
+@test "L995 allow (-): uv run pytest -q tests -k git push origin dev " {
+  probe allow '-' 'uv run pytest -q tests -k "git push origin dev"'
+}
+
+@test "L996 allow (-): uv run --with ruff== cat .ruff-version ruff check ." {
+  probe allow '-' 'uv run --with "ruff==$(cat .ruff-version)" ruff check .'
+}
+
+@test "L997 allow (-): uv run --group eval pytest TEST_PATH " {
+  probe allow '-' 'uv run --group eval pytest "$TEST_PATH"'
+}
+
+@test "L998 allow (-): uv run -q pytest git ls-files tests/ .py " {
+  probe allow '-' 'uv run -q pytest $(git ls-files '\''tests/*.py'\'')'
+}
+
+@test "L999 allow (-): uv run -q pytest . ARGS" {
+  probe allow '-' 'uv run -q pytest . $ARGS'
+}
+
+@test "L1000 allow (-): uv run - EOF nprint 1 nEOF" {
+  probe allow '-' 'uv run - <<'\''EOF'\''\nprint(1)\nEOF'
+}
+
+@test "L1001 allow (-): cat x.py uv run -q black -" {
+  probe allow '-' 'cat x.py | uv run -q black -'
+}
+
+@test "L1002 allow (-): cat x.sh npx --yes shellcheck -s bash -" {
+  probe allow '-' 'cat x.sh | npx --yes shellcheck -s bash -'
+}
+
+@test "L1003 allow (-): uvx --from ruff==0.9.0 ruff check ." {
+  probe allow '-' 'uvx --from ruff==0.9.0 ruff check .'
+}
+
+@test "L1004 allow (-): bun run --cwd sub test" {
+  probe allow '-' 'bun run --cwd sub test'
+}
+
+@test "L1005 allow (-): bun run git rev-parse --show-toplevel /scripts/x.ts " {
+  probe allow '-' 'bun run "$(git rev-parse --show-toplevel)/scripts/x.ts"'
+}
+
+@test "L1006 allow (-): for f in git ls-files scripts/ .ts do bun run f done" {
+  probe allow '-' 'for f in $(git ls-files '\''scripts/*.ts'\''); do bun run "$f"; done'
+}
+
+@test "L1007 allow (-): bun run time" {
+  probe allow '-' 'bun run time'
+}
+
+@test "L1008 allow (-): uv run --env-file .env python -m app.cases uv run python ..." {
+  probe allow '-' 'uv run --env-file .env python -m app.cases | uv run python -m json.tool'
+}
+
+@test "L1009 allow (-): git ls-files scripts/ .py xargs -n1 uv run python" {
+  probe allow '-' 'git ls-files '\''scripts/*.py'\'' | xargs -n1 uv run python'
+}
+
+@test "L1010 allow (-): script -q /dev/null git status" {
+  probe allow '-' 'script -q /dev/null git status'
+}
+
+@test "L1011 allow (-): bash scripts/check/ci-env.sh bun run test:coverage" {
+  probe allow '-' 'bash scripts/check/ci-env.sh bun run test:coverage'
+}
+
+@test "L1012 allow (-): bash scripts/check/ci-env.sh env NODE_ENV=test DATABASE_U..." {
+  probe allow '-' 'bash scripts/check/ci-env.sh env NODE_ENV=test DATABASE_URL="$URL" bun run src/db/client/migrate.ts'
+}
+
+@test "L1013 allow (-): uv run --env-file .env.example pytest" {
+  probe allow '-' 'uv run --env-file .env.example pytest'
+}
+
+@test "L1014 allow (-): uv run --env-file .env env A=1 pytest" {
+  probe allow '-' 'uv run --env-file .env env A=1 pytest'
+}
+
+@test "L1015 allow (-): cd notes uv run --directory .. rm -rf build" {
+  probe allow '-' 'cd notes && uv run --directory .. rm -rf build'
+}
+
+@test "L1018 block (-): screen -dm git push origin dev" {
+  probe block '-' 'screen -dm git push origin dev'
+}
+
+@test "L1019 block (-): screen -S git -dm git push origin dev" {
+  probe block '-' 'screen -S git -dm git push origin dev'
+}
+
+@test "L1020 block (-): screen -dm bash -c git push origin dev " {
+  probe block '-' 'screen -dm bash -c '\''git push origin dev'\'''
+}
+
+@test "L1021 block (-): find . -maxdepth 0 -exec git push origin dev " {
+  probe block '-' 'find . -maxdepth 0 -exec git push origin dev \;'
+}
+
+@test "L1022 block (-): poetry run git push origin dev" {
+  probe block '-' 'poetry run git push origin dev'
+}
+
+@test "L1023 allow (-): screen -dm git push origin feature/probe" {
+  probe allow '-' 'screen -dm git push origin feature/probe'
+}
+
+@test "L1024 allow (-): docker exec api sh -c rm -rf src " {
+  probe allow '-' 'docker exec api sh -c '\''rm -rf src'\'''
+}
+
+@test "L1025 allow (-): docker exec api git checkout -- ." {
+  probe allow '-' 'docker exec api git checkout -- .'
+}
+
+@test "L1026 allow (-): docker exec api sh -c git reset --hard bun run db:push " {
+  probe allow '-' 'docker exec api sh -c '\''git reset --hard && bun run db:push'\'''
+}
+
+@test "L1027 allow (-): echo git push origin dev" {
+  probe allow '-' 'echo git push origin dev'
+}
+
+@test "L1028 allow (-): grep -n git push origin dev README.md" {
+  probe allow '-' 'grep -n git push origin dev README.md'
+}
+
+@test "L1029 allow (dev): man git push" {
+  probe allow 'dev' 'man git push'
+}
+
+@test "L1032 block (-): echo dev xargs git push origin" {
+  probe block '-' 'echo dev | xargs git push origin'
+}
+
+@test "L1033 block (-): echo dev xargs -I git push origin " {
+  probe block '-' 'echo dev | xargs -I{} git push origin {}'
+}
+
+@test "L1034 block (-): echo dev xargs -I sh -c git push origin " {
+  probe block '-' 'echo dev | xargs -I{} sh -c '\''git push origin {}'\'''
+}
+
+@test "L1035 block (-): echo push origin dev xargs git" {
+  probe block '-' 'echo push origin dev | xargs git'
+}
+
+@test "L1036 block (-): ls -d / xargs -I git -C push -u origin HEAD" {
+  probe block '-' 'ls -d */ | xargs -I{} git -C {} push -u origin HEAD'
+}
+
+@test "L1037 allow (-): ls -d / xargs -I git -C push -u origin feature/probe" {
+  probe allow '-' 'ls -d */ | xargs -I{} git -C {} push -u origin feature/probe'
+}
+
+@test "L1038 allow (-): ls -d / xargs -I git -C push origin HEAD:refs/heads/featu..." {
+  probe allow '-' 'ls -d */ | xargs -I{} git -C {} push origin HEAD:refs/heads/feature/probe'
+}
+
+@test "L1039 allow (-): ls xargs -I git push origin feature/ " {
+  probe allow '-' 'ls | xargs -I{} git push origin feature/{}'
+}
+
+@test "L1040 allow (-): ls -d / xargs -n1 sh -c cd 0 git push origin feature/probe " {
+  probe allow '-' 'ls -d */ | xargs -n1 sh -c '\''cd $0 && git push origin feature/probe'\'''
+}
+
+@test "L1041 allow (-): git ls-files xargs git add" {
+  probe allow '-' 'git ls-files | xargs git add'
+}
+
+@test "L1045 block (-): git push origin HEAD:heads/dev" {
+  probe block '-' 'git push origin HEAD:heads/dev'
+}
+
+@test "L1046 block (-): git push origin :" {
+  probe block '-' 'git push origin :'
+}
+
+@test "L1047 block (-): git push origin refs/heads/ :refs/heads/ " {
+  probe block '-' 'git push origin '\''refs/heads/*:refs/heads/*'\'''
+}
+
+@test "L1048 block (-): git push origin refs/ :refs/ " {
+  probe block '-' 'git push origin '\''refs/*:refs/*'\'''
+}
+
+@test "L1049 block (-): git push origin HEAD: dev prod " {
+  probe block '-' 'git push origin HEAD:{dev,prod}'
+}
+
+@test "L1050 block (dev): git push origin +HEAD" {
+  probe block 'dev' 'git push origin +HEAD'
+}
+
+@test "L1051 block (dev): git push origin refs/heads/ B:-x " {
+  probe block 'dev' 'git push origin refs/heads/${B:-x}'
+}
+
+@test "L1052 block (-): git --git-dir sub/.git --work-tree sub push origin dev" {
+  probe block '-' 'git --git-dir sub/.git --work-tree sub push origin dev'
+}
+
+@test "L1053 block (-): git checkout dev git push" {
+  probe block '-' 'git checkout dev && git push'
+}
+
+@test "L1054 block (-): cd notes git switch -q main git pull cd .. git push -u or..." {
+  probe block '-' 'cd notes && git switch -q main && git pull && cd .. && git push -u origin HEAD'
+}
+
+@test "L1055 block (-):  git checkout dev git pull git push" {
+  probe block '-' '(git checkout dev && git pull) && git push'
+}
+
+@test "L1056 block (-): git checkout -qB dev origin/dev git push" {
+  probe block '-' 'git checkout -qB dev origin/dev && git push'
+}
+
+@test "L1057 block (-): git checkout dev git checkout docs/a.md git push" {
+  probe block '-' 'git checkout dev && git checkout docs/a.md && git push'
+}
+
+@test "L1058 allow (-): git push origin refs/heads/feature/ :refs/heads/feature/ " {
+  probe allow '-' 'git push origin '\''refs/heads/feature/*:refs/heads/feature/*'\'''
+}
+
+@test "L1059 allow (-): git push origin feature/a feature/b " {
+  probe allow '-' 'git push origin {feature/a,feature/b}'
+}
+
+@test "L1060 allow (-): git --git-dir sub/.git --work-tree sub push origin featur..." {
+  probe allow '-' 'git --git-dir sub/.git --work-tree sub push origin feature/probe'
+}
+
+@test "L1061 allow (-): git push origin feature/probe FORCE " {
+  probe allow '-' 'git push origin feature/probe $FORCE ""'
+}
+
+@test "L1062 allow (dev): git push origin HEAD:feature/probe" {
+  probe allow 'dev' 'git push origin HEAD:feature/probe'
+}
+
+@test "L1063 allow (dev): git push origin HEAD:refs/heads/feature/ B " {
+  probe allow 'dev' 'git push origin "HEAD:refs/heads/feature/$B"'
+}
+
+@test "L1064 allow (dev): git push origin --tags" {
+  probe allow 'dev' 'git push origin --tags'
+}
+
+@test "L1065 allow (-): git checkout dev git pull git checkout - git push" {
+  probe allow '-' 'git checkout dev && git pull && git checkout - && git push'
+}
+
+@test "L1066 allow (-): git checkout -b feature/x dev git push -u origin HEAD" {
+  probe allow '-' 'git checkout -b feature/x dev && git push -u origin HEAD'
+}
+
+@test "L1067 allow (-): git checkout dev docs/a.md git push" {
+  probe allow '-' 'git checkout dev docs/a.md && git push'
+}
+
+@test "L1068 allow (-): git checkout -q dev docs/a.md git push" {
+  probe allow '-' 'git checkout -q dev docs/a.md && git push'
+}
+
+@test "L1069 allow (-): git switch dev -c feature/x git push -u origin HEAD" {
+  probe allow '-' 'git switch dev -c feature/x && git push -u origin HEAD'
+}
+
+@test "L1070 allow (-): git checkout dev git pull git push origin --delete b " {
+  probe allow '-' 'git checkout dev && git pull && git push origin --delete "$b"'
+}
+
+@test "L1071 allow (-): git -C BE checkout dev git -C FE push -u origin HEAD" {
+  probe allow '-' 'git -C "$BE" checkout dev && git -C "$FE" push -u origin HEAD'
+}
+
+@test "L1073 block (-):  cd TMP true rm -rf notes" {
+  probe block '-' '(cd @TMP@ && true) && rm -rf notes'
+}
+
+@test "L1074 block (-): cd TMP cd - rm -rf notes" {
+  probe block '-' 'cd @TMP@ && cd - && rm -rf notes'
+}
+
+@test "L1075 block (-): cd TMP cd - case x in a rm -rf notes esac " {
+  probe block '-' 'cd @TMP@; (cd - && case x in a) rm -rf notes;; esac)'
+}
+
+@test "L1076 block (-):  cd TMP /proj true cd TMP /on-dev cd sub true git push" {
+  probe block '-' '(cd @TMP@/proj && true); cd @TMP@/on-dev && (cd sub; true) && git push'
+}
+
+@test "L1077 allow (-):  cd TMP /on-dev git pull git push" {
+  probe allow '-' '(cd @TMP@/on-dev && git pull) && git push'
+}
+
+@test "L1078 allow (-): cd TMP /on-dev git checkout dev git pull cd - git push" {
+  probe allow '-' 'cd @TMP@/on-dev && git checkout dev && git pull && cd - && git push'
+}
+
+@test "L1079 allow (-):  cd TMP /proj rm -rf build " {
+  probe allow '-' '(cd @TMP@/proj && rm -rf build)'
+}
